@@ -84,6 +84,8 @@
 	--control-h-sm: 22px;
 	--control-h: 26px;
 	--control-h-lg: 30px;
+	/* A fingertip's minimum hit area (Apple HIG), on any scale: hit-area rules for coarse pointers use it. */
+	--touch-target: 44px;
 	/* Palette rows, toolbar buttons and the reference field. */
 	--row-h: 28px;
 	--radius-xs: 4px;

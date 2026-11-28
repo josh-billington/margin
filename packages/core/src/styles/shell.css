@@ -342,31 +342,8 @@ body {
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	/* Zero, not a token 1 ms: every element transitions `all` by default, so 1 ms turned each style
-	   change anywhere (a search row moving, the canvas camera) into a transition. Nothing here
-	   listens for transitionend. */
-	*,
-	*::before,
-	*::after {
-		transition-duration: 0s !important;
-		scroll-behavior: auto !important;
-	}
-	/* Reduce, don't remove: keep the opacity fades, drop scale and spin. */
-	@keyframes pop-in {
-		from {
-			opacity: 0;
-		}
-	}
-	@keyframes pop-out {
-		to {
-			opacity: 0;
-		}
-	}
-	@keyframes tooltip-in {
-		from {
-			opacity: 0;
-		}
-	}
+	/* Reduce, don't remove: keep the opacity fades, drop scale and spin. The ui-owned keyframes and the
+	   transition and press resets live in @margin/ui's stylesheets. */
 	@keyframes swap-in {
 		from {
 			opacity: 0;
@@ -374,11 +351,6 @@ body {
 	}
 	.save-indicator[data-state='saving'] svg {
 		animation: none;
-	}
-	/* No press scale on anything pressable. (Scoped to buttons: containers such as the toolbar and
-	   tldraw shapes use transforms for position and also match :active.) */
-	button:active {
-		transform: none !important;
 	}
 }
 input[type='checkbox']:focus-visible {

@@ -121,3 +121,16 @@
 		opacity: 0;
 	}
 }
+@media (prefers-reduced-motion: reduce) {
+	/* Reduce, don't remove: keep the opacity fade, drop the scale. */
+	@keyframes pop-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes pop-out {
+		to {
+			opacity: 0;
+		}
+	}
+}

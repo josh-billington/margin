@@ -19,7 +19,6 @@
 	--text-sm: min(calc(12rem / 17), 18px);
 	--text-md: min(calc(13rem / 17), 19.5px);
 	--text-lg: min(calc(15rem / 17), 22.5px);
-	--touch-target: 44px;
 	--control-h-sm: clamp(var(--touch-target), calc(44rem / 17), 66px);
 	--control-h: var(--control-h-sm);
 	--row-h: var(--control-h-sm);
