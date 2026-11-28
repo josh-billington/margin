@@ -1,0 +1,48 @@
+/* Element defaults for controls: fonts, focus rings, disabled, checkboxes, kbd. */
+
+::selection {
+	background: var(--text-selection);
+}
+button,
+input,
+select,
+textarea {
+	font: inherit;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role='slider']:focus-visible,
+[tabindex]:not([tabindex='-1'], [role='listbox']):focus-visible {
+	/* The macOS keyboard focus ring: a soft accent halo that hugs the control's own edge and corners,
+	   for buttons and fields alike. Never on a panel that takes focus only from script, nor on a
+	   list box, whose keyboard row shows focus as in a macOS list. */
+	outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
+	outline-offset: 0;
+}
+/* A text field already has an edge: focus tints it instead of adding a halo around it. */
+input:not([type='checkbox'], [type='radio'], [type='range']):focus-visible,
+textarea:focus-visible {
+	outline: none;
+	border-color: var(--accent);
+}
+button:disabled,
+select:disabled,
+input:disabled {
+	cursor: default;
+	opacity: var(--disabled-opacity);
+}
+input[type='checkbox'],
+input[type='radio'] {
+	accent-color: var(--accent);
+}
+svg {
+	flex-shrink: 0;
+}
+kbd {
+	font-family: inherit;
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+	color: var(--text-muted);
+}
