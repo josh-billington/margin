@@ -100,6 +100,15 @@ export async function launch(
 	})
 	const page = await app.firstWindow()
 	await page.waitForSelector('[aria-label="Study canvas"]')
+	// The app fills the display under the pointer (window/create.ts). Tests run on the primary
+	// display's work area instead, whichever display the pointer was on, so layout, pixel ratio and
+	// drag coordinates are the same every run.
+	const width = await app.evaluate(({ BrowserWindow, screen }) => {
+		const { workArea } = screen.getPrimaryDisplay()
+		BrowserWindow.getAllWindows()[0]?.setBounds(workArea)
+		return workArea.width
+	})
+	await page.waitForFunction((w) => innerWidth === w, width)
 	return { app, page }
 }
 
