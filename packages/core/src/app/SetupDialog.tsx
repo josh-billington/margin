@@ -2,7 +2,7 @@ import { Button, Dialog, DialogActions, DialogDescription, Select } from '@margi
 import { useRef, useState } from 'react'
 import { translationIdSchema } from '@shared/bible/types'
 import { translationNames, wholeBibleTranslations } from '../insertion/labels'
-import { usePrefs } from '../lib/usePrefs'
+import { usePrefs } from '../lib/preferences'
 import { chooseLibrary, completeSetup, useStudySession } from '../study/session'
 import { report } from '../study/state'
 
