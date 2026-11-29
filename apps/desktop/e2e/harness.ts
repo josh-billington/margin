@@ -65,9 +65,13 @@ function serveRenderer(): Promise<string> {
 	return rendererServer
 }
 
-function withFluidFlag(url: string, extraEnv: Record<string, string>) {
-	const flag = extraEnv.MARGIN_E2E_FLUID_POPOVERS ?? process.env.MARGIN_E2E_FLUID_POPOVERS
-	return flag === '1' || flag === '0' ? `${url}?fluidPopovers=${flag}` : url
+function withUrlFlags(url: string, extraEnv: Record<string, string>) {
+	const flags = new URLSearchParams()
+	const fluid = extraEnv.MARGIN_E2E_FLUID_POPOVERS ?? process.env.MARGIN_E2E_FLUID_POPOVERS
+	if (fluid === '1' || fluid === '0') flags.set('fluidPopovers', fluid)
+	const glass = extraEnv.MARGIN_E2E_GLASS_OPACITY ?? process.env.MARGIN_E2E_GLASS_OPACITY
+	if (glass) flags.set('glass', glass)
+	return flags.size ? `${url}?${flags}` : url
 }
 
 /** Launches the built app (out/main) with test-only data redirects; never touches real app data. */
@@ -93,8 +97,9 @@ export async function launch(
 				? { MARGIN_DEFAULT_LIBRARY_DIR: dirs.library }
 				: { MARGIN_LIBRARY_DIR: dirs.library }),
 			MARGIN_GLASS: '0',
-			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off.
-			...(rendererUrl ? { ELECTRON_RENDERER_URL: withFluidFlag(rendererUrl, extraEnv) } : {}),
+			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off;
+			// MARGIN_E2E_GLASS_OPACITY (0 to 1) sets the renderer's `?glass=` flag (core app/glass.ts).
+			...(rendererUrl ? { ELECTRON_RENDERER_URL: withUrlFlags(rendererUrl, extraEnv) } : {}),
 			...extraEnv,
 		},
 	})

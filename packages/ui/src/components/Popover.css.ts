@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css'
+import { glassSurface } from '../styles/glass'
 import { popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
@@ -30,6 +31,8 @@ export const popover = style({
 		'&[data-fluid]': { animation: 'none' },
 	},
 })
+
+glassSurface(popover, 'popover')
 
 globalStyle(`${popover} form, ${popover} label`, { display: 'grid', gap: vars.space4 })
 

@@ -1,4 +1,4 @@
-// The glass toolbar experiment's displacement map (see toolbarGlass.tsx).
+// The glass toolbar's displacement map (see toolbarGlass.tsx).
 
 /** Bend only within this band inside the edge (CSS px); everything further in is undistorted. */
 export const LENS_RIM = 10

@@ -259,7 +259,6 @@ describe('core and ui class names', () => {
 			  "app/TagsSection.css.ts: \${tagRow} > .row-icon-button[data-state='open']",
 			  "app/TitleBar.css.ts: \${titleBar} .icon-button",
 			  "app/Toolbar.css.ts: \${canvasToolbar} .icon-button",
-			  "app/Toolbar.css.ts: \${canvasToolbar}[data-lens] .icon-button",
 			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover}",
 			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover} > div.color-choices",
 			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover} > div\${popoverTags}",
