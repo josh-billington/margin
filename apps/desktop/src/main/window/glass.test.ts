@@ -1,8 +1,11 @@
+import { createRequire } from 'node:module'
 import { afterEach, expect, it, vi } from 'vitest'
 import { GLASS_SYSTEM_TINT_CHANNEL } from '@shared/ipc/contract'
+import type { GlassTintAmount } from '@shared/ipc/contract'
 
 const fake = vi.hoisted(() => ({
 	tint: 0 as unknown,
+	dark: true,
 	notifications: new Map<number, () => void>(),
 	theme: new Set<() => void>(),
 }))
@@ -20,7 +23,9 @@ vi.mock('electron', () => ({
 	},
 	nativeTheme: {
 		prefersReducedTransparency: false,
-		shouldUseDarkColors: true,
+		get shouldUseDarkColors() {
+			return fake.dark
+		},
 		on: (_name: string, listener: () => void) => fake.theme.add(listener),
 		removeListener: (_name: string, listener: () => void) => fake.theme.delete(listener),
 	},
@@ -28,18 +33,41 @@ vi.mock('electron', () => ({
 
 function fakeWindow() {
 	const events = new Map<string, () => void>()
+	const loads: (() => void)[] = []
 	const send = vi.fn()
 	const window = {
 		on: (name: string, listener: () => void) => events.set(name, listener),
 		isDestroyed: () => false,
-		webContents: { send, isDestroyed: () => false, once: vi.fn() },
+		getNativeWindowHandle: () => Buffer.alloc(8),
+		webContents: {
+			send,
+			isDestroyed: () => false,
+			on: (name: string, listener: () => void) =>
+				name === 'did-finish-load' && loads.push(listener),
+			once: (name: string, listener: () => void) =>
+				name === 'did-finish-load' && loads.push(listener),
+		},
 	}
-	return { window: window as never, events, send }
+	const load = () => {
+		for (const listener of loads) listener()
+	}
+	return { window: window as never, events, send, load }
 }
 const darwin = process.platform === 'darwin'
 afterEach(() => {
 	fake.tint = 0
+	fake.dark = true
+	vi.useRealTimers()
 })
+
+/** Stands in for electron-liquid-glass, which glass.ts requires lazily; records each view added. */
+const liquidGlass = {
+	addView: vi.fn<(handle: Buffer, options: { tintColor: string }) => number>(() => 1),
+}
+const nodeRequire = createRequire(import.meta.url)
+const liquidGlassPath = nodeRequire.resolve('electron-liquid-glass')
+nodeRequire.cache[liquidGlassPath] = { exports: liquidGlass } as never
+const tints = () => liquidGlass.addView.mock.calls.map(([, options]) => options.tintColor)
 
 it.runIf(darwin)(
 	'reads macOS’s tint amount, rounded and clamped, and 0 when unreadable',
@@ -84,5 +112,95 @@ it.runIf(darwin)(
 		events.get('closed')?.()
 		expect(fake.notifications.size).toBe(0)
 		expect(fake.theme.size).toBe(0)
+	},
+)
+
+it.runIf(darwin)(
+	'sends the current system tint on every load, so a change before the renderer listens isn’t lost',
+	async () => {
+		const { attachGlass } = await import('./glass')
+		const { window, events, send, load } = fakeWindow()
+		attachGlass(window, 'none', () => 'system')
+		const sent = () => send.mock.calls.filter(([channel]) => channel === GLASS_SYSTEM_TINT_CHANNEL)
+		// Changed after the window opened, before the renderer subscribed: main's notice of it, if any,
+		// went nowhere.
+		fake.tint = 0.4
+		load()
+		expect(sent()).toEqual([[GLASS_SYSTEM_TINT_CHANNEL, 0.4]])
+		// A reload gets it again, unchanged.
+		load()
+		expect(sent()).toEqual([
+			[GLASS_SYSTEM_TINT_CHANNEL, 0.4],
+			[GLASS_SYSTEM_TINT_CHANNEL, 0.4],
+		])
+		events.get('closed')?.()
+	},
+)
+
+it.runIf(darwin)(
+	'Match system never re-tints the native view for the system slider, only for a theme change',
+	async () => {
+		vi.useFakeTimers()
+		liquidGlass.addView.mockClear()
+		const { attachGlass, refreshGlassTint } = await import('./glass')
+		const { window, events, load } = fakeWindow()
+		attachGlass(window, 'native', () => 'system')
+		load()
+		// The clear end's tint: chromeGlassAlpha(0.15) = 0.66, 0xa8.
+		expect(tints()).toEqual(['#141115a8'])
+		for (const tint of [0.3, 0.7, 1]) {
+			fake.tint = tint
+			for (const notify of fake.notifications.values()) notify()
+			events.get('focus')?.()
+		}
+		refreshGlassTint()
+		vi.advanceTimersByTime(1000)
+		expect(tints()).toHaveLength(1)
+		fake.dark = false
+		for (const listener of fake.theme) listener()
+		expect(tints()).toEqual(['#141115a8', '#f7f4f0a8'])
+		// An unchanged theme (Reduce Transparency, say) adds nothing.
+		for (const listener of fake.theme) listener()
+		expect(tints()).toHaveLength(2)
+		events.get('closed')?.()
+	},
+)
+
+it.runIf(darwin)(
+	'Custom re-tints once its commits settle, and not when the tint is unchanged',
+	async () => {
+		vi.useFakeTimers()
+		liquidGlass.addView.mockClear()
+		const { attachGlass, refreshGlassTint, RETINT_DELAY_MS } = await import('./glass')
+		let preference: GlassTintAmount = 0
+		const { window, events, load } = fakeWindow()
+		attachGlass(window, 'native', () => preference)
+		load()
+		expect(tints()).toEqual(['#141115a8'])
+		// A run of commits (arrow keys) re-tints once, after the last.
+		for (const value of [0.25, 0.5, 0.75, 1]) {
+			preference = value
+			refreshGlassTint()
+			vi.advanceTimersByTime(RETINT_DELAY_MS - 1)
+		}
+		expect(tints()).toHaveLength(1)
+		vi.advanceTimersByTime(1)
+		// Opacity 0.75: alpha 0.6 + 0.4 × 0.75 = 0.9, 0xe6.
+		expect(tints()).toEqual(['#141115a8', '#141115e6'])
+		// The system slider moving changes nothing natively.
+		fake.tint = 0.2
+		events.get('focus')?.()
+		vi.advanceTimersByTime(RETINT_DELAY_MS)
+		expect(tints()).toHaveLength(2)
+		// Back to Match system: the clear end's tint again; then the same value twice adds nothing.
+		preference = 'system'
+		refreshGlassTint()
+		vi.advanceTimersByTime(RETINT_DELAY_MS)
+		expect(tints()).toEqual(['#141115a8', '#141115e6', '#141115a8'])
+		preference = 0
+		refreshGlassTint()
+		vi.advanceTimersByTime(RETINT_DELAY_MS)
+		expect(tints()).toHaveLength(3)
+		events.get('closed')?.()
 	},
 )

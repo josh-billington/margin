@@ -42,17 +42,28 @@ export function resolveGlassMode(enabled: boolean | undefined): GlassMode {
 	return supportsLiquidGlass() ? 'native' : 'vibrancy'
 }
 
-/** Each open window's re-read of the system tint and the preference. */
-const refreshers = new Set<() => void>()
+/** Each open window's re-tint for a changed preference. */
+const retinters = new Set<() => void>()
 /** The glass tint preference changed: every window re-tints (the renderer follows its own store). */
 export const refreshGlassTint = () => {
-	for (const refresh of refreshers) refresh()
+	for (const retint of retinters) retint()
 }
+
+/**
+ * The native tint's glass opacity for a preference. With Match system it stays at the clear end's:
+ * the native view follows the system slider by itself (the probe in docs/plans/design-system.md), so
+ * only the CSS layers follow the system's amount. Custom tints the native view with Margin's value.
+ */
+export const nativeGlassOpacity = (preference: GlassTintAmount | undefined) =>
+	glassOpacityForTint(typeof preference === 'number' ? preference : 0)
 
 /** AppKit posts this in-process when the glass slider moves (seen in AppKit; see attachGlass). */
 const DIFFUSION_CHANGED = 'NSGlassEffectDiffusionDidChangeNotification'
-/** A slider drag or arrow keys commit a run of values; the native view is re-added once they settle. */
-const RETINT_DELAY_MS = 150
+/**
+ * A Custom tint is re-applied to the native view once its commits settle (Settings saves a slider's
+ * run of values, a drag's end or each arrow key, after its own delay).
+ */
+export const RETINT_DELAY_MS = 400
 
 type LiquidGlass = typeof liquidGlassDefault
 
@@ -63,8 +74,9 @@ type LiquidGlass = typeof liquidGlassDefault
  *
  * It also follows the glass tint: macOS's amount, read again when AppKit reports a change, when the
  * window takes focus (System Settings had it while the slider moved) and when the system theme
- * changes, and sent to the renderer; and the preference (`refreshGlassTint`). Liquid Glass takes
- * its tint alpha from the opacity in effect.
+ * changes, and sent to the renderer, again on every load so a change before the renderer listens
+ * still reaches it; and the preference (`refreshGlassTint`). The native view's tint alpha comes from
+ * `nativeGlassOpacity`, so only a theme change or a settled Custom value re-tints it.
  */
 export function attachGlass(
 	window: BrowserWindow,
@@ -72,7 +84,7 @@ export function attachGlass(
 	preference: () => GlassTintAmount | undefined,
 ): void {
 	let systemTint = readSystemGlassTint()
-	const opacity = () => glassOpacityForTint(effectiveGlassTint(preference(), systemTint))
+	const nativeTint = () => glassTint(nativeGlassOpacity(preference()))
 	const send = (channel: string, payload: unknown) => {
 		if (!window.isDestroyed() && !window.webContents.isDestroyed())
 			window.webContents.send(channel, payload)
@@ -83,19 +95,21 @@ export function attachGlass(
 	/** The tint the native view has, so an unchanged one isn't re-added. */
 	let tinted = ''
 	const addGlass = (glass: LiquidGlass) => {
-		tinted = glassTint(opacity())
+		tinted = nativeTint()
 		return glass.addView(window.getNativeWindowHandle(), {
 			cornerRadius: 0,
 			tintColor: tinted,
 			opaque: false,
 		})
 	}
-	// electron-liquid-glass has no tint setter: adding a view replaces the previous one (which the
-	// module keeps in its id map, so each re-add leaks one detached view; hence only on a change).
+	// electron-liquid-glass (prebuilt, with no remove or tint API) can only re-add: the new view
+	// replaces the old one, which the module keeps in its id map, so each re-add leaks one detached
+	// view. So it happens only when the tint colour changes: at most one leaked view per theme switch
+	// and one per settled Custom value, and none for the system slider.
 	let retintTimer: ReturnType<typeof setTimeout> | undefined
 	const retint = () => {
 		clearTimeout(retintTimer)
-		if (!glassModule || window.isDestroyed() || tinted === glassTint(opacity())) return
+		if (!glassModule || window.isDestroyed() || tinted === nativeTint()) return
 		try {
 			addGlass(glassModule)
 		} catch (error) {
@@ -106,23 +120,25 @@ export function attachGlass(
 		clearTimeout(retintTimer)
 		retintTimer = setTimeout(retint, RETINT_DELAY_MS)
 	}
+	retinters.add(scheduleRetint)
 	const readSystemTint = () => {
+		if (window.isDestroyed()) return
 		const next = readSystemGlassTint()
 		if (next === systemTint) return
 		systemTint = next
 		send(GLASS_SYSTEM_TINT_CHANNEL, next)
 	}
-	const refresh = () => {
-		if (window.isDestroyed()) return
-		readSystemTint()
-		scheduleRetint()
-	}
-	refreshers.add(refresh)
 	const notification =
 		process.platform === 'darwin'
-			? systemPreferences.subscribeLocalNotification(DIFFUSION_CHANGED, refresh)
+			? systemPreferences.subscribeLocalNotification(DIFFUSION_CHANGED, readSystemTint)
 			: undefined
-	window.on('focus', refresh)
+	window.on('focus', readSystemTint)
+	// The renderer listens once its script runs, so a change between the launch argument and then
+	// would be lost: every load (reloads too) gets the current amount, changed or not.
+	window.webContents.on('did-finish-load', () => {
+		systemTint = readSystemGlassTint()
+		send(GLASS_SYSTEM_TINT_CHANNEL, systemTint)
+	})
 	const applyVibrancy = () => {
 		try {
 			window.setVibrancy('sidebar')
@@ -154,7 +170,7 @@ export function attachGlass(
 	const onThemeChange = () => {
 		if (window.isDestroyed()) return
 		readSystemTint()
-		// The tint's hue follows the appearance: re-tint at once rather than after the settle delay.
+		// The tint's hue follows the appearance: re-tint at once.
 		retint()
 		if (initial === 'none') return
 		if (nativeTheme.prefersReducedTransparency) {
@@ -168,7 +184,7 @@ export function attachGlass(
 	nativeTheme.on('updated', onThemeChange)
 	window.on('closed', () => {
 		clearTimeout(retintTimer)
-		refreshers.delete(refresh)
+		retinters.delete(scheduleRetint)
 		if (notification !== undefined) systemPreferences.unsubscribeLocalNotification(notification)
 		nativeTheme.removeListener('updated', onThemeChange)
 	})

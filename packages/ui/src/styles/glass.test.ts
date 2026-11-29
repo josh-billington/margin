@@ -174,13 +174,17 @@ describe.each(Object.entries(themes))('%s glass', (_name, theme) => {
 		const pill = over(parse(theme.skyTint), parse(theme.surface))
 		expect(contrast(parse(theme.accent), pill)).toBeGreaterThanOrEqual(3)
 	})
-	// The title bar and sidebar at --glass-opacity 0, counting nothing for the system material
-	// itself: with Liquid Glass the native tint and the scrim each sit at the chrome floor, in the
-	// canvas colour; with vibrancy (macOS before 26) there is no tint, so the scrim alone, at its own
-	// floor.
+	// The title bar and sidebar at their thinnest, counting nothing for the system material itself,
+	// in the canvas colour. With Liquid Glass two layers: the native tint (main's glass.ts), never
+	// below the clear end's opacity, the default (Match system pins it there, as the native view
+	// follows the system slider by itself, and Custom's lowest tint is the clear end); and the CSS
+	// scrim, at the chrome floor (--glass-opacity 0, which only the `?glass=` flag reaches). With
+	// vibrancy (macOS before 26) there is no tint, so the scrim alone, at its own floor.
+	const chromeAlpha = (opacity: number) =>
+		Number(constant.glassFloorChrome) + (1 - Number(constant.glassFloorChrome)) * opacity
 	it.each([
-		['Liquid Glass', [constant.glassFloorChrome, constant.glassFloorChrome]],
-		['vibrancy', [vibrancy.glassFloorChrome]],
+		['Liquid Glass', [chromeAlpha(Number(glass.glassOpacity)), chromeAlpha(0)]],
+		['vibrancy', [Number(vibrancy.glassFloorChrome)]],
 	] as const)(
 		'the window chrome with %s keeps its text at 4.5:1 over any wallpaper at the minimum',
 		(_material, layers) => {

@@ -260,9 +260,11 @@ export const APPEARANCE_ARGUMENT = '--margin-appearance='
 export const GLASS_CHANNEL = 'margin:glass'
 export const GLASS_ARGUMENT = '--margin-glass='
 /**
- * How solid the glass surfaces are, 0 (clearest allowed) to 1 (solid; the window then has no glass
- * at all). Main resolves it at launch from the preference and the system and passes it with this
- * argument; @margin/ui's `glassOpacity` token holds the same default for hosts that pass nothing.
+ * How solid the glass surfaces are at launch, for the moment before the renderer's preferences load:
+ * main resolves it from the tint preference and the system, so from GLASS_OPACITY_DEFAULT to
+ * GLASS_OPACITY_TINTED; whether there is glass at all is `liquidGlass`. (The renderer still shows 1,
+ * which only its `?glass=` flag reaches, as solid.) @margin/ui's `glassOpacity` token holds the
+ * default for hosts that pass nothing.
  */
 export const GLASS_OPACITY_ARGUMENT = '--margin-glass-opacity='
 /** macOS's glass tint amount (`NSGlassTintAmount`, 0 to 1) at launch, and later changes. */
@@ -291,7 +293,8 @@ const clampUnit = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.
  * The window chrome's floor with Liquid Glass: the native glass tint and the title bar and sidebar
  * scrim each start at this alpha at opacity 0 and reach 1 at opacity 1, so together they keep chrome
  * text, muted text included, at 4.5:1 over any desktop at the minimum (@margin/ui's
- * `glassFloorChrome`; vibrancy, with no tint, raises the scrim's own floor in the CSS).
+ * `glassFloorChrome`; vibrancy, with no tint, raises the scrim's own floor in the CSS). The native
+ * tint in fact never goes below the clear end's opacity (main's `nativeGlassOpacity`).
  */
 export const GLASS_CHROME_FLOOR = 0.6
 /** A glass opacity from text (a launch argument, an environment variable, a URL flag), or nothing. */
