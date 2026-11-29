@@ -14,8 +14,8 @@ const fast = vars.durationFast
 const pressScale = (scale: number) => ({ transform: `scale(${scale})` })
 
 /**
- * A pressed fill mixed from two tokens, with the fallback Tailwind's build gives `color-mix()` in
- * plain CSS: WebKit before iPadOS 16.2 (the app supports 15) can't mix, and keeps `fallback`.
+ * A pressed fill mixed from two tokens, with a fallback: WebKit before iPadOS 16.2 (the app
+ * supports 15) can't mix, and keeps `fallback`.
  */
 const pressedMix = (fallback: string, mix: string) => ({
 	selectors: { '&:not(:disabled):active': { background: fallback } },

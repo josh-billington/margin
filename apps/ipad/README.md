@@ -17,7 +17,7 @@ pnpm --filter @margin/ipad ios:run
 shows the IDs). These scripts are Nx-inferred targets; native sync/run are not cached.
 
 The Vite config reuses the prototype's HTML-entry interception, but has its own plain
-React/Tailwind configuration, without Electron. Build copies the ignored corpora into
+React configuration, without Electron. Build copies the ignored corpora into
 `www/assets/databases/` using the SQLite plugin's `SQLite.db` suffix. The plugin copies
 them to Library before opening **read-only** connections. Bridge row metadata is removed
 and byte arrays become `Uint8Array`; services still receive unknown rows and own domain
