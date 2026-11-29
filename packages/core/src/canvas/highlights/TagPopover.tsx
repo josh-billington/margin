@@ -12,6 +12,7 @@ import { paintRange } from './applyHighlight'
 import { setHighlightColor } from './highlightColor'
 import { NewTagForm } from '../../app/NewTagForm'
 import {
+	Button,
 	ColorChoices,
 	Icon,
 	Popover,
@@ -172,10 +173,10 @@ export function TagPopover({
 				{tags.length > 0 && (
 					<div className="popover-tags" role="group" aria-label="Tags">
 						{tags.map((tag) => (
-							<button
+							<Button
+								variant="popover-row"
 								key={tag.id}
 								ref={tag.id === focusTagId ? firstRow : undefined}
-								className="popover-row"
 								aria-pressed={tag.id === existing?.tagId}
 								onClick={() => apply({ tagId: tag.id })}
 							>
@@ -186,7 +187,7 @@ export function TagPopover({
 								/>
 								<span className="tag-name">{tag.name}</span>
 								{tag.id === existing?.tagId && <Icon name="check" size="sm" aria-hidden="true" />}
-							</button>
+							</Button>
 						))}
 					</div>
 				)}
@@ -197,17 +198,21 @@ export function TagPopover({
 						onCreate={(name, color) => apply({ tagId: newId }, { id: newId, name, color })}
 					/>
 				) : (
-					<button ref={newTagRow} className="popover-row" onClick={() => setCreating(true)}>
+					<Button ref={newTagRow} variant="popover-row" onClick={() => setCreating(true)}>
 						<Icon name="plus" size="md" aria-hidden="true" />
 						New tag…
-					</button>
+					</Button>
 				)}
 				{existing && (
 					<>
 						<hr />
-						<button className="popover-row popover-row-danger" onClick={() => apply(null)}>
+						<Button
+							variant="popover-row"
+							className="popover-row-danger"
+							onClick={() => apply(null)}
+						>
 							Remove highlight
-						</button>
+						</Button>
 					</>
 				)}
 			</PopoverContent>

@@ -1,4 +1,12 @@
-import { ColorChoices, Icon, IconButton, Popover, PopoverContent, PopoverTrigger } from '@margin/ui'
+import {
+	Button,
+	ColorChoices,
+	Icon,
+	IconButton,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
 import type { IconName } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
@@ -79,9 +87,9 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 					{tools.map((tool) => {
 						const { label, shortcut, icon } = choices[tool]
 						return (
-							<button
+							<Button
+								variant="bare"
 								key={tool}
-								type="button"
 								aria-pressed={tool === (active ?? last)}
 								aria-keyshortcuts={shortcut}
 								onClick={() => {
@@ -95,7 +103,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 								<Icon name={icon} size="sm" />
 								{label}
 								<kbd aria-hidden="true">{shortcut}</kbd>
-							</button>
+							</Button>
 						)
 					})}
 				</div>

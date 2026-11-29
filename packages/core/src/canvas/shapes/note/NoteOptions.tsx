@@ -1,4 +1,5 @@
 import {
+	Button,
 	Icon,
 	Popover,
 	PopoverContent,
@@ -77,7 +78,8 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 					<span>Colour</span>
 					<div className="color-choices">
 						{notePropsSchema.shape.color.options.map((color) => (
-							<button
+							<Button
+								variant="bare"
 								key={color}
 								aria-label={color.charAt(0).toUpperCase() + color.slice(1)}
 								aria-pressed={shape.props.color === color}
@@ -143,15 +145,15 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 						</Select>
 					</label>
 				)}
-				<button
-					className="popover-action"
+				<Button
+					variant="popover-action"
 					onClick={() => {
 						editor.setEditingShape(shape.id)
 						editor.select(shape.id)
 					}}
 				>
 					Edit text
-				</button>
+				</Button>
 			</PopoverContent>
 		</Popover>
 	)

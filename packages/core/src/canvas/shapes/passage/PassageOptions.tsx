@@ -1,4 +1,4 @@
-import { Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
+import { Button, Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useValue } from 'tldraw'
@@ -106,9 +106,9 @@ export function PassageOptions({
 						sizing.current = false
 					}}
 				/>
-				<button className="popover-action" onClick={tagSelection}>
+				<Button variant="popover-action" onClick={tagSelection}>
 					Tag selected words
-				</button>
+				</Button>
 			</PopoverContent>
 		</Popover>
 	)

@@ -1,3 +1,4 @@
+import { Button } from '@margin/ui'
 import type { ReactNode } from 'react'
 
 /** A Strong's reference in dictionary text, with its optional lemma: "H3050 (יָהּ)". */
@@ -15,14 +16,14 @@ export function withReferences(text: string, open: (id: string) => void): ReactN
 		const id = letter + digits
 		if (match.index > last) parts.push(text.slice(last, match.index))
 		parts.push(
-			<button key={match.index} className="lookup-ref" onClick={() => open(id)}>
+			<Button key={match.index} variant="bare" className="lookup-ref" onClick={() => open(id)}>
 				{id}
 				{lemma && (
 					<span lang={letter === 'H' ? 'he' : 'grc'} dir="auto">
 						{lemma}
 					</span>
 				)}
-			</button>,
+			</Button>,
 		)
 		last = match.index + whole.length
 	}
