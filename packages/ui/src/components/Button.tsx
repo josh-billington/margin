@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 
 export type ButtonVariant = 'plain' | 'primary' | 'danger' | 'text' | 'row'
 
@@ -10,7 +10,7 @@ const classes: Record<ButtonVariant, string> = {
 	row: 'row-button',
 }
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ComponentProps<'button'> {
 	/** `plain` a filled push button, `primary` the default action, `danger` a destructive one,
 	 * `text` an accent-coloured link-like button, `row` a full-width list row. */
 	variant?: ButtonVariant

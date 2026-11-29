@@ -1,4 +1,4 @@
-import { ColorChoices } from '@margin/ui'
+import { Button, ColorChoices, TextField } from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
 import { useState } from 'react'
 import type { PaletteColor } from '@shared/study/types'
@@ -21,8 +21,7 @@ export function NewTagForm({
 	const [name, setName] = useState('')
 	const [color, setColor] = useState<PaletteColor>('sky')
 	const field = (
-		<input
-			className="field"
+		<TextField
 			autoFocus
 			value={name}
 			placeholder={layout === 'compact' ? 'Tag name' : undefined}
@@ -31,9 +30,9 @@ export function NewTagForm({
 		/>
 	)
 	const submit = (
-		<button className="button button-primary" disabled={!name.trim()}>
+		<Button variant="primary" type="submit" disabled={!name.trim()}>
 			{submitLabel}
-		</button>
+		</Button>
 	)
 	return (
 		<form

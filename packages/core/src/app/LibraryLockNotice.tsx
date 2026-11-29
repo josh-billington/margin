@@ -1,6 +1,5 @@
-import { Icon } from '@margin/ui'
+import { Button, ConfirmDialog, Icon } from '@margin/ui'
 import './library.css'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import type { LockNotice } from '@shared/ipc/contract'
 import { takeOverLibrary } from '../study/session'
 
@@ -22,31 +21,18 @@ export function LibraryLockNotice({ lock }: { lock: LockNotice }) {
 				Margin can’t save changes here. {lock.host} has this library open
 				{formatSince(lock.since) ? ` since ${formatSince(lock.since)}` : ''}.
 			</p>
-			<AlertDialog.Root>
-				<AlertDialog.Trigger asChild>
-					<button className="text-button">Take over</button>
-				</AlertDialog.Trigger>
-				<AlertDialog.Portal>
-					<AlertDialog.Overlay className="dialog-overlay" />
-					<AlertDialog.Content className="dialog-panel">
-						<AlertDialog.Title>Take over this library?</AlertDialog.Title>
-						<AlertDialog.Description>
-							Close Margin on {lock.host} before you take over. Otherwise, both computers could
-							overwrite your changes.
-						</AlertDialog.Description>
-						<div className="dialog-actions">
-							<AlertDialog.Cancel asChild>
-								<button className="button">Cancel</button>
-							</AlertDialog.Cancel>
-							<AlertDialog.Action asChild>
-								<button className="button button-primary" onClick={() => void takeOverLibrary()}>
-									Take over
-								</button>
-							</AlertDialog.Action>
-						</div>
-					</AlertDialog.Content>
-				</AlertDialog.Portal>
-			</AlertDialog.Root>
+			<ConfirmDialog
+				trigger={<Button variant="text">Take over</Button>}
+				title="Take over this library?"
+				description={
+					<>
+						Close Margin on {lock.host} before you take over. Otherwise, both computers could
+						overwrite your changes.
+					</>
+				}
+				confirmLabel="Take over"
+				onConfirm={() => void takeOverLibrary()}
+			/>
 		</div>
 	)
 }

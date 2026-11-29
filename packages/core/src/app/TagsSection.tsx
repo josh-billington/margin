@@ -1,9 +1,18 @@
-import { ColorChoices, Icon, IconButton } from '@margin/ui'
+import {
+	Button,
+	ColorChoices,
+	ConfirmDialog,
+	Icon,
+	IconButton,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+	Select,
+	TextField,
+} from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
 import './tags.css'
 import { useEffect, useState } from 'react'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
-import * as Popover from '@radix-ui/react-popover'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
@@ -39,44 +48,41 @@ function EditTag({
 }) {
 	const [name, setName] = useState(tag.name)
 	return (
-		<Popover.Root onOpenChange={(open) => open && setName(tag.name)}>
-			<Popover.Trigger asChild>
+		<Popover onOpenChange={(open) => open && setName(tag.name)}>
+			<PopoverTrigger asChild>
 				<IconButton row label={`Edit tag ${tag.name}`} tip="Edit tag">
 					<Icon name="pencil" size="sm" aria-hidden="true" />
 				</IconButton>
-			</Popover.Trigger>
-			<Popover.Portal>
-				<Popover.Content className="margin-popover" aria-label={`Edit tag ${tag.name}`}>
-					<form
-						onSubmit={(e) => {
-							e.preventDefault()
-							if (name.trim() && name.trim() !== tag.name) updateTag(editor, tag.id, { name })
-						}}
-					>
-						<label>
-							Name
-							<input
-								className="field"
-								value={name}
-								onChange={(e) => setName(e.target.value)}
-								onBlur={() =>
-									name.trim() && name.trim() !== tag.name && updateTag(editor, tag.id, { name })
-								}
-							/>
-						</label>
-					</form>
-					<ColorChoices
-						colors={paletteColorSchema.options}
-						label="Tag colour"
-						value={tag.color}
-						onChange={(color) => updateTag(editor, tag.id, { color })}
-					/>
-					<button className="menu-button menu-button-danger" onClick={onDelete}>
-						{count ? 'Delete tag…' : 'Delete tag'}
-					</button>
-				</Popover.Content>
-			</Popover.Portal>
-		</Popover.Root>
+			</PopoverTrigger>
+			<PopoverContent aria-label={`Edit tag ${tag.name}`}>
+				<form
+					onSubmit={(e) => {
+						e.preventDefault()
+						if (name.trim() && name.trim() !== tag.name) updateTag(editor, tag.id, { name })
+					}}
+				>
+					<label>
+						Name
+						<TextField
+							value={name}
+							onChange={(e) => setName(e.target.value)}
+							onBlur={() =>
+								name.trim() && name.trim() !== tag.name && updateTag(editor, tag.id, { name })
+							}
+						/>
+					</label>
+				</form>
+				<ColorChoices
+					colors={paletteColorSchema.options}
+					label="Tag colour"
+					value={tag.color}
+					onChange={(color) => updateTag(editor, tag.id, { color })}
+				/>
+				<button className="menu-button menu-button-danger" onClick={onDelete}>
+					{count ? 'Delete tag…' : 'Delete tag'}
+				</button>
+			</PopoverContent>
+		</Popover>
 	)
 }
 
@@ -96,64 +102,53 @@ function DeleteTagDialog({
 	const [mode, setMode] = useState<'remove' | 'reassign'>(others.length ? 'reassign' : 'remove')
 	const [target, setTarget] = useState(others[0]?.id ?? '')
 	return (
-		<AlertDialog.Root open onOpenChange={(open) => !open && onClose()}>
-			<AlertDialog.Portal>
-				<AlertDialog.Overlay className="dialog-overlay" />
-				<AlertDialog.Content className="dialog-panel">
-					<AlertDialog.Title>Delete “{tag.name}”?</AlertDialog.Title>
-					<AlertDialog.Description>
-						{count === 1 ? '1 highlight uses' : `${count} highlights use`} this tag. You can undo
-						this.
-					</AlertDialog.Description>
-					<label>
-						<span>
-							<input
-								type="radio"
-								checked={mode === 'reassign'}
-								disabled={!others.length}
-								onChange={() => setMode('reassign')}
-							/>{' '}
-							Move highlights to another tag
-						</span>
-						<select
-							className="field"
-							value={target}
-							disabled={mode !== 'reassign'}
-							onChange={(e) => setTarget(e.target.value)}
-							aria-label="Move highlights to tag"
-						>
-							{others.map((t) => (
-								<option key={t.id} value={t.id}>
-									{t.name}
-								</option>
-							))}
-						</select>
-					</label>
-					<label>
-						<span>
-							<input type="radio" checked={mode === 'remove'} onChange={() => setMode('remove')} />{' '}
-							Remove the highlights
-						</span>
-					</label>
-					<div className="dialog-actions">
-						<AlertDialog.Cancel asChild>
-							<button className="button">Cancel</button>
-						</AlertDialog.Cancel>
-						<AlertDialog.Action asChild>
-							<button
-								className="button button-danger"
-								onClick={() => {
-									deleteTag(editor, tag.id, mode === 'reassign' ? target : null)
-									onClose()
-								}}
-							>
-								Delete tag
-							</button>
-						</AlertDialog.Action>
-					</div>
-				</AlertDialog.Content>
-			</AlertDialog.Portal>
-		</AlertDialog.Root>
+		<ConfirmDialog
+			open
+			onOpenChange={(open) => !open && onClose()}
+			title={<>Delete “{tag.name}”?</>}
+			description={
+				<>
+					{count === 1 ? '1 highlight uses' : `${count} highlights use`} this tag. You can undo
+					this.
+				</>
+			}
+			confirmLabel="Delete tag"
+			danger
+			onConfirm={() => {
+				deleteTag(editor, tag.id, mode === 'reassign' ? target : null)
+				onClose()
+			}}
+		>
+			<label>
+				<span>
+					<input
+						type="radio"
+						checked={mode === 'reassign'}
+						disabled={!others.length}
+						onChange={() => setMode('reassign')}
+					/>{' '}
+					Move highlights to another tag
+				</span>
+				<Select
+					value={target}
+					disabled={mode !== 'reassign'}
+					onChange={(e) => setTarget(e.target.value)}
+					aria-label="Move highlights to tag"
+				>
+					{others.map((t) => (
+						<option key={t.id} value={t.id}>
+							{t.name}
+						</option>
+					))}
+				</Select>
+			</label>
+			<label>
+				<span>
+					<input type="radio" checked={mode === 'remove'} onChange={() => setMode('remove')} />{' '}
+					Remove the highlights
+				</span>
+			</label>
+		</ConfirmDialog>
 	)
 }
 
@@ -184,32 +179,31 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 			<div className="section-heading">
 				<h2 id="tags-heading">Tags</h2>
 				{!readOnly && (
-					<Popover.Root open={creating} onOpenChange={setCreating}>
-						<Popover.Trigger asChild>
+					<Popover open={creating} onOpenChange={setCreating}>
+						<PopoverTrigger asChild>
 							<IconButton label="New tag">
 								<Icon name="plus" size="md" aria-hidden="true" />
 							</IconButton>
-						</Popover.Trigger>
-						<Popover.Portal>
-							<Popover.Content className="margin-popover" align="start" aria-label="New tag">
-								<NewTagForm
-									layout="stacked"
-									submitLabel="Create tag"
-									onCreate={(name, color) => {
-										createTag(editor, name, color)
-										setCreating(false)
-									}}
-								/>
-							</Popover.Content>
-						</Popover.Portal>
-					</Popover.Root>
+						</PopoverTrigger>
+						<PopoverContent align="start" aria-label="New tag">
+							<NewTagForm
+								layout="stacked"
+								submitLabel="Create tag"
+								onCreate={(name, color) => {
+									createTag(editor, name, color)
+									setCreating(false)
+								}}
+							/>
+						</PopoverContent>
+					</Popover>
 				)}
 			</div>
 			<ul className="tag-list">
 				{tags.map((tag) => (
 					<li key={tag.id} className="tag-row" aria-current={selected === tag.id}>
-						<button
-							className="row-button tag-pick"
+						<Button
+							variant="row"
+							className="tag-pick"
 							aria-pressed={selected === tag.id}
 							aria-label={`${tag.name}. Show ${counts[tag.id] ?? 0} ${counts[tag.id] === 1 ? 'highlight' : 'highlights'}`}
 							onClick={() => {
@@ -225,7 +219,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 							<span className="tag-name">{tag.name}</span>
 							{/* A column of zeros is noise; the count appears once the tag is used. */}
 							{!!counts[tag.id] && <span className="tag-count">{counts[tag.id]}</span>}
-						</button>
+						</Button>
 						{!readOnly && (
 							<EditTag
 								editor={editor}
@@ -266,8 +260,9 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 			{!readOnly && (
 				<>
 					{tags.length === 0 && (
-						<button
-							className="row-button row-action"
+						<Button
+							variant="row"
+							className="row-action"
 							onClick={() => {
 								const added = addStarterTags(editor)
 								toast.info(
@@ -278,7 +273,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 							}}
 						>
 							<Icon name="tags" size="md" aria-hidden="true" /> Add starter tags
-						</button>
+						</Button>
 					)}
 				</>
 			)}

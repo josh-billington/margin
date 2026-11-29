@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon } from '@margin/ui'
+import { Button, Icon } from '@margin/ui'
 import type { IconName } from '@margin/ui'
 
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'error'
@@ -102,12 +102,12 @@ export function SaveIndicator({
 			</span>
 			{shown === 'error' && (
 				<>
-					<button className="text-button" onClick={onRetry}>
+					<Button variant="text" onClick={onRetry}>
 						Try again
-					</button>
-					<button className="text-button" onClick={onSaveCopy}>
+					</Button>
+					<Button variant="text" onClick={onSaveCopy}>
 						Save a copy
-					</button>
+					</Button>
 				</>
 			)}
 		</span>
