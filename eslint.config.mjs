@@ -71,7 +71,8 @@ export default tseslint.config(
 				{
 					selector:
 						"JSXOpeningElement[name.name='input']:not(:has(JSXAttribute[name.name='type'] > Literal[value=/^(radio|checkbox)$/]))",
-					message: 'Use TextField or CheckRow from @margin/ui.',
+					message:
+						'Use TextField or CheckRow from @margin/ui. A file, hidden or range input with no component yet: disable this line and say why.',
 				},
 			],
 		},
