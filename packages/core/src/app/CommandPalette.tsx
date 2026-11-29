@@ -90,7 +90,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					{/* A typed query always offers "Add verses ‹query›", so it is never empty then. */}
 					{!typed && <Command.Empty>No matching commands.</Command.Empty>}
 					{/* Outside the groups: cmdk hides a group with no matching items (forced ones too), and
-							    forcing the group would force every command in it. */}
+					    forcing the group would force every command in it. */}
 					{typed && (
 						<Command.Item
 							forceMount
