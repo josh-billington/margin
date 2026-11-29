@@ -181,8 +181,9 @@ globalStyle('.menu-button-danger', { color: vars.coral })
 /*
  * The two looks a button takes in a popover, over the popover's zero-specificity base for bare
  * buttons (Popover.css.ts), which gives them their reset, hover fill, press and disabled look.
- * That base's hover, `:where(…):not(:disabled):hover`, weighs one pseudo-class and loads after
- * this file, so a row's washes say `:not(:disabled)` too to outrank it. (As core's CSS, scoped to
+ * That base's hover, `:where(…):not(:disabled):hover`, weighs two pseudo-classes (0,2,0) and
+ * loads after this file, so a row's washes add `:not(:disabled)` to a state for a third (0,3,0) and
+ * outrank it; a plain `&:focus-visible` would tie and lose. (As core's CSS, scoped to
  * `.tag-popover`, they outranked it by that class.)
  */
 

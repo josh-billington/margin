@@ -9,19 +9,7 @@ const meta = {
 	argTypes: {
 		variant: {
 			control: 'inline-radio',
-			options: [
-				'plain',
-				'primary',
-				'danger',
-				'text',
-				'row',
-				'popover-row',
-				'popover-action',
-				'menu',
-				'bare',
-				'icon',
-				'row-icon',
-			],
+			options: ['plain', 'primary', 'danger', 'text', 'row', 'menu', 'bare', 'icon', 'row-icon'],
 		},
 	},
 } satisfies Meta<typeof Button>

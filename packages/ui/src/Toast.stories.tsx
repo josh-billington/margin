@@ -25,18 +25,20 @@ function Example() {
 /** Each kind already up, and kept up, so their resting styles can be checked without pressing. */
 function Shown() {
 	useEffect(() => {
-		toast('Study saved', { duration: Infinity })
-		toast.error('Margin couldn’t save', {
-			description: 'The folder is read-only.',
-			duration: Infinity,
-		})
-		toast('Highlight removed', {
-			duration: Infinity,
-			action: { label: 'Undo', onClick: () => {} },
-			cancel: { label: 'Dismiss', onClick: () => {} },
-		})
+		const ids = [
+			toast('Study saved', { duration: Infinity }),
+			toast.error('Margin couldn’t save', {
+				description: 'The folder is read-only.',
+				duration: Infinity,
+			}),
+			toast('Highlight removed', {
+				duration: Infinity,
+				action: { label: 'Undo', onClick: () => {} },
+				cancel: { label: 'Dismiss', onClick: () => {} },
+			}),
+		]
 		return () => {
-			toast.dismiss()
+			for (const id of ids) toast.dismiss(id)
 		}
 	}, [])
 	return (
