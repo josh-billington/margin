@@ -52,4 +52,11 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 /** A passage's actions: shortcuts, a submenu, a disabled row and a separator. */
-export const Actions: Story = { render: () => <PassageMenu /> }
+export const Actions: Story = {
+	render: () => <PassageMenu />,
+	parameters: {
+		// Radix hides the rest of the page while the menu is open, and the trigger sits in that
+		// hidden region. Focus stays inside the menu, so nothing hidden is reachable.
+		a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
+	},
+}
