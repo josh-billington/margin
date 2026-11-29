@@ -1,7 +1,7 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentProps } from 'react'
 import { Tooltip } from './Tooltip'
 
-export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface IconButtonProps extends ComponentProps<'button'> {
 	/** Accessible name; also the tooltip unless `tip` is given. */
 	label: string
 	/** A shorter tooltip when the name carries context ("Rename" for "Rename Psalm study"). */
