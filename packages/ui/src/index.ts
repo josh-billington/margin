@@ -24,7 +24,13 @@ export { TextField } from './components/TextField'
 export { VisuallyHidden } from './components/VisuallyHidden'
 export { Command } from './components/Command'
 export { ConfirmDialog, type ConfirmDialogProps } from './components/ConfirmDialog'
-export { Dialog, DialogActions, DialogClose, type DialogProps } from './components/Dialog'
+export {
+	Dialog,
+	DialogActions,
+	DialogClose,
+	DialogDescription,
+	type DialogProps,
+} from './components/Dialog'
 export {
 	Menu,
 	MenuContent,

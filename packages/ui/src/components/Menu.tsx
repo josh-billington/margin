@@ -1,4 +1,5 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import type { Ref } from 'react'
 
 export const Menu = DropdownMenu.Root
 export const MenuTrigger = DropdownMenu.Trigger
@@ -8,6 +9,7 @@ const surface = (className: string | undefined, scroll: boolean | undefined) =>
 	['margin-menu', scroll && 'margin-menu-scroll', className].filter(Boolean).join(' ')
 
 export interface MenuContentProps extends DropdownMenu.DropdownMenuContentProps {
+	ref?: Ref<HTMLDivElement>
 	/** A long list (translations) scrolls within half the window. */
 	scroll?: boolean
 }
@@ -22,6 +24,7 @@ export function MenuContent({ scroll, className, ...props }: MenuContentProps) {
 }
 
 export interface MenuSubContentProps extends DropdownMenu.DropdownMenuSubContentProps {
+	ref?: Ref<HTMLDivElement>
 	scroll?: boolean
 }
 

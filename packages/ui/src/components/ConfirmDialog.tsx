@@ -1,14 +1,23 @@
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useDialogMotion } from '../motion/dialogMotion'
 import { Button } from './Button'
 
 export interface ConfirmDialogProps {
-	open: boolean
-	/** Called with false on Cancel, Escape or a click outside. */
-	onOpenChange: (open: boolean) => void
+	/** Leave out, with a `trigger`, to let the dialog keep its own open state. */
+	open?: boolean
+	/**
+	 * Called with false on Cancel, Escape, or after the confirm button runs (it closes the dialog
+	 * too). Clicks outside are ignored.
+	 */
+	onOpenChange?: (open: boolean) => void
+	/** The control that opens it, such as a delete button; wrapped with `asChild`. */
+	trigger?: ReactNode
 	title: ReactNode
 	description: ReactNode
+	/** Choices drawn between the description and the buttons. */
+	children?: ReactNode
 	confirmLabel: string
 	cancelLabel?: string
 	onConfirm: () => void
@@ -18,23 +27,33 @@ export interface ConfirmDialogProps {
 
 /** A question that needs an answer before anything else: Cancel, or the action it names. */
 export function ConfirmDialog({
-	open,
+	open: openProp,
 	onOpenChange,
+	trigger,
 	title,
 	description,
+	children,
 	confirmLabel,
 	cancelLabel = 'Cancel',
 	onConfirm,
 	danger = false,
 }: ConfirmDialogProps) {
+	const [openState, setOpenState] = useState(false)
+	const open = openProp ?? openState
+	const changeOpen = (next: boolean) => {
+		if (openProp === undefined) setOpenState(next)
+		onOpenChange?.(next)
+	}
 	const motion = useDialogMotion({ open, keyboard: 'animated' })
 	return (
-		<AlertDialog.Root open={open} onOpenChange={onOpenChange}>
+		<AlertDialog.Root open={open} onOpenChange={changeOpen}>
+			{trigger !== undefined && <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>}
 			<AlertDialog.Portal>
 				<AlertDialog.Overlay className="dialog-overlay" data-motion={motion} />
 				<AlertDialog.Content className="dialog-panel" data-motion={motion}>
 					<AlertDialog.Title>{title}</AlertDialog.Title>
 					<AlertDialog.Description>{description}</AlertDialog.Description>
+					{children}
 					<div className="dialog-actions">
 						<AlertDialog.Cancel asChild>
 							<Button>{cancelLabel}</Button>
