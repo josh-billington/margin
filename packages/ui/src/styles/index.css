@@ -10,6 +10,8 @@
 @import './controls.css';
 @import './color-choices.css';
 @import './slider.css';
+@import './swatch.css';
+@import './spinner.css';
 @import './tooltip.css';
 @import './dialog.css';
 @import './command.css';

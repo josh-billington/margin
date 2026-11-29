@@ -23,14 +23,6 @@
 .tag-pick {
 	min-width: 0;
 }
-.tag-swatch {
-	width: 8px;
-	height: 8px;
-	/* Centred in the 14px icon column so tag names line up with "New tag" below. */
-	margin: 0 3px;
-	border-radius: 50%;
-	flex: none;
-}
 .tag-name {
 	overflow: hidden;
 	text-overflow: ellipsis;
