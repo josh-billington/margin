@@ -8,6 +8,8 @@
 @import './toast.css';
 @import './base.css';
 @import './controls.css';
+@import './color-choices.css';
+@import './slider.css';
 @import './tooltip.css';
 @import './dialog.css';
 @import './command.css';

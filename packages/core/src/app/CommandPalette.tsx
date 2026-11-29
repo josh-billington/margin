@@ -1,34 +1,11 @@
 import { useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Command } from 'cmdk'
-import {
-	BookA,
-	BookOpen,
-	Copy,
-	Droplet,
-	Maximize,
-	Moon,
-	PanelLeft,
-	Plus,
-	Redo2,
-	Scan,
-	Settings,
-	Spline,
-	Search,
-	Sun,
-	SunMoon,
-	Tag,
-	Trash2,
-	Undo2,
-	ZoomIn,
-	ZoomOut,
-	type LucideIcon,
-} from 'lucide-react'
 import { commands, labelFor, runCommand } from './commands'
 import type { CommandId } from './commands'
 import { useUiStore } from './uiStore'
-import { handOff, useDialogMotion } from '@margin/ui'
-import { iconMd } from '../lib/icons'
+import { handOff, Icon, useDialogMotion } from '@margin/ui'
+import type { IconName } from '@margin/ui'
 import { platform } from '../lib/platform'
 
 interface CommandPaletteProps {
@@ -37,27 +14,27 @@ interface CommandPaletteProps {
 }
 
 /** Every listed command has a glyph, so titles line up in one column. */
-const icons: Record<Exclude<CommandId, 'palette.toggle'>, LucideIcon> = {
-	'passage.add': BookOpen,
-	'bible.search': Search,
-	'word.lookup': BookA,
-	'study.new': Plus,
-	'selection.tag': Tag,
-	'selection.duplicate': Copy,
-	'selection.delete': Trash2,
-	'sidebar.toggle': PanelLeft,
-	'settings.open': Settings,
-	'edit.undo': Undo2,
-	'edit.redo': Redo2,
-	'view.fit': Maximize,
-	'view.actualSize': Scan,
-	'view.zoomIn': ZoomIn,
-	'view.zoomOut': ZoomOut,
-	'appearance.system': SunMoon,
-	'appearance.light': Sun,
-	'appearance.dark': Moon,
-	'dev.fluidPopoverMotion': Spline,
-	'dev.toolbarGlass': Droplet,
+const icons: Record<Exclude<CommandId, 'palette.toggle'>, IconName> = {
+	'passage.add': 'book-open',
+	'bible.search': 'search',
+	'word.lookup': 'book-a',
+	'study.new': 'plus',
+	'selection.tag': 'tag',
+	'selection.duplicate': 'copy',
+	'selection.delete': 'trash-2',
+	'sidebar.toggle': 'panel-left',
+	'settings.open': 'settings',
+	'edit.undo': 'undo-2',
+	'edit.redo': 'redo-2',
+	'view.fit': 'maximize',
+	'view.actualSize': 'scan',
+	'view.zoomIn': 'zoom-in',
+	'view.zoomOut': 'zoom-out',
+	'appearance.system': 'sun-moon',
+	'appearance.light': 'sun',
+	'appearance.dark': 'moon',
+	'dev.fluidPopoverMotion': 'spline',
+	'dev.toolbarGlass': 'droplet',
 }
 const paletteCommands = commands.filter(
 	(command) =>
@@ -106,7 +83,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					</Dialog.Description>
 					<Command label="Commands">
 						<div className="command-search">
-							<Search {...iconMd} aria-hidden="true" />
+							<Icon name="search" size="md" aria-hidden="true" />
 							<Command.Input
 								value={search}
 								onValueChange={setSearch}
@@ -125,7 +102,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 									value={`add verses ${typed}`}
 									onSelect={() => run(() => useUiStore.getState().openInsert(typed))}
 								>
-									<BookOpen {...iconMd} aria-hidden="true" />
+									<Icon name="book-open" size="md" aria-hidden="true" />
 									Add verses<span>{typed}</span>
 								</Command.Item>
 							)}
@@ -134,7 +111,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 									{paletteCommands
 										.filter((command) => command.group === group)
 										.map((command) => {
-											const Icon = command.id === 'palette.toggle' ? undefined : icons[command.id]
+											const icon = command.id === 'palette.toggle' ? undefined : icons[command.id]
 											const title = labelFor(command)
 											return (
 												<Command.Item
@@ -145,7 +122,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 														run(() => runCommand(command.id), runsAfterClose.has(command.id))
 													}
 												>
-													{Icon && <Icon {...iconMd} aria-hidden="true" />}
+													{icon && <Icon name={icon} size="md" aria-hidden="true" />}
 													{title}
 													{command.shortcut && <kbd>{command.shortcut}</kbd>}
 												</Command.Item>

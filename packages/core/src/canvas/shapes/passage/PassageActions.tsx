@@ -1,13 +1,12 @@
+import { Icon } from '@margin/ui'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useRef } from 'react'
-import { ChevronRight, Ellipsis } from 'lucide-react'
 import type { Editor } from 'tldraw'
 import { captureTextSelection } from '../../highlights/tagging'
 import { activeVerse, focusPassage, focusVerse, pullOutVerse } from '../../focus/actions'
 import { verseKey } from '../../highlights/ranges'
 import { blockNoun, blockTitle } from '../../../insertion/labels'
 import type { PassageShape } from '../types'
-import { iconLg, iconSm } from '../../../lib/icons'
 
 /**
  * The block's single header menu (SPEC §6.2): focus and pull-out actions, plus the options panel.
@@ -49,7 +48,7 @@ export function PassageActions({
 					e.stopPropagation()
 				}}
 			>
-				<Ellipsis {...iconLg} aria-hidden="true" />
+				<Icon name="ellipsis" size="lg" aria-hidden="true" />
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Portal>
 				<DropdownMenu.Content
@@ -73,7 +72,7 @@ export function PassageActions({
 					<DropdownMenu.Sub>
 						<DropdownMenu.SubTrigger className="margin-menu-item">
 							Focus verse
-							<ChevronRight {...iconSm} aria-hidden="true" />
+							<Icon name="chevron-right" size="sm" aria-hidden="true" />
 						</DropdownMenu.SubTrigger>
 						<DropdownMenu.Portal>
 							<DropdownMenu.SubContent className="margin-menu margin-menu-scroll">
@@ -84,7 +83,7 @@ export function PassageActions({
 					<DropdownMenu.Sub>
 						<DropdownMenu.SubTrigger className="margin-menu-item" disabled={readOnly}>
 							Pull out verse
-							<ChevronRight {...iconSm} aria-hidden="true" />
+							<Icon name="chevron-right" size="sm" aria-hidden="true" />
 						</DropdownMenu.SubTrigger>
 						<DropdownMenu.Portal>
 							<DropdownMenu.SubContent className="margin-menu margin-menu-scroll">

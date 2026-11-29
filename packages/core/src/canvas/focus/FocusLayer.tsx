@@ -1,9 +1,7 @@
+import { Icon, IconButton } from '@margin/ui'
 import { useEffect, useId } from 'react'
 import { useEditor, useValue } from 'tldraw'
-import { ChevronDown, ChevronUp, X } from 'lucide-react'
 import { verseKey } from '../highlights/ranges'
-import { ToolButton } from '../../app/ToolButton'
-import { iconLg } from '../../lib/icons'
 import { platform, useCoarsePointer } from '../../lib/platform'
 import { exitFocusLevel, laidOutVerseBounds, stepVerse } from './actions'
 import { computeBrightSet } from './dimming'
@@ -163,27 +161,27 @@ export function FocusControls() {
 	const inVerse = target.level === 'verse'
 	return (
 		<div className="focus-controls" role="toolbar" aria-label="Reading focus">
-			<ToolButton
+			<IconButton
 				label="Previous verse"
 				disabled={inVerse && position.index <= 0}
 				onClick={() => stepVerse(editor, -1)}
 			>
-				<ChevronUp {...iconLg} />
-			</ToolButton>
-			<ToolButton
+				<Icon name="chevron-up" size="lg" />
+			</IconButton>
+			<IconButton
 				label="Next verse"
 				disabled={inVerse && position.index >= position.count - 1}
 				onClick={() => stepVerse(editor, 1)}
 			>
-				<ChevronDown {...iconLg} />
-			</ToolButton>
+				<Icon name="chevron-down" size="lg" />
+			</IconButton>
 			<span className="toolbar-divider" aria-hidden="true" />
-			<ToolButton
+			<IconButton
 				label={inVerse ? 'Show all verses' : 'Leave focus'}
 				onClick={() => exitFocusLevel(editor)}
 			>
-				<X {...iconLg} />
-			</ToolButton>
+				<Icon name="x" size="lg" />
+			</IconButton>
 		</div>
 	)
 }

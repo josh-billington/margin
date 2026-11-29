@@ -1,12 +1,10 @@
-import { Focus, Plus } from 'lucide-react'
+import { Icon, IconButton } from '@margin/ui'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { centerOn } from '../canvas/focus/camera'
 import { focusPassage, moveCamera } from '../canvas/focus/actions'
 import { orderPassages } from '../canvas/focus/passageOrder'
 import { blockTitle } from '../insertion/labels'
-import { iconMd, iconSm } from '../lib/icons'
-import { ToolButton } from './ToolButton'
 import { runCommand, titleFor } from './commands'
 
 /** SPEC §6.2: passages in scripture order (not canvas order) for keyboard and screen-reader use. */
@@ -57,13 +55,13 @@ export function PassageList({ editor }: { editor: Editor | null }) {
 		<section aria-labelledby="verses-heading">
 			<div className="section-heading">
 				<h2 id="verses-heading">Verses</h2>
-				<ToolButton
+				<IconButton
 					label={titleFor('passage.add')}
 					onClick={() => runCommand('passage.add')}
 					disabled={readOnly}
 				>
-					<Plus {...iconMd} aria-hidden="true" />
-				</ToolButton>
+					<Icon name="plus" size="md" aria-hidden="true" />
+				</IconButton>
 			</div>
 			{items.length === 0 ? (
 				<p className="sidebar-hint">Verses you add appear here in Bible order.</p>
@@ -75,15 +73,15 @@ export function PassageList({ editor }: { editor: Editor | null }) {
 								{item.label}
 								{item.pulledOut && <span className="sr-only"> (pulled-out verse)</span>}
 							</button>
-							<ToolButton
+							<IconButton
 								row
 								label={`Focus ${item.label}`}
 								tip="Focus"
 								shortcut="F"
 								onClick={() => focusPassage(editor, item.id)}
 							>
-								<Focus {...iconSm} aria-hidden="true" />
-							</ToolButton>
+								<Icon name="focus" size="sm" aria-hidden="true" />
+							</IconButton>
 						</li>
 					))}
 				</ol>

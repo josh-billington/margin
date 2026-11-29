@@ -1,3 +1,4 @@
+import * as Tooltip from '@radix-ui/react-tooltip'
 import type { Preview } from '@storybook/react-vite'
 import '../src/styles/index.css'
 import './preview.css'
@@ -41,7 +42,12 @@ const preview: Preview = {
 			const root = document.documentElement.dataset
 			root.appearance = globals.appearance === 'light' ? 'light' : 'dark'
 			root.scale = globals.scale === 'touch' ? 'touch' : 'regular'
-			return <Story />
+			// The app's own provider settings (core's AppProviders), so tooltips time the same.
+			return (
+				<Tooltip.Provider delayDuration={350} skipDelayDuration={300}>
+					<Story />
+				</Tooltip.Provider>
+			)
 		},
 	],
 	parameters: { layout: 'padded', a11y: { test: 'error' } },

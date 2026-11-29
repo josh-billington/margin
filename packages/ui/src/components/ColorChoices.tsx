@@ -1,21 +1,23 @@
-import './tags.css'
-import { paletteColorSchema } from '@shared/study/types'
-import type { PaletteColor } from '@shared/study/types'
-
 const colorName = (color: string) => color.charAt(0).toUpperCase() + color.slice(1)
 
-/** Swatch picker for colours, shared by the sidebar and the highlight popover. */
-export function ColorChoices({
+export interface ColorChoicesProps<C extends string> {
+	/** The colours on offer, in order; each is drawn from the token of the same name (`--sky`). */
+	colors: readonly C[]
+	value: C | null
+	onChange: (color: C) => void
+	label?: string
+	/** An ink swatch before the colours, for shapes that can be drawn in the pen colour. */
+	ink?: { pressed: boolean; onClick: () => void }
+}
+
+/** A row of colour swatches, one pressed. */
+export function ColorChoices<C extends string>({
+	colors,
 	value,
 	onChange,
 	label = 'Tag colour',
 	ink,
-}: {
-	value: PaletteColor | null
-	onChange: (color: PaletteColor) => void
-	label?: string
-	ink?: { pressed: boolean; onClick: () => void }
-}) {
+}: ColorChoicesProps<C>) {
 	return (
 		<div className="color-choices" role="group" aria-label={label}>
 			{ink && (
@@ -27,7 +29,7 @@ export function ColorChoices({
 					onClick={ink.onClick}
 				/>
 			)}
-			{paletteColorSchema.options.map((color) => (
+			{colors.map((color) => (
 				<button
 					key={color}
 					type="button"

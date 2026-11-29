@@ -1,12 +1,11 @@
+import { Icon } from '@margin/ui'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, RefObject } from 'react'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import type { Range } from '@tanstack/react-virtual'
-import { LoaderCircle } from 'lucide-react'
 import { books } from '@shared/bible/books'
 import type { BibleSearchHit } from '@shared/bible/search'
 import type { BookId, TranslationId } from '@shared/bible/types'
-import { iconMd } from '../lib/icons'
 import { formatRange, translationNames } from './labels'
 import type { SearchList } from './useBibleSearch'
 
@@ -137,7 +136,9 @@ function DelayedSpinner({ delay = 200 }: { delay?: number }) {
 		const timer = setTimeout(() => setShown(true), delay)
 		return () => clearTimeout(timer)
 	}, [delay])
-	return <span className="spinner">{shown && <LoaderCircle {...iconMd} aria-hidden />}</span>
+	return (
+		<span className="spinner">{shown && <Icon name="loader-circle" size="md" aria-hidden />}</span>
+	)
 }
 
 interface HitRowProps {

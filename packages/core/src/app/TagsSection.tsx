@@ -1,6 +1,7 @@
+import { ColorChoices, Icon, IconButton } from '@margin/ui'
+import { paletteColorSchema } from '@shared/study/types'
 import './tags.css'
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Pencil, Plus, Tags } from 'lucide-react'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import * as Popover from '@radix-ui/react-popover'
 import { useValue } from 'tldraw'
@@ -23,10 +24,7 @@ import {
 	tagMatches,
 	useTagFocus,
 } from '../canvas/tags/tagFocus'
-import { iconMd, iconSm } from '../lib/icons'
-import { ColorChoices } from './ColorChoices'
 import { NewTagForm } from './NewTagForm'
-import { ToolButton } from './ToolButton'
 
 function EditTag({
 	editor,
@@ -43,9 +41,9 @@ function EditTag({
 	return (
 		<Popover.Root onOpenChange={(open) => open && setName(tag.name)}>
 			<Popover.Trigger asChild>
-				<ToolButton row label={`Edit tag ${tag.name}`} tip="Edit tag">
-					<Pencil {...iconSm} aria-hidden="true" />
-				</ToolButton>
+				<IconButton row label={`Edit tag ${tag.name}`} tip="Edit tag">
+					<Icon name="pencil" size="sm" aria-hidden="true" />
+				</IconButton>
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content className="margin-popover" aria-label={`Edit tag ${tag.name}`}>
@@ -68,6 +66,7 @@ function EditTag({
 						</label>
 					</form>
 					<ColorChoices
+						colors={paletteColorSchema.options}
 						value={tag.color}
 						onChange={(color) => updateTag(editor, tag.id, { color })}
 					/>
@@ -186,9 +185,9 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 				{!readOnly && (
 					<Popover.Root open={creating} onOpenChange={setCreating}>
 						<Popover.Trigger asChild>
-							<ToolButton label="New tag">
-								<Plus {...iconMd} aria-hidden="true" />
-							</ToolButton>
+							<IconButton label="New tag">
+								<Icon name="plus" size="md" aria-hidden="true" />
+							</IconButton>
 						</Popover.Trigger>
 						<Popover.Portal>
 							<Popover.Content className="margin-popover" align="start" aria-label="New tag">
@@ -248,7 +247,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 						disabled={!matchCount}
 						onClick={() => stepTagMatch(editor, -1)}
 					>
-						<ChevronLeft {...iconSm} />
+						<Icon name="chevron-left" size="sm" />
 					</button>
 					<span aria-live="polite">
 						{matchCount ? `${index < 0 ? '–' : index + 1} of ${matchCount}` : 'No matches'}
@@ -259,7 +258,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 						disabled={!matchCount}
 						onClick={() => stepTagMatch(editor, 1)}
 					>
-						<ChevronRight {...iconSm} />
+						<Icon name="chevron-right" size="sm" />
 					</button>
 				</div>
 			)}
@@ -277,7 +276,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 								)
 							}}
 						>
-							<Tags {...iconMd} aria-hidden="true" /> Add starter tags
+							<Icon name="tags" size="md" aria-hidden="true" /> Add starter tags
 						</button>
 					)}
 				</>

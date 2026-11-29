@@ -2,7 +2,6 @@ import './insert.css'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import { ChevronDown } from 'lucide-react'
 import { toast } from 'sonner'
 import type { Editor } from 'tldraw'
 import { books, normalizeBookAlias } from '@shared/bible/books'
@@ -12,13 +11,12 @@ import type { BibleSearchHit } from '@shared/bible/search'
 import type { PassageRange, PassageText, TranslationId } from '@shared/bible/types'
 import { insertPassages } from '../canvas/tools/commands'
 import { Spinner } from '../canvas/lookup/Spinner'
-import { iconSm } from '../lib/icons'
 import { BibleSearchResults } from './BibleSearchResults'
 import type { SearchPick } from './BibleSearchResults'
 import { blockNoun, formatRanges, translationNames, translationOrder } from './labels'
 import { usePreview } from './usePreview'
 import type { PreviewState } from './usePreview'
-import { useDialogMotion } from '@margin/ui'
+import { Icon, useDialogMotion } from '@margin/ui'
 import { useLingering } from '../lib/useLingering'
 import { useBibleSearch } from './useBibleSearch'
 import type { SearchList, SearchState } from './useBibleSearch'
@@ -500,7 +498,7 @@ export function InsertPassageDialog({
 										</option>
 									))}
 								</select>
-								<ChevronDown {...iconSm} aria-hidden="true" />
+								<Icon name="chevron-down" size="sm" aria-hidden="true" />
 							</label>
 						</div>
 						<div className="insert-feedback">
@@ -537,7 +535,7 @@ export function InsertPassageDialog({
 												</optgroup>
 											))}
 										</select>
-										<ChevronDown {...iconSm} aria-hidden="true" />
+										<Icon name="chevron-down" size="sm" aria-hidden="true" />
 									</label>
 								</div>
 							) : (

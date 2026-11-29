@@ -1,23 +1,22 @@
+import { ColorChoices, Icon, IconButton } from '@margin/ui'
+import { paletteColorSchema } from '@shared/study/types'
+import type { IconName } from '@margin/ui'
 import * as Popover from '@radix-ui/react-popover'
-import { Circle, Slash, Square, Type } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import { iconSm } from '../lib/icons'
 import { chooseDiagramTool, currentDiagramTool, isDiagramShape } from '../canvas/diagrams/tools'
 import type { DiagramTool } from '../canvas/diagrams/tools'
 import { diagramColour, recolourDiagrams } from '../canvas/diagrams/shapeUtils'
 import type { DiagramColour } from '../canvas/diagrams/shapeUtils'
-import { ColorChoices } from './ColorChoices'
-import { ToolButton } from './ToolButton'
 import './diagram-tools.css'
 
 const choices = {
-	rectangle: { label: 'Rectangle', shortcut: 'R', Icon: Square },
-	ellipse: { label: 'Ellipse', shortcut: 'O', Icon: Circle },
-	line: { label: 'Line', shortcut: 'L', Icon: Slash },
-	text: { label: 'Text label', shortcut: 'Y', Icon: Type },
-} satisfies Record<DiagramTool, { label: string; shortcut: string; Icon: typeof Square }>
+	rectangle: { label: 'Rectangle', shortcut: 'R', icon: 'square' },
+	ellipse: { label: 'Ellipse', shortcut: 'O', icon: 'circle' },
+	line: { label: 'Line', shortcut: 'L', icon: 'slash' },
+	text: { label: 'Text label', shortcut: 'Y', icon: 'type' },
+} satisfies Record<DiagramTool, { label: string; shortcut: string; icon: IconName }>
 const tools: DiagramTool[] = ['rectangle', 'ellipse', 'line', 'text']
 
 export function DiagramTools({ editor }: { editor: Editor | null }) {
@@ -49,18 +48,18 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 		recolourDiagrams({ editor, shapes: selection, colour: next })
 		returnToCanvas.current = true
 	}
-	const { Icon, label } = choices[active ?? last]
+	const { icon, label } = choices[active ?? last]
 	return (
 		<Popover.Root open={open} onOpenChange={setOpen}>
 			<Popover.Trigger asChild>
-				<ToolButton
+				<IconButton
 					label="Shapes"
 					tip={`Shapes · ${label}`}
 					aria-pressed={!!active}
 					disabled={!editor}
 				>
-					<Icon {...iconSm} />
-				</ToolButton>
+					<Icon name={icon} size="sm" />
+				</IconButton>
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
@@ -80,7 +79,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 				>
 					<div className="diagram-choices" role="group" aria-label="Diagram tools">
 						{tools.map((tool) => {
-							const { label, shortcut, Icon } = choices[tool]
+							const { label, shortcut, icon } = choices[tool]
 							return (
 								<button
 									key={tool}
@@ -95,7 +94,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 										setOpen(false)
 									}}
 								>
-									<Icon {...iconSm} />
+									<Icon name={icon} size="sm" />
 									{label}
 									<kbd aria-hidden="true">{shortcut}</kbd>
 								</button>
@@ -106,6 +105,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 						<div className="diagram-colour">
 							<span>Colour</span>
 							<ColorChoices
+								colors={paletteColorSchema.options}
 								label="Shape colour"
 								value={colour === 'ink' ? null : colour}
 								onChange={recolour}

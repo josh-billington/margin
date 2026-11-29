@@ -1,17 +1,7 @@
 import { useId } from 'react'
-import * as Slider from '@radix-ui/react-slider'
+import * as RadixSlider from '@radix-ui/react-slider'
 
-/** The one slider: a label with its value on the right, and a Radix track below. */
-export function SliderField({
-	label,
-	value,
-	format,
-	min,
-	max,
-	step,
-	onChange,
-	onCommit,
-}: {
+export interface SliderProps {
 	label: string
 	value: number
 	format: (value: number) => string
@@ -20,7 +10,10 @@ export function SliderField({
 	step: number
 	onChange: (value: number) => void
 	onCommit?: (value: number) => void
-}) {
+}
+
+/** The one slider: a label with its value on the right, and a track below. */
+export function Slider({ label, value, format, min, max, step, onChange, onCommit }: SliderProps) {
 	const id = useId()
 	return (
 		<div className="slider-field">
@@ -28,7 +21,7 @@ export function SliderField({
 				<span id={id}>{label}</span>
 				<output aria-hidden="true">{format(value)}</output>
 			</div>
-			<Slider.Root
+			<RadixSlider.Root
 				className="slider-root"
 				min={min}
 				max={max}
@@ -37,15 +30,15 @@ export function SliderField({
 				onValueChange={([next]) => next !== undefined && onChange(next)}
 				onValueCommit={([next]) => next !== undefined && onCommit?.(next)}
 			>
-				<Slider.Track className="slider-track">
-					<Slider.Range className="slider-range" />
-				</Slider.Track>
-				<Slider.Thumb
+				<RadixSlider.Track className="slider-track">
+					<RadixSlider.Range className="slider-range" />
+				</RadixSlider.Track>
+				<RadixSlider.Thumb
 					className="slider-thumb"
 					aria-labelledby={id}
 					aria-valuetext={format(value)}
 				/>
-			</Slider.Root>
+			</RadixSlider.Root>
 		</div>
 	)
 }

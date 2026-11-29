@@ -1,6 +1,7 @@
+import { ColorChoices } from '@margin/ui'
+import { paletteColorSchema } from '@shared/study/types'
 import { useState } from 'react'
 import type { PaletteColor } from '@shared/study/types'
-import { ColorChoices } from './ColorChoices'
 
 /**
  * The one form for making a tag: a name field, the colour swatches, and a primary button.
@@ -55,7 +56,7 @@ export function NewTagForm({
 					{field}
 				</label>
 			)}
-			<ColorChoices value={color} onChange={setColor} />
+			<ColorChoices colors={paletteColorSchema.options} value={color} onChange={setColor} />
 			{layout === 'stacked' && submit}
 		</form>
 	)
