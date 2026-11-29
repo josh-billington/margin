@@ -1,3 +1,5 @@
+import { colorChoices } from './ColorChoices.css'
+
 const colorName = (color: string) => color.charAt(0).toUpperCase() + color.slice(1)
 
 export interface ColorChoicesProps<C extends string> {
@@ -5,7 +7,8 @@ export interface ColorChoicesProps<C extends string> {
 	colors: readonly C[]
 	value: C | null
 	onChange: (color: C) => void
-	label: string
+	/** The group's name, unless a surrounding labelled group names it. */
+	label?: string
 	/** An ink swatch before the colours, for shapes that can be drawn in the pen colour. */
 	ink?: { pressed: boolean; onClick: () => void }
 }
@@ -19,7 +22,10 @@ export function ColorChoices<C extends string>({
 	ink,
 }: ColorChoicesProps<C>) {
 	return (
-		<div className="color-choices" role="group" aria-label={label}>
+		<div
+			className={`color-choices ${colorChoices}`}
+			{...(label !== undefined ? { role: 'group', 'aria-label': label } : {})}
+		>
 			{ink && (
 				<button
 					type="button"

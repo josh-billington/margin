@@ -1,4 +1,6 @@
 import * as ToggleGroup from '@radix-ui/react-toggle-group'
+import { cx } from './cx'
+import { segmented } from './Segmented.css'
 
 export interface SegmentedOption<V extends string> {
 	value: V
@@ -27,7 +29,7 @@ export function Segmented<V extends string>({
 	return (
 		<ToggleGroup.Root
 			type="single"
-			className={className ? `segmented ${className}` : 'segmented'}
+			className={cx('segmented', segmented, className)}
 			aria-label={label}
 			value={value}
 			// Radix reports '' when the chosen segment is pressed again; a segmented control keeps it.

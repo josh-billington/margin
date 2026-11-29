@@ -381,8 +381,7 @@ function LookupPopover({
 							{dictionary === 'bdb' ? bdbName : dictionaryName(entry)}
 						</span>
 						<Button
-							variant="bare"
-							className="icon-button"
+							variant="icon"
 							aria-label="Copy definition"
 							title="Copy definition"
 							disabled={!canCite}

@@ -1,6 +1,7 @@
 import type { Preview } from '@storybook/react-vite'
 import { TooltipProvider } from '../src/components/TooltipProvider'
 import '../src/styles/theme.css'
+import '../src/styles/components'
 import '../src/styles/index.css'
 import './preview.css'
 
