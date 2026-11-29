@@ -1,13 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { CSSProperties, ReactNode } from 'react'
-import tokensCss from './tokens.css?raw'
+import { cssName, tokens } from './tokens'
 
-/** Token names in the first `:root` block, in file order, so the catalogue follows tokens.css. */
-const names = [
-	...(tokensCss
-		.slice(tokensCss.indexOf(':root {'), tokensCss.indexOf('\n}'))
-		.matchAll(/(--[\w-]+):/g) ?? []),
-].map((m) => m[1]!)
+/** Every token's custom property name, in tokens.ts order. */
+const names = Object.keys(tokens).map(cssName)
 
 const group = (test: (name: string) => boolean) => names.filter(test)
 const isSize = (name: string) =>

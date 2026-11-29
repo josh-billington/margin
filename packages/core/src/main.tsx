@@ -1,3 +1,5 @@
+// The tokens (a vanilla-extract theme) before every stylesheet that reads them.
+import '@margin/ui/styles/theme.css.ts'
 import './styles/index.css'
 import touchStyles from './styles/touch.css?inline'
 import { StrictMode } from 'react'

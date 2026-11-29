@@ -1,7 +1,7 @@
 import { nativeTheme } from 'electron'
 import type { Appearance } from '@shared/ipc/contract'
 
-/** Opaque window colors, matching --canvas-bg in tokens.css. */
+/** Opaque window colors, matching --canvas-bg in @margin/ui's tokens.ts. */
 const WINDOW_BACKGROUND = { dark: '#141115', light: '#f7f4f0' }
 /** Native Liquid Glass tint (RRGGBBAA), matching the --glass-scrim hue. */
 const GLASS_TINT = { dark: '#14111599', light: '#f7f4f099' }
