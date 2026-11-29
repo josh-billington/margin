@@ -110,7 +110,10 @@ export async function launch(
 			MARGIN_GLASS: '0',
 			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off;
 			// MARGIN_E2E_GLASS_OPACITY (0 to 1) sets the renderer's `?glass=` flag (core app/glass.ts),
-			// which reaches only the CSS layers.
+			// which reaches only the CSS layers (surfaces, toolbar, chrome scrim): main's native Liquid
+			// Glass tint still follows the preference, so a capture with native glass on shows the CSS
+			// at the flag's value over the native tint for the stored preference (`systemGlassTint`
+			// sets the system's amount).
 			...(rendererUrl ? { ELECTRON_RENDERER_URL: withUrlFlags(rendererUrl, extraEnv) } : {}),
 			...extraEnv,
 		},

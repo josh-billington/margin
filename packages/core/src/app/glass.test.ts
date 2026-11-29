@@ -106,3 +106,21 @@ it('keeps the capture flag over every live change, and 1 is glass off', async ()
 		stop()
 	}
 })
+
+it('leaves the token’s default on a host with no tint, whatever the preference says', async () => {
+	stubHost({ systemTint: 0 })
+	const { glassOpacity, previewGlassTint, syncGlassMode } = await import('./glass')
+	const { usePreferences } = await import('../lib/preferences')
+	const base = { flag: undefined, launch: undefined, systemTint: 1, preview: undefined }
+	expect(glassOpacity({ ...base, prefs: { glassTintAmount: 1 } })).toBeUndefined()
+	expect(glassOpacity({ ...base, prefs: null, flag: 0.5 })).toBe(0.5)
+	const stop = syncGlassMode()
+	try {
+		usePreferences.setState({ prefs: { ...stored, glassTintAmount: 1 } })
+		previewGlassTint(1)
+		expect(opacity()).toBe('')
+		previewGlassTint(undefined)
+	} finally {
+		stop()
+	}
+})

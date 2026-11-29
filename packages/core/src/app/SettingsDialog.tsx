@@ -12,7 +12,7 @@ import { Button, CheckRow, Dialog, DialogActions, DialogClose, Select, Slider } 
 import { translationNames, translationOrder, wholeBibleTranslations } from '../insertion/labels'
 import { translationIdSchema } from '@shared/bible/types'
 import { appearanceSchema } from '@shared/ipc/contract'
-import { previewGlassTint, useSystemGlassTint } from './glass'
+import { previewGlassTint, useGlassMode, useSystemGlassTint } from './glass'
 import { settingsPanel } from './SettingsDialog.css'
 
 const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)')
@@ -20,6 +20,8 @@ const subscribeTransparency = (listener: () => void) => {
 	reducedTransparency.addEventListener('change', listener)
 	return () => reducedTransparency.removeEventListener('change', listener)
 }
+/** The Tint slider's commits (a drag's end, each arrow key) are saved once they pause this long. */
+export const TINT_SAVE_DELAY_MS = 300
 
 export function SettingsDialog({
 	open,
@@ -36,13 +38,20 @@ export function SettingsDialog({
 		subscribeTransparency,
 		() => reducedTransparency.matches,
 	)
-	const glassOff = prefs?.liquidGlass === false || transparencyReduced
+	// What shows now, not the saved `liquidGlass` (that applies at the next launch).
+	const glassOff = useGlassMode() === 'none' || transparencyReduced
 	const systemTint = useSystemGlassTint()
 	const tintPreference = prefs?.glassTintAmount ?? 'system'
-	/** The custom tint mid-drag, shown before it is saved when the drag ends. */
+	/** The custom tint mid-drag or not yet saved, shown before the save lands. */
 	const [draftTint, setDraftTint] = useState<number>()
-	// Dropped once the preference changes (the save shows at once) or Settings closes. Not in the
-	// commit handler: the slider reports the value after it reports the commit.
+	/** A committed tint waiting for the commits to pause before it is saved. */
+	const pendingTint = useRef<{ value: number; timer: ReturnType<typeof setTimeout> }>(undefined)
+	const cancelTintSave = () => {
+		clearTimeout(pendingTint.current?.timer)
+		pendingTint.current = undefined
+	}
+	// Dropped once the preference changes (the save shows at once). Not in the commit handler: the
+	// slider reports the value after it reports the commit.
 	useEffect(
 		() => () => {
 			setDraftTint(undefined)
@@ -50,6 +59,19 @@ export function SettingsDialog({
 		},
 		[tintPreference],
 	)
+	// Settings stays mounted while closed, and a drag that ends where it began commits nothing, so
+	// closing (or unmounting while open) saves a waiting tint and drops the draft and the preview.
+	useEffect(() => {
+		if (!open) return
+		return () => {
+			const pending = pendingTint.current
+			clearTimeout(pending?.timer)
+			pendingTint.current = undefined
+			if (pending) void update({ glassTintAmount: pending.value })
+			setDraftTint(undefined)
+			previewGlassTint(undefined)
+		}
+	}, [open, update])
 	return (
 		<Dialog
 			open={open}
@@ -143,9 +165,10 @@ export function SettingsDialog({
 						value={tintPreference === 'system' ? 'system' : 'custom'}
 						disabled={!prefs || glassOff}
 						// Custom starts where the system is, so the glass doesn't jump.
-						onChange={(e) =>
+						onChange={(e) => {
+							cancelTintSave()
 							void update({ glassTintAmount: e.target.value === 'custom' ? systemTint : 'system' })
-						}
+						}}
 					>
 						<option value="system">Match system</option>
 						<option value="custom">Custom</option>
@@ -165,7 +188,19 @@ export function SettingsDialog({
 						setDraftTint(value)
 						previewGlassTint(value)
 					}}
-					onCommit={(value) => void update({ glassTintAmount: value })}
+					// The glass follows the preview at once; the save waits for the commits to pause.
+					onCommit={(value) => {
+						setDraftTint(value)
+						previewGlassTint(value)
+						cancelTintSave()
+						pendingTint.current = {
+							value,
+							timer: setTimeout(() => {
+								pendingTint.current = undefined
+								void update({ glassTintAmount: value })
+							}, TINT_SAVE_DELAY_MS),
+						}
+					}}
 				/>
 			)}
 			<DialogActions>

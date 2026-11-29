@@ -182,13 +182,22 @@ test('glass tint: follows macOS’s tint amount, and Settings’ own value appli
 	}
 })
 
-test('glass tint: the setting is unavailable with glass off', async () => {
-	const { app, page } = await launch(dirs, glassOn)
+test('glass tint: the setting is unavailable exactly while no glass shows', async () => {
+	// Glass on: unchecking it applies at the next launch, so the glass, and the setting, stay.
+	const on = await launch(dirs, glassOn)
 	try {
-		await page.keyboard.press('Meta+,')
-		await page.getByLabel('Translucent title bar and sidebar').uncheck()
-		await expect(page.getByLabel('Transparency')).toBeDisabled()
+		await on.page.keyboard.press('Meta+,')
+		await on.page.getByLabel('Translucent title bar and sidebar').uncheck()
+		await expect(on.page.getByLabel('Transparency')).toBeEnabled()
 	} finally {
-		await closeApp(app)
+		await closeApp(on.app)
+	}
+	// Relaunched with glass off (saved, and the harness's MARGIN_GLASS=0): nothing to tint.
+	const off = await launch(dirs)
+	try {
+		await off.page.keyboard.press('Meta+,')
+		await expect(off.page.getByLabel('Transparency')).toBeDisabled()
+	} finally {
+		await closeApp(off.app)
 	}
 })
