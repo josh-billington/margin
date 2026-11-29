@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@margin/ui'
 import { useEditor } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
@@ -76,45 +76,37 @@ function WordMenu({ editor, menu }: { editor: Editor; menu: WordMenuState }) {
 		if (useLookup.getState().menu === menu) useLookup.setState({ menu: null })
 	}
 	return createPortal(
-		<DropdownMenu.Root open onOpenChange={(open) => !open && close()}>
-			<DropdownMenu.Trigger asChild>
+		<Menu open onOpenChange={(open) => !open && close()}>
+			<MenuTrigger asChild>
 				<span aria-hidden="true" className="word-menu-anchor" style={anchor} />
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Portal>
-				<DropdownMenu.Content
-					className="margin-menu word-menu"
-					side="top"
-					sideOffset={8}
-					collisionPadding={8}
-					onPointerDown={(event) => event.stopPropagation()}
-					onCloseAutoFocus={(event) => {
-						event.preventDefault()
-						const action = afterClose.current
-						afterClose.current = null
-						if (action) requestAnimationFrame(action)
+			</MenuTrigger>
+			<MenuContent
+				className="word-menu"
+				side="top"
+				sideOffset={8}
+				collisionPadding={8}
+				onPointerDown={(event) => event.stopPropagation()}
+				onCloseAutoFocus={(event) => {
+					event.preventDefault()
+					const action = afterClose.current
+					afterClose.current = null
+					if (action) requestAnimationFrame(action)
+				}}
+			>
+				<MenuItem
+					onSelect={() => {
+						afterClose.current = () => {
+							useLookup.setState({ captured: menu.request })
+							requestWordLookup(editor)
+						}
 					}}
 				>
-					<DropdownMenu.Item
-						className="margin-menu-item"
-						onSelect={() => {
-							afterClose.current = () => {
-								useLookup.setState({ captured: menu.request })
-								requestWordLookup(editor)
-							}
-						}}
-					>
-						{menu.word ? `Look up “${menu.word}”` : 'Look up selection'}
-					</DropdownMenu.Item>
-					<DropdownMenu.Separator className="margin-menu-separator" />
-					<DropdownMenu.Item
-						className="margin-menu-item"
-						onSelect={() => copyWords(editor, menu.request)}
-					>
-						Copy
-					</DropdownMenu.Item>
-				</DropdownMenu.Content>
-			</DropdownMenu.Portal>
-		</DropdownMenu.Root>,
+					{menu.word ? `Look up “${menu.word}”` : 'Look up selection'}
+				</MenuItem>
+				<MenuSeparator />
+				<MenuItem onSelect={() => copyWords(editor, menu.request)}>Copy</MenuItem>
+			</MenuContent>
+		</Menu>,
 		document.body,
 	)
 }

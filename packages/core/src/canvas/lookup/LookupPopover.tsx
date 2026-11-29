@@ -1,8 +1,14 @@
-import { Icon } from '@margin/ui'
+import {
+	Button,
+	Icon,
+	Popover,
+	PopoverAnchor,
+	PopoverContent,
+	Segmented,
+	Spinner,
+} from '@margin/ui'
 import { ErrorBoundary } from '../../app/ErrorBoundary'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import * as Popover from '@radix-ui/react-popover'
-import * as ToggleGroup from '@radix-ui/react-toggle-group'
 import { useEditor, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
@@ -17,7 +23,6 @@ import { dictionaries, strongsTab } from './dictionaries'
 import { StrongsEntry } from './StrongsEntry'
 import { BdbDefinition } from './BdbEntry'
 import { useBdb } from './useBdb'
-import { Spinner } from './Spinner'
 import type { TagRequest } from '../highlights/tagging'
 import type { PassageShape } from '../shapes/types'
 import { wordKey } from '../highlights/ranges'
@@ -232,190 +237,176 @@ function LookupPopover({
 					? 'The translators added this word. It has no Hebrew or Greek source word.'
 					: 'Margin can’t link this word to a dictionary entry. Enter a Strong’s number instead.'
 	return (
-		<Popover.Root
+		<Popover
 			open
 			onOpenChange={(open) => {
 				if (!open) close()
 			}}
 		>
-			<Popover.Anchor virtualRef={anchor} />
-			<Popover.Portal>
-				<Popover.Content
-					className="margin-popover lookup-popover"
-					side="bottom"
-					align="start"
-					sideOffset={8}
-					collisionPadding={collisionPadding}
-					updatePositionStrategy="always"
-					aria-label="Word lookup"
-					onPointerDown={(event) => event.stopPropagation()}
-					onOpenAutoFocus={(event) => {
-						event.preventDefault()
-						if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
-					}}
-					onCloseAutoFocus={(event) => {
-						event.preventDefault()
-						closeRef.current()
-					}}
-				>
-					<header className="lookup-header">
-						{entry ? (
-							<>
-								{(previous || canGoBack) && (
-									<button className="lookup-back" onClick={back}>
-										<Icon name="chevron-left" size="sm" />
-										{previous ? (
-											<span lang={previous.id.startsWith('H') ? 'he' : 'grc'} dir="auto">
-												{previous.lemma}
-											</span>
-										) : (
-											'Source words'
-										)}
-									</button>
-								)}
-								<div className="lookup-headword">
-									<span lang={hebrew ? 'he' : 'grc'} dir={hebrew ? 'rtl' : 'ltr'}>
-										{entry.lemma}
-									</span>
-									{busy ? (
-										<Spinner label="Looking up word" />
-									) : (
-										<span className="lookup-id">{entry.id}</span>
-									)}
-								</div>
-								<div className="lookup-subtitle">
-									<span className="lookup-transliteration">{entry.transliteration}</span>
-									{english && !previous && (
-										<span className="lookup-muted">
-											{' · translated '}
-											<span
-												className={supplied ? 'lookup-english lookup-supplied' : 'lookup-english'}
-											>
-												{english}
-											</span>
+			<PopoverAnchor virtualRef={anchor} />
+			<PopoverContent
+				className="lookup-popover"
+				side="bottom"
+				align="start"
+				sideOffset={8}
+				collisionPadding={collisionPadding}
+				updatePositionStrategy="always"
+				aria-label="Word lookup"
+				onPointerDown={(event) => event.stopPropagation()}
+				onOpenAutoFocus={(event) => {
+					event.preventDefault()
+					if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+				}}
+				onCloseAutoFocus={(event) => {
+					event.preventDefault()
+					closeRef.current()
+				}}
+			>
+				<header className="lookup-header">
+					{entry ? (
+						<>
+							{(previous || canGoBack) && (
+								<button className="lookup-back" onClick={back}>
+									<Icon name="chevron-left" size="sm" />
+									{previous ? (
+										<span lang={previous.id.startsWith('H') ? 'he' : 'grc'} dir="auto">
+											{previous.lemma}
 										</span>
+									) : (
+										'Source words'
 									)}
-								</div>
-							</>
+								</button>
+							)}
+							<div className="lookup-headword">
+								<span lang={hebrew ? 'he' : 'grc'} dir={hebrew ? 'rtl' : 'ltr'}>
+									{entry.lemma}
+								</span>
+								{busy ? (
+									<Spinner label="Looking up word" />
+								) : (
+									<span className="lookup-id">{entry.id}</span>
+								)}
+							</div>
+							<div className="lookup-subtitle">
+								<span className="lookup-transliteration">{entry.transliteration}</span>
+								{english && !previous && (
+									<span className="lookup-muted">
+										{' · translated '}
+										<span
+											className={supplied ? 'lookup-english lookup-supplied' : 'lookup-english'}
+										>
+											{english}
+										</span>
+									</span>
+								)}
+							</div>
+						</>
+					) : (
+						<strong>Look up {english ? `“${english}”` : 'a word'}</strong>
+					)}
+				</header>
+				{hebrew && (
+					<Segmented
+						className="lookup-dictionaries"
+						label="Dictionary"
+						options={dictionaries.map(({ id, label }) => ({ value: id, label }))}
+						value={dictionary}
+						onChange={(id) => {
+							setDictionaryId(id)
+							if (body.current) body.current.scrollTop = 0
+						}}
+					/>
+				)}
+				<div ref={body} className="lookup-body" aria-busy={busy || (dictionary === 'bdb' && !bdb)}>
+					{busy && !entry && (
+						<div className="lookup-loading">
+							<Spinner label="Looking up word" />
+						</div>
+					)}
+					{error && <p role="alert">{error}</p>}
+					{entry ? (
+						dictionary === 'strongs' ? (
+							<StrongsEntry key={entry.id} entry={entry} follow={follow} />
+						) : !bdb ? (
+							<div className="lookup-loading">
+								<Spinner label="Loading BDB" />
+							</div>
+						) : bdb.kind === 'error' ? (
+							<p role="alert">
+								Couldn’t read BDB.{' '}
+								<Button variant="text" onClick={retry}>
+									Retry
+								</Button>
+							</p>
+						) : bdb.entries.length ? (
+							<BdbDefinition entries={bdb.entries} follow={follow} />
 						) : (
-							<strong>Look up {english ? `“${english}”` : 'a word'}</strong>
-						)}
-					</header>
-					{hebrew && (
-						<ToggleGroup.Root
-							type="single"
-							className="segmented lookup-dictionaries"
-							aria-label="Dictionary"
-							value={dictionary}
-							onValueChange={(id) => {
-								if (id !== 'strongs' && id !== 'bdb') return
-								setDictionaryId(id)
-								if (body.current) body.current.scrollTop = 0
+							<p>No BDB entry for {entry.id}.</p>
+						)
+					) : (
+						!busy && (
+							<>
+								{choices.length ? (
+									<div className="lookup-choices" aria-label="Source words">
+										{choices.map(({ span, id }, index) => (
+											<button
+												key={index}
+												onClick={() => {
+													setSelected(span)
+													void lookup(id)
+												}}
+											>
+												<span>{span.text}</span>
+												<span className="lookup-muted">{id} · Strong’s</span>
+											</button>
+										))}
+									</div>
+								) : (
+									<p>{message}</p>
+								)}
+								<ManualLookup
+									lookup={(id) => {
+										setSelected(null)
+										void lookup(id)
+									}}
+								/>
+							</>
+						)
+					)}
+				</div>
+				{entry && (
+					<footer className="lookup-actions">
+						<span className="lookup-source">
+							{dictionary === 'bdb' ? bdbName : dictionaryName(entry)}
+						</span>
+						<button
+							className="icon-button"
+							aria-label="Copy definition"
+							title="Copy definition"
+							disabled={!canCite}
+							onClick={() => void copy({ id: entry.id })}
+						>
+							<Icon name="copy" size="sm" />
+						</button>
+						<Button
+							disabled={!canCite}
+							onClick={() => {
+								const element = wordElement(editor, shape.id, target)
+								if (element) {
+									const citation =
+										dictionary === 'bdb'
+											? bdbCitation({ id: entry.id, entries })
+											: entryCitation(entry)
+									addLookupNote(editor, shape, target, element, citation)
+									close()
+								}
 							}}
 						>
-							{dictionaries.map(({ id, label }) => (
-								<ToggleGroup.Item key={id} value={id}>
-									{label}
-								</ToggleGroup.Item>
-							))}
-						</ToggleGroup.Root>
-					)}
-					<div
-						ref={body}
-						className="lookup-body"
-						aria-busy={busy || (dictionary === 'bdb' && !bdb)}
-					>
-						{busy && !entry && (
-							<div className="lookup-loading">
-								<Spinner label="Looking up word" />
-							</div>
-						)}
-						{error && <p role="alert">{error}</p>}
-						{entry ? (
-							dictionary === 'strongs' ? (
-								<StrongsEntry key={entry.id} entry={entry} follow={follow} />
-							) : !bdb ? (
-								<div className="lookup-loading">
-									<Spinner label="Loading BDB" />
-								</div>
-							) : bdb.kind === 'error' ? (
-								<p role="alert">
-									Couldn’t read BDB.{' '}
-									<button className="text-button" onClick={retry}>
-										Retry
-									</button>
-								</p>
-							) : bdb.entries.length ? (
-								<BdbDefinition entries={bdb.entries} follow={follow} />
-							) : (
-								<p>No BDB entry for {entry.id}.</p>
-							)
-						) : (
-							!busy && (
-								<>
-									{choices.length ? (
-										<div className="lookup-choices" aria-label="Source words">
-											{choices.map(({ span, id }, index) => (
-												<button
-													key={index}
-													onClick={() => {
-														setSelected(span)
-														void lookup(id)
-													}}
-												>
-													<span>{span.text}</span>
-													<span className="lookup-muted">{id} · Strong’s</span>
-												</button>
-											))}
-										</div>
-									) : (
-										<p>{message}</p>
-									)}
-									<ManualLookup
-										lookup={(id) => {
-											setSelected(null)
-											void lookup(id)
-										}}
-									/>
-								</>
-							)
-						)}
-					</div>
-					{entry && (
-						<footer className="lookup-actions">
-							<span className="lookup-source">
-								{dictionary === 'bdb' ? bdbName : dictionaryName(entry)}
-							</span>
-							<button
-								className="icon-button"
-								aria-label="Copy definition"
-								title="Copy definition"
-								disabled={!canCite}
-								onClick={() => void copy({ id: entry.id })}
-							>
-								<Icon name="copy" size="sm" />
-							</button>
-							<button
-								className="button"
-								disabled={!canCite}
-								onClick={() => {
-									const element = wordElement(editor, shape.id, target)
-									if (element) {
-										const citation =
-											dictionary === 'bdb'
-												? bdbCitation({ id: entry.id, entries })
-												: entryCitation(entry)
-										addLookupNote(editor, shape, target, element, citation)
-										close()
-									}
-								}}
-							>
-								Add note
-							</button>
-						</footer>
-					)}
-				</Popover.Content>
-			</Popover.Portal>
-		</Popover.Root>
+							Add note
+						</Button>
+					</footer>
+				)}
+			</PopoverContent>
+		</Popover>
 	)
 }

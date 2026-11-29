@@ -1,3 +1,4 @@
+import { Select } from '@margin/ui'
 import { useState } from 'react'
 import { strongIdSchema } from '@shared/lexicon/types'
 
@@ -33,8 +34,7 @@ export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {
 			{bare && (
 				<label>
 					Dictionary
-					<select
-						className="field"
+					<Select
 						value={namespace}
 						onChange={(event) =>
 							setNamespace(event.target.value === 'H' ? 'H' : event.target.value === 'G' ? 'G' : '')
@@ -43,7 +43,7 @@ export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {
 						<option value="">Choose Hebrew or Greek</option>
 						<option value="H">Hebrew</option>
 						<option value="G">Greek</option>
-					</select>
+					</Select>
 				</label>
 			)}
 			{error && <p role="alert">{error}</p>}

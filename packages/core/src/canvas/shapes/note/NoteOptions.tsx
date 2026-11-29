@@ -1,7 +1,13 @@
-import { Icon, Slider } from '@margin/ui'
+import {
+	Icon,
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+	Segmented,
+	Select,
+	Slider,
+} from '@margin/ui'
 import { useState } from 'react'
-import * as Popover from '@radix-ui/react-popover'
-import * as ToggleGroup from '@radix-ui/react-toggle-group'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { notePropsSchema } from '@shared/study/types'
@@ -19,6 +25,15 @@ const sizeLabels = {
 	L: 'Large',
 	XL: 'Extra large',
 } satisfies Record<keyof typeof noteSizes, string>
+const sizeOptions = Object.entries(sizeLabels).map(([size, label]) => ({
+	value: notePropsSchema.shape.size.parse(size),
+	label,
+	ariaLabel: `Note size ${label.toLowerCase()}`,
+}))
+const fontOptions = [
+	{ value: 'handwritten', label: 'Handwritten' },
+	{ value: 'plain', label: 'System' },
+] as const
 
 export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShape }) {
 	const [rotation, setRotation] = useState(degrees(shape.rotation))
@@ -33,138 +48,111 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 		return blockTitle(passage.props.text.ranges, passage.props.text.edition.translationId)
 	}
 	return (
-		<Popover.Root onOpenChange={(open) => open && setRotation(degrees(shape.rotation))}>
-			<Popover.Trigger
+		<Popover onOpenChange={(open) => open && setRotation(degrees(shape.rotation))}>
+			<PopoverTrigger
 				aria-label="Note options"
 				className="note-options-trigger"
 				onPointerDown={(e) => e.stopPropagation()}
 			>
 				<Icon name="ellipsis" size="lg" aria-hidden="true" />
-			</Popover.Trigger>
-			<Popover.Portal>
-				<Popover.Content
-					className="margin-popover"
-					onPointerDown={(e) => e.stopPropagation()}
-					aria-label="Note options"
-				>
-					<div role="group" aria-label="Size">
-						<span>Size</span>
-						<ToggleGroup.Root
-							type="single"
-							className="segmented"
-							value={shape.props.size}
-							onValueChange={(size) =>
-								size && update({ size: notePropsSchema.shape.size.parse(size) })
-							}
-						>
-							{Object.entries(sizeLabels).map(([size, label]) => (
-								<ToggleGroup.Item
-									key={size}
-									value={size}
-									aria-label={`Note size ${label.toLowerCase()}`}
-								>
-									{label}
-								</ToggleGroup.Item>
-							))}
-						</ToggleGroup.Root>
-					</div>
-					<div role="group" aria-label="Font">
-						<span>Font</span>
-						<ToggleGroup.Root
-							type="single"
-							className="segmented"
-							value={shape.props.font}
-							onValueChange={(font) =>
-								font && update({ font: notePropsSchema.shape.font.parse(font) })
-							}
-						>
-							<ToggleGroup.Item value="handwritten">Handwritten</ToggleGroup.Item>
-							<ToggleGroup.Item value="plain">System</ToggleGroup.Item>
-						</ToggleGroup.Root>
-					</div>
-					<div role="group" aria-label="Colour">
-						<span>Colour</span>
-						<div className="color-choices">
-							{notePropsSchema.shape.color.options.map((color) => (
-								<button
-									key={color}
-									aria-label={color.charAt(0).toUpperCase() + color.slice(1)}
-									aria-pressed={shape.props.color === color}
-									style={{ background: `var(--${color === 'ink' ? 'pen' : color})` }}
-									onClick={() => update({ color })}
-								/>
-							))}
-						</div>
-					</div>
-					<Slider
-						label="Rotation"
-						value={rotation}
-						format={(value) => `${value}°`}
-						min={-6}
-						max={6}
-						step={0.5}
-						onChange={setRotation}
-						onCommit={(value) => {
-							const target = (value * Math.PI) / 180
-							editor.markHistoryStoppingPoint('rotate note')
-							editor.rotateShapesBy([shape.id], target - shape.rotation)
-						}}
+			</PopoverTrigger>
+			<PopoverContent onPointerDown={(e) => e.stopPropagation()} aria-label="Note options">
+				<div role="group" aria-label="Size">
+					<span>Size</span>
+					<Segmented
+						options={sizeOptions}
+						value={shape.props.size}
+						onChange={(size) => update({ size })}
 					/>
+				</div>
+				<div role="group" aria-label="Font">
+					<span>Font</span>
+					<Segmented
+						options={fontOptions}
+						value={shape.props.font}
+						onChange={(font) => update({ font })}
+					/>
+				</div>
+				<div role="group" aria-label="Colour">
+					<span>Colour</span>
+					<div className="color-choices">
+						{notePropsSchema.shape.color.options.map((color) => (
+							<button
+								key={color}
+								aria-label={color.charAt(0).toUpperCase() + color.slice(1)}
+								aria-pressed={shape.props.color === color}
+								style={{ background: `var(--${color === 'ink' ? 'pen' : color})` }}
+								onClick={() => update({ color })}
+							/>
+						))}
+					</div>
+				</div>
+				<Slider
+					label="Rotation"
+					value={rotation}
+					format={(value) => `${value}°`}
+					min={-6}
+					max={6}
+					step={0.5}
+					onChange={setRotation}
+					onCommit={(value) => {
+						const target = (value * Math.PI) / 180
+						editor.markHistoryStoppingPoint('rotate note')
+						editor.rotateShapesBy([shape.id], target - shape.rotation)
+					}}
+				/>
+				<label>
+					Keep with verses
+					<Select
+						value={association?.passageId ?? ''}
+						onChange={(e) =>
+							update({ association: e.target.value ? { passageId: e.target.value } : undefined })
+						}
+					>
+						<option value="">None</option>
+						{passages.map((p) => (
+							<option key={p.id} value={p.id}>
+								{label(p)}
+							</option>
+						))}
+					</Select>
+				</label>
+				{linked && (
 					<label>
-						Keep with verses
-						<select
-							className="field"
-							value={association?.passageId ?? ''}
-							onChange={(e) =>
-								update({ association: e.target.value ? { passageId: e.target.value } : undefined })
-							}
+						Verse
+						<Select
+							value={association?.verse ? verseKey(association.verse) : ''}
+							onChange={(e) => {
+								const verse = linked.props.text.verses.find(
+									(v) => verseKey(v.ref) === e.target.value,
+								)?.ref
+								update({ association: { passageId: linked.id, verse } })
+							}}
 						>
-							<option value="">None</option>
-							{passages.map((p) => (
-								<option key={p.id} value={p.id}>
-									{label(p)}
+							<option value="">
+								{blockNoun(linked.props.text.ranges, linked.props.text.edition.translationId) ===
+								'chapter'
+									? 'Whole chapter'
+									: 'All verses'}
+							</option>
+							{linked.props.text.verses.map((v) => (
+								<option key={verseKey(v.ref)} value={verseKey(v.ref)}>
+									{v.ref.chapter}:{v.ref.verse}
 								</option>
 							))}
-						</select>
+						</Select>
 					</label>
-					{linked && (
-						<label>
-							Verse
-							<select
-								className="field"
-								value={association?.verse ? verseKey(association.verse) : ''}
-								onChange={(e) => {
-									const verse = linked.props.text.verses.find(
-										(v) => verseKey(v.ref) === e.target.value,
-									)?.ref
-									update({ association: { passageId: linked.id, verse } })
-								}}
-							>
-								<option value="">
-									{blockNoun(linked.props.text.ranges, linked.props.text.edition.translationId) ===
-									'chapter'
-										? 'Whole chapter'
-										: 'All verses'}
-								</option>
-								{linked.props.text.verses.map((v) => (
-									<option key={verseKey(v.ref)} value={verseKey(v.ref)}>
-										{v.ref.chapter}:{v.ref.verse}
-									</option>
-								))}
-							</select>
-						</label>
-					)}
-					<button
-						className="popover-action"
-						onClick={() => {
-							editor.setEditingShape(shape.id)
-							editor.select(shape.id)
-						}}
-					>
-						Edit text
-					</button>
-				</Popover.Content>
-			</Popover.Portal>
-		</Popover.Root>
+				)}
+				<button
+					className="popover-action"
+					onClick={() => {
+						editor.setEditingShape(shape.id)
+						editor.select(shape.id)
+					}}
+				>
+					Edit text
+				</button>
+			</PopoverContent>
+		</Popover>
 	)
 }
