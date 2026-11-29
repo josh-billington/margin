@@ -93,7 +93,7 @@ export async function launch(
 				? { MARGIN_DEFAULT_LIBRARY_DIR: dirs.library }
 				: { MARGIN_LIBRARY_DIR: dirs.library }),
 			MARGIN_GLASS: '0',
-			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (popoverMotion.ts) on or off.
+			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off.
 			...(rendererUrl ? { ELECTRON_RENDERER_URL: withFluidFlag(rendererUrl, extraEnv) } : {}),
 			...extraEnv,
 		},
