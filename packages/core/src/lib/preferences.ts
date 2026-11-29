@@ -18,50 +18,65 @@ export const NOTE_DEFAULTS: Notes = {
 }
 
 let loading: Promise<void> | null = null
-/** Counts finished writes, so a read that started before one can't overwrite its answer. */
-let written = 0
+/** Counts finished saves, so a read that started before one can't overwrite its answer. */
+let saved = 0
+/** Saves still waiting for the main process. */
+let saving = 0
 
 /** Reads the preferences once and shares them; after a failure the next call tries again. */
 export function loadPreferences() {
-	const since = written
-	return (loading ??= window.margin.prefs.get().then(
-		(result) => {
-			if (!result.ok) {
+	const since = saved
+	// Inside `then`, so a missing bridge rejects (and toasts) rather than throwing at the caller.
+	return (loading ??= Promise.resolve()
+		.then(() => window.margin.prefs.get())
+		.then(
+			(result) => {
+				if (result.ok) {
+					if (saved === since) usePreferences.setState({ prefs: result.data })
+					return
+				}
 				loading = null
-				toast.error(result.error.message)
-			} else if (written === since) usePreferences.setState({ prefs: result.data })
-		},
-		() => {
-			loading = null
-			toast.error('Margin couldn’t load your settings. Try again.')
-		},
-	))
+				if (saved === since) toast.error(result.error.message)
+			},
+			() => {
+				loading = null
+				// A save answered meanwhile with the full stored preferences, so nothing is missing.
+				if (saved === since) toast.error('Margin couldn’t load your settings. Try again.')
+			},
+		))
 }
 
 /**
- * Saves a change. It shows at once, then the main process's answer replaces it. If the save fails,
- * the preferences are read again, so what's shown is what's stored.
+ * Saves a change. It shows at once (once the preferences have loaded), then the main process's
+ * answer replaces it. A failed save puts back what it changed, unless a later change has since.
  */
 export async function updatePreferences(patch: Partial<Preferences>): Promise<boolean> {
 	const before = usePreferences.getState().prefs
 	if (before) usePreferences.setState({ prefs: { ...before, ...patch } })
+	saving++
 	let message = 'Margin couldn’t save your settings. Try again.'
 	try {
 		const result = await window.margin.prefs.set(patch)
 		if (result.ok) {
-			written++
-			usePreferences.setState({ prefs: result.data })
+			saved++
+			// With another save still out, its change stays shown; its own answer will follow.
+			if (saving === 1) usePreferences.setState({ prefs: result.data })
 			return true
 		}
 		message = result.error.message
 	} catch {
 		// Falls through to the shared failure below.
+	} finally {
+		saving--
+	}
+	const now = usePreferences.getState().prefs
+	if (before && now) {
+		const restored: Record<string, unknown> = { ...now }
+		for (const key of Object.keys(patch) as (keyof Preferences)[])
+			if (now[key] === patch[key]) restored[key] = before[key]
+		usePreferences.setState({ prefs: restored as Preferences })
 	}
 	toast.error(message)
-	if (before) {
-		loading = null
-		void loadPreferences()
-	}
 	return false
 }
 

@@ -104,15 +104,81 @@ it('shows a change before the main process answers', async () => {
 	await expect(saving).resolves.toBe(true)
 })
 
-it('reads the stored preferences again when a save fails', async () => {
+it('puts back what a failed save changed, without reading again', async () => {
 	const { loadPreferences, updatePreferences, usePreferences } = await fresh()
-	const get = vi.fn().mockResolvedValue({ ok: true, data: stored })
+	const get = vi.fn().mockResolvedValue({ ok: true, data: { ...stored, appearance: 'light' } })
 	stubPrefs({ get, set: vi.fn().mockRejectedValue(new Error('Disconnected')) })
 	await loadPreferences()
 	await expect(updatePreferences({ appearance: 'dark' })).resolves.toBe(false)
 	expect(toast.error).toHaveBeenCalledWith('Margin couldn’t save your settings. Try again.')
-	await vi.waitFor(() => expect(usePreferences.getState().prefs?.appearance).toBeUndefined())
-	expect(get).toHaveBeenCalledTimes(2)
+	expect(usePreferences.getState().prefs?.appearance).toBe('light')
+	expect(get).toHaveBeenCalledTimes(1)
+})
+
+it('keeps a later change when an earlier save fails', async () => {
+	const { loadPreferences, updatePreferences, usePreferences } = await fresh()
+	const answers: ((value: unknown) => void)[] = []
+	const fails: ((error: Error) => void)[] = []
+	const set = vi.fn(
+		() =>
+			new Promise((resolve, reject) => {
+				answers.push(resolve)
+				fails.push(reject)
+			}),
+	)
+	stubPrefs({ get: vi.fn().mockResolvedValue({ ok: true, data: stored }), set })
+	await loadPreferences()
+	const first = updatePreferences({ defaultTranslation: 'web' })
+	const second = updatePreferences({ defaultTranslation: 'asv' })
+	fails[0]!(new Error('Disconnected'))
+	await first
+	expect(usePreferences.getState().prefs?.defaultTranslation).toBe('asv')
+	answers[1]!({ ok: true, data: { ...stored, defaultTranslation: 'asv' } })
+	await second
+	expect(usePreferences.getState().prefs?.defaultTranslation).toBe('asv')
+})
+
+it('keeps a change shown while an earlier save answers', async () => {
+	const { loadPreferences, updatePreferences, usePreferences } = await fresh()
+	const answers: ((value: unknown) => void)[] = []
+	const set = vi.fn(() => new Promise((resolve) => answers.push(resolve)))
+	stubPrefs({ get: vi.fn().mockResolvedValue({ ok: true, data: stored }), set })
+	await loadPreferences()
+	const font = updatePreferences({ defaultNoteFont: 'plain' })
+	const colour = updatePreferences({ highlightColor: 'rose' })
+	answers[0]!({ ok: true, data: { ...stored, defaultNoteFont: 'plain' } })
+	await font
+	expect(usePreferences.getState().prefs).toMatchObject({
+		defaultNoteFont: 'plain',
+		highlightColor: 'rose',
+	})
+	answers[1]!({ ok: true, data: { ...stored, defaultNoteFont: 'plain', highlightColor: 'rose' } })
+	await colour
+	expect(usePreferences.getState().prefs?.highlightColor).toBe('rose')
+})
+
+it('reports a missing bridge as a failed load instead of throwing', async () => {
+	const { loadPreferences } = await fresh()
+	vi.stubGlobal('window', {})
+	await expect(loadPreferences()).resolves.toBeUndefined()
+	expect(toast.error).toHaveBeenCalledWith('Margin couldn’t load your settings. Try again.')
+})
+
+it('stays quiet about a failed read once a save has answered with everything', async () => {
+	const { loadPreferences, updatePreferences, usePreferences } = await fresh()
+	let failRead: (error: Error) => void = () => {}
+	const get = vi.fn(() => new Promise((_, reject) => (failRead = reject)))
+	const set = vi.fn(() =>
+		Promise.resolve({ ok: true, data: { ...stored, lastOpenedStudyId: 'x' } }),
+	)
+	stubPrefs({ get, set })
+	const reading = loadPreferences()
+	await Promise.resolve()
+	await updatePreferences({ lastOpenedStudyId: 'x' })
+	failRead(new Error('Disconnected'))
+	await reading
+	expect(toast.error).not.toHaveBeenCalled()
+	expect(usePreferences.getState().prefs?.lastOpenedStudyId).toBe('x')
 })
 
 it('keeps a saved change when an older read answers after it', async () => {

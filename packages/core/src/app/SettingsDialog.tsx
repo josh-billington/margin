@@ -98,6 +98,7 @@ export function SettingsDialog({
 				<span>Note font</span>
 				<Select
 					value={noteFont}
+					disabled={!prefs}
 					onChange={(e) => void update(noteFontPreferences(e.target.value as NoteFontChoice))}
 				>
 					<option value="handwritten">Handwritten</option>
