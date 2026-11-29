@@ -1,5 +1,5 @@
 import type * as ReactModule from 'react'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
 import type { Editor } from 'tldraw'
@@ -30,7 +30,7 @@ vi.mock('react', async (original) => ({
 		if (cleanup) hooks.cleanups.push(cleanup)
 	},
 }))
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
+vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
 vi.mock('./usePreview', () => ({
 	usePreview: () => ({
 		status: 'resolved',

@@ -44,6 +44,10 @@ export default tseslint.config(
 							name: 'lucide-react',
 							message: 'Use Icon from @margin/ui, so the icon library stays one mapping file.',
 						},
+						{
+							name: 'sonner',
+							message: 'Use toast and Toaster from @margin/ui/toast.',
+						},
 					],
 				},
 			],

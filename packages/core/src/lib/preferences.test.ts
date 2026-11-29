@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { noteFontChoice, noteFontPreferences } from './preferences'
 import type { NoteFontChoice } from './preferences'
 
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
+vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
 
 it('reads every stored combination of the two note preferences as one choice', () => {
 	const read = (defaultNoteFont: 'handwritten' | 'plain', displayNotesInPlainFont: boolean) =>

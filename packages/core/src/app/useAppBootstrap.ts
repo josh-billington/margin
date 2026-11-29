@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import { useEffect } from 'react'
 import {
 	initializeStudies,

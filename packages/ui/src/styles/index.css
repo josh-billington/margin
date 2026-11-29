@@ -14,4 +14,6 @@
 @import './spinner.css';
 @import './tooltip.css';
 @import './dialog.css';
+@import './popover.css';
+@import './menu.css';
 @import './command.css';

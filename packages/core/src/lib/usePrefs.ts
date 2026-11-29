@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import type { Preferences } from '@shared/ipc/contract'
 
 // One shared copy, so a change in Settings reaches every reader (e.g. the insertion dialog).

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import type { Editor } from 'tldraw'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import { UserFacingError, userMessage } from '@shared/errors'
 import type { PersistedStudy } from '@shared/study/migrations'
 import type { LibraryFolder, LockNotice, StudySummary } from '@shared/ipc/contract'

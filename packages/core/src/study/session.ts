@@ -1,6 +1,6 @@
 import { validateLoadedAnnotations } from '../canvas/annotations/recovery'
 import { loadSnapshot, type Editor } from 'tldraw'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import { UserFacingError } from '@shared/errors'
 import { documentVersion, type PersistedStudy } from '@shared/study/migrations'
 import { STUDY_SCHEMA_VERSION } from '@shared/study/types'

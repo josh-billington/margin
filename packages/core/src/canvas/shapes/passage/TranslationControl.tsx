@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
 import { translationIdSchema, type TranslationId } from '@shared/bible/types'
 import { wordBindingMetadataSchema } from '@shared/study/types'
