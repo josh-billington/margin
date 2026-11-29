@@ -157,6 +157,46 @@ it('keeps a change shown while an earlier save answers', async () => {
 	expect(usePreferences.getState().prefs?.highlightColor).toBe('rose')
 })
 
+it('shows what is stored after several saves, some failing, answer in turn', async () => {
+	const { loadPreferences, updatePreferences, usePreferences } = await fresh()
+	const calls: { resolve: (value: unknown) => void; reject: (error: Error) => void }[] = []
+	const set = vi.fn(() => new Promise((resolve, reject) => calls.push({ resolve, reject })))
+	stubPrefs({ get: vi.fn().mockResolvedValue({ ok: true, data: stored }), set })
+	await loadPreferences()
+	const dark = updatePreferences({ appearance: 'dark' })
+	const light = updatePreferences({ appearance: 'light' })
+	const darkAgain = updatePreferences({ appearance: 'dark' })
+	calls[0]!.reject(new Error('Disconnected'))
+	await dark
+	expect(usePreferences.getState().prefs?.appearance).toBe('dark')
+	calls[1]!.resolve({ ok: true, data: { ...stored, appearance: 'light' } })
+	await light
+	calls[2]!.reject(new Error('Disconnected'))
+	await darkAgain
+	expect(usePreferences.getState().prefs?.appearance).toBe('light')
+})
+
+it('fills the preferences from a save that answers while an older read is out', async () => {
+	const { loadPreferences, updatePreferences, usePreferences } = await fresh()
+	let answerRead: (value: unknown) => void = () => {}
+	const get = vi.fn(() => new Promise((resolve) => (answerRead = resolve)))
+	const calls: { resolve: (value: unknown) => void; reject: (error: Error) => void }[] = []
+	const set = vi.fn(() => new Promise((resolve, reject) => calls.push({ resolve, reject })))
+	stubPrefs({ get, set })
+	const reading = loadPreferences()
+	await Promise.resolve()
+	const study = updatePreferences({ lastOpenedStudyId: 'x' })
+	const appearance = updatePreferences({ appearance: 'dark' })
+	calls[0]!.resolve({ ok: true, data: { ...stored, lastOpenedStudyId: 'x' } })
+	await study
+	answerRead({ ok: true, data: stored })
+	await reading
+	calls[1]!.reject(new Error('Disconnected'))
+	await appearance
+	expect(usePreferences.getState().prefs).toMatchObject({ lastOpenedStudyId: 'x' })
+	expect(usePreferences.getState().prefs?.appearance).toBeUndefined()
+})
+
 it('reports a missing bridge as a failed load instead of throwing', async () => {
 	const { loadPreferences } = await fresh()
 	vi.stubGlobal('window', {})

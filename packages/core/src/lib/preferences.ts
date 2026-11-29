@@ -17,64 +17,68 @@ export const NOTE_DEFAULTS: Notes = {
 	displayNotesInPlainFont: false,
 }
 
+/** The preferences as the main process last reported them (null until it first answers). */
+let confirmed: Preferences | null = null
+/** Changes still being saved, oldest first. They show over `confirmed` until each answers. */
+const pending: Partial<Preferences>[] = []
+/** Counts saves the main process confirmed, so an older read can't overwrite one. */
+let confirmedSaves = 0
 let loading: Promise<void> | null = null
-/** Counts finished saves, so a read that started before one can't overwrite its answer. */
-let saved = 0
-/** Saves still waiting for the main process. */
-let saving = 0
+
+const show = () =>
+	usePreferences.setState({
+		prefs:
+			confirmed &&
+			pending.reduce<Preferences>((prefs, patch) => ({ ...prefs, ...patch }), confirmed),
+	})
 
 /** Reads the preferences once and shares them; after a failure the next call tries again. */
 export function loadPreferences() {
-	const since = saved
+	const since = confirmedSaves
 	// Inside `then`, so a missing bridge rejects (and toasts) rather than throwing at the caller.
 	return (loading ??= Promise.resolve()
 		.then(() => window.margin.prefs.get())
 		.then(
 			(result) => {
 				if (result.ok) {
-					if (saved === since) usePreferences.setState({ prefs: result.data })
+					if (confirmedSaves === since) {
+						confirmed = result.data
+						show()
+					}
 					return
 				}
 				loading = null
-				if (saved === since) toast.error(result.error.message)
+				toast.error(result.error.message)
 			},
 			() => {
 				loading = null
-				// A save answered meanwhile with the full stored preferences, so nothing is missing.
-				if (saved === since) toast.error('Margin couldn’t load your settings. Try again.')
+				// A save that answered meanwhile already brought every stored preference.
+				if (!confirmed) toast.error('Margin couldn’t load your settings. Try again.')
 			},
 		))
 }
 
 /**
- * Saves a change. It shows at once (once the preferences have loaded), then the main process's
- * answer replaces it. A failed save puts back what it changed, unless a later change has since.
+ * Saves a change. It shows at once (once the preferences have loaded) and stays shown while it is
+ * being saved. A failed save just drops it, so what's shown goes back to what is stored.
  */
 export async function updatePreferences(patch: Partial<Preferences>): Promise<boolean> {
-	const before = usePreferences.getState().prefs
-	if (before) usePreferences.setState({ prefs: { ...before, ...patch } })
-	saving++
+	pending.push(patch)
+	show()
 	let message = 'Margin couldn’t save your settings. Try again.'
 	try {
 		const result = await window.margin.prefs.set(patch)
 		if (result.ok) {
-			saved++
-			// With another save still out, its change stays shown; its own answer will follow.
-			if (saving === 1) usePreferences.setState({ prefs: result.data })
+			confirmed = result.data
+			confirmedSaves++
 			return true
 		}
 		message = result.error.message
 	} catch {
-		// Falls through to the shared failure below.
+		// Falls through to the toast below.
 	} finally {
-		saving--
-	}
-	const now = usePreferences.getState().prefs
-	if (before && now) {
-		const restored: Record<string, unknown> = { ...now }
-		for (const key of Object.keys(patch) as (keyof Preferences)[])
-			if (now[key] === patch[key]) restored[key] = before[key]
-		usePreferences.setState({ prefs: restored as Preferences })
+		pending.splice(pending.indexOf(patch), 1)
+		show()
 	}
 	toast.error(message)
 	return false
