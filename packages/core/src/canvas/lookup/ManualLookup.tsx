@@ -1,6 +1,7 @@
 import { Button, Select, TextField } from '@margin/ui'
 import { useState } from 'react'
 import { strongIdSchema } from '@shared/lexicon/types'
+import { lookupManual } from './LookupPopover.css'
 
 export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {
 	const [value, setValue] = useState('')
@@ -9,7 +10,7 @@ export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {
 	const bare = /^\d+$/.test(value.trim())
 	return (
 		<form
-			className="lookup-manual"
+			className={lookupManual}
 			onSubmit={(event) => {
 				event.preventDefault()
 				if (bare && !namespace) return setError('Choose Hebrew or Greek for this number.')

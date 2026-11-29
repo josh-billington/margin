@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton, VisuallyHidden } from '@margin/ui'
+import { Button, cx, Icon, IconButton, VisuallyHidden } from '@margin/ui'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { centerOn } from '../canvas/focus/camera'
@@ -6,6 +6,8 @@ import { focusPassage, moveCamera } from '../canvas/focus/actions'
 import { orderPassages } from '../canvas/focus/passageOrder'
 import { blockTitle } from '../insertion/labels'
 import { runCommand, titleFor } from './commands'
+import { sectionHeading, sidebarHint } from './Sidebar.css'
+import { passageList, passageListRow } from './PassageList.css'
 
 /** SPEC §6.2: passages in scripture order (not canvas order) for keyboard and screen-reader use. */
 export function PassageList({ editor }: { editor: Editor | null }) {
@@ -53,7 +55,7 @@ export function PassageList({ editor }: { editor: Editor | null }) {
 	}
 	return (
 		<section aria-labelledby="verses-heading">
-			<div className="section-heading">
+			<div className={sectionHeading}>
 				<h2 id="verses-heading">Verses</h2>
 				<IconButton
 					label={titleFor('passage.add')}
@@ -64,11 +66,11 @@ export function PassageList({ editor }: { editor: Editor | null }) {
 				</IconButton>
 			</div>
 			{items.length === 0 ? (
-				<p className="sidebar-hint">Verses you add appear here in Bible order.</p>
+				<p className={sidebarHint}>Verses you add appear here in Bible order.</p>
 			) : (
-				<ol className="passage-list" aria-label="Verses in Bible order">
+				<ol className={passageList} aria-label="Verses in Bible order">
 					{items.map((item) => (
-						<li key={item.id} className="passage-list-row">
+						<li key={item.id} className={cx(passageListRow, 'passage-list-row')}>
 							<Button variant="row" onClick={() => pan(item.id)}>
 								{item.label}
 								{item.pulledOut && <VisuallyHidden> (pulled-out verse)</VisuallyHidden>}

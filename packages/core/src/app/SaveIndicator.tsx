@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, Icon } from '@margin/ui'
+import { Button, cx, Icon } from '@margin/ui'
 import type { IconName } from '@margin/ui'
+import { saveIndicator, saveIndicatorContent } from './SaveIndicator.css'
 
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'error'
 /** What the title bar shows. 'quiet' is ordinary autosave in progress: no claim either way. */
@@ -94,9 +95,9 @@ export function SaveIndicator({
 	const shown = useShownState(state)
 	const message = shown === 'quiet' ? 'saved' : shown
 	return (
-		<span className="save-indicator" data-state={shown} role="status">
+		<span className={cx(saveIndicator, 'save-indicator')} data-state={shown} role="status">
 			{/* Keyed by the words, so ordinary autosave (quiet ↔ saved) changes nothing on screen. */}
-			<span className="save-indicator-content" key={message}>
+			<span className={saveIndicatorContent} key={message}>
 				<Icon name={states[message].icon} size="sm" aria-hidden="true" />
 				{shownLabel(shown)}
 			</span>

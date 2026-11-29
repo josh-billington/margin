@@ -25,7 +25,7 @@ import { useAppearance } from '../app/glass'
 import { InkBindingUtil, InkShapeUtil } from './ink/InkShapeUtil'
 import { DrawTool, installInkTools } from './ink/tools'
 import { diagramShapeUtils } from './diagrams/shapeUtils'
-import './canvas.css'
+import { marginCanvas } from './MarginCanvas.css'
 
 const shapeUtils = [
 	PassageShapeUtil,
@@ -104,7 +104,7 @@ export function MarginCanvas({ onMount }: { onMount: (editor: Editor) => void })
 	}, [])
 	const appearance = useAppearance()
 	return (
-		<div className="margin-canvas">
+		<div className={marginCanvas}>
 			<Tldraw
 				hideUi
 				components={components}

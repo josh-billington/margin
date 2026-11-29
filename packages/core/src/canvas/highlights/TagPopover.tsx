@@ -14,6 +14,7 @@ import { NewTagForm } from '../../app/NewTagForm'
 import {
 	Button,
 	ColorChoices,
+	cx,
 	Icon,
 	Popover,
 	PopoverAnchor,
@@ -21,6 +22,8 @@ import {
 	Swatch,
 	usePopoverMotion,
 } from '@margin/ui'
+import { popoverTags, tagPopover } from './TagPopover.css'
+import { tagName } from '../../app/TagsSection.css'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
@@ -144,7 +147,7 @@ export function TagPopover({
 			<PopoverAnchor virtualRef={anchor} />
 			<PopoverContent
 				motion={motion}
-				className="tag-popover"
+				className={cx(tagPopover, 'tag-popover')}
 				side="bottom"
 				align="start"
 				sideOffset={8}
@@ -172,7 +175,7 @@ export function TagPopover({
 				/>
 				<hr />
 				{tags.length > 0 && (
-					<div className="popover-tags" role="group" aria-label="Tags">
+					<div className={popoverTags} role="group" aria-label="Tags">
 						{tags.map((tag) => (
 							<Button
 								variant="popover-row"
@@ -182,7 +185,7 @@ export function TagPopover({
 								onClick={() => apply({ tagId: tag.id })}
 							>
 								<Swatch color={tag.color} />
-								<span className="tag-name">{tag.name}</span>
+								<span className={tagName}>{tag.name}</span>
 								{tag.id === existing?.tagId && <Icon name="check" size="sm" aria-hidden="true" />}
 							</Button>
 						))}

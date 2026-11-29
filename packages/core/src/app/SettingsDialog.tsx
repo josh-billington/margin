@@ -12,6 +12,7 @@ import { Button, CheckRow, Dialog, DialogActions, DialogClose, Select } from '@m
 import { translationNames, translationOrder, wholeBibleTranslations } from '../insertion/labels'
 import { translationIdSchema } from '@shared/bible/types'
 import { appearanceSchema } from '@shared/ipc/contract'
+import { settingsPanel } from './SettingsDialog.css'
 
 const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)')
 const subscribeTransparency = (listener: () => void) => {
@@ -40,7 +41,7 @@ export function SettingsDialog({
 			onOpenChange={onOpenChange}
 			ref={panel}
 			tabIndex={-1}
-			className="settings-panel"
+			className={settingsPanel}
 			title="Settings"
 			description="Choose a translation, note font and appearance."
 			descriptionHidden

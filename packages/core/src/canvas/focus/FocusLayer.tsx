@@ -1,4 +1,4 @@
-import { Icon, IconButton } from '@margin/ui'
+import { cx, Icon, IconButton } from '@margin/ui'
 import { useEffect, useId } from 'react'
 import { useEditor, useValue } from 'tldraw'
 import { verseKey } from '../highlights/ranges'
@@ -7,6 +7,7 @@ import { exitFocusLevel, laidOutVerseBounds, stepVerse } from './actions'
 import { computeBrightSet } from './dimming'
 import { dimModel } from './model'
 import { focusFor, passageLayout, resetFocus, useFocus } from './store'
+import { toolbarDivider } from '../../app/Toolbar.css'
 
 const DIM = 'var(--focus-dim-opacity, 0.22)'
 const OTHER_VERSE = 0.25
@@ -175,7 +176,7 @@ export function FocusControls() {
 			>
 				<Icon name="chevron-down" size="lg" />
 			</IconButton>
-			<span className="toolbar-divider" aria-hidden="true" />
+			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
 			<IconButton
 				label={inVerse ? 'Show all verses' : 'Leave focus'}
 				onClick={() => exitFocusLevel(editor)}

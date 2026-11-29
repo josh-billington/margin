@@ -9,6 +9,8 @@ import { Toolbar } from './Toolbar'
 import { EmptyHint } from './EmptyHint'
 import { setActiveEditor, useEditorStore } from './editorStore'
 import { useUiStore } from './uiStore'
+import { cx } from '@margin/ui'
+import { appShell, canvasArea, workspace } from './AppShell.css'
 
 export function AppShell() {
 	const studyState = useStudySession()
@@ -21,7 +23,7 @@ export function AppShell() {
 		[editor],
 	)
 	return (
-		<div className="app-shell">
+		<div className={appShell}>
 			<TitleBar
 				title={session?.study.title ?? 'Margin'}
 				onRename={session && !studyState.readOnly && !studyState.closing ? renameStudy : undefined}
@@ -30,13 +32,13 @@ export function AppShell() {
 				saveState={session?.state}
 			/>
 			{studyState.lock && <LibraryLockNotice lock={studyState.lock} />}
-			<div className="workspace">
+			<div className={workspace}>
 				{sidebarOpen && (
 					<ErrorBoundary message="Margin couldn’t display the sidebar.">
 						<Sidebar onCreateStudy={() => void createStudy()} editor={editor} />
 					</ErrorBoundary>
 				)}
-				<main className="canvas-area" aria-label="Study canvas">
+				<main className={cx(canvasArea, 'canvas-area')} aria-label="Study canvas">
 					<StudyWorkspace onEditor={setActiveEditor} />
 					{session && isEmpty && <EmptyHint />}
 					{session && <Toolbar editor={editor} />}

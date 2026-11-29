@@ -1,4 +1,3 @@
-import './insert.css'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { toast } from '@margin/ui/toast'
@@ -14,10 +13,27 @@ import type { SearchPick } from './BibleSearchResults'
 import { blockNoun, formatRanges, translationNames, translationOrder } from './labels'
 import { usePreview } from './usePreview'
 import type { PreviewState } from './usePreview'
-import { Button, Dialog, Icon, Select, Spinner, TextField, VisuallyHidden } from '@margin/ui'
+import { Button, cx, Dialog, Icon, Select, Spinner, TextField, VisuallyHidden } from '@margin/ui'
 import { useLingering } from '../lib/useLingering'
 import { useBibleSearch } from './useBibleSearch'
 import type { SearchList, SearchState } from './useBibleSearch'
+import {
+	insertActions,
+	insertCandidates,
+	insertDialog,
+	insertEquivalent,
+	insertError,
+	insertFeedback,
+	insertHint,
+	insertLoading,
+	insertNotice,
+	insertPreview,
+	insertRow,
+	insertTitle,
+	insertTranslation,
+	plainPopup,
+	searchStatus,
+} from './InsertPassageDialog.css'
 
 interface Props {
 	open: boolean
@@ -48,25 +64,27 @@ function PreviewBody({
 			return null
 		case 'loading':
 			return (
-				<div className="insert-loading" aria-busy="true">
+				<div className={insertLoading} aria-busy="true">
 					<Spinner label="Looking up verses" />
 				</div>
 			)
 		case 'failed':
 			return (
-				<p className="insert-error" role="alert">
+				<p className={insertError} role="alert">
 					{state.message}
 				</p>
 			)
 		case 'error':
 			// Half-typed references are normal: a quiet hint until the reader commits with Enter.
 			if (!insist && state.error.code === 'INVALID_SYNTAX')
-				return <p className="insert-hint">{TYPING_HINT}</p>
+				return <p className={cx(insertHint, 'insert-hint')}>{TYPING_HINT}</p>
 			return (
 				<div role={insist ? 'alert' : undefined} aria-live={insist ? undefined : 'polite'}>
-					<p className={insist ? 'insert-error' : 'insert-hint'}>{state.error.message}</p>
+					<p className={insist ? insertError : cx(insertHint, 'insert-hint')}>
+						{state.error.message}
+					</p>
 					{state.error.candidates.length > 0 && (
-						<ul className="insert-candidates" aria-label="Suggested books">
+						<ul className={cx(insertCandidates, 'insert-candidates')} aria-label="Suggested books">
 							{state.error.candidates.map((candidate) => (
 								<li key={candidate}>
 									<Button variant="bare" onClick={() => onPick(candidate)}>
@@ -87,12 +105,12 @@ function PreviewBody({
 					: null
 			const showOther = other !== null && other !== formatRanges(preview.ranges)
 			return (
-				<div className="insert-preview" aria-live="polite">
+				<div className={cx(insertPreview, 'insert-preview')} aria-live="polite">
 					<strong>{preview.label}</strong>
 					<span>{translationNames[preview.translation].long}</span>
-					{preview.notice && <p className="insert-notice">{preview.notice}</p>}
+					{preview.notice && <p className={cx(insertNotice, 'insert-notice')}>{preview.notice}</p>}
 					{showOther && equivalent && (
-						<span className="insert-equivalent">
+						<span className={insertEquivalent}>
 							{other} in {translationNames[equivalent.translation].short}
 							{equivalent.kind === 'confirmation-required' && ' (partial verses)'}
 						</span>
@@ -440,10 +458,10 @@ export function InsertPassageDialog({
 			onOpenChange={changeOpen}
 			surface="command"
 			keyboard="instant"
-			className="insert-dialog"
+			className={cx(insertDialog, 'insert-dialog')}
 			data-wide={wide}
 			title="Add verses"
-			titleProps={{ className: 'insert-title' }}
+			titleProps={{ className: insertTitle }}
 			description="Enter a Bible reference, or words to search for. Check the verses before adding them."
 			descriptionHidden
 			descriptionProps={{ id: 'insert-description' }}
@@ -454,7 +472,7 @@ export function InsertPassageDialog({
 					void confirm()
 				}}
 			>
-				<div className="insert-row">
+				<div className={insertRow}>
 					<TextField
 						bare
 						ref={input}
@@ -480,7 +498,7 @@ export function InsertPassageDialog({
 						autoComplete="off"
 						spellCheck={false}
 					/>
-					<label className="plain-popup insert-translation">
+					<label className={cx(plainPopup, insertTranslation)}>
 						<VisuallyHidden>Translation</VisuallyHidden>
 						<Select
 							bare
@@ -500,9 +518,9 @@ export function InsertPassageDialog({
 						<Icon name="chevron-down" size="sm" aria-hidden="true" />
 					</label>
 				</div>
-				<div className="insert-feedback">
+				<div className={insertFeedback}>
 					{mode === 'search' ? (
-						<div className="search-status">
+						<div className={cx(searchStatus, 'search-status')}>
 							<p role="status">
 								{describeSearch({
 									state: search.state,
@@ -511,7 +529,7 @@ export function InsertPassageDialog({
 									slow: searchSlow,
 								})}
 							</p>
-							<label className="plain-popup">
+							<label className={plainPopup}>
 								<VisuallyHidden>Search in</VisuallyHidden>
 								<Select bare value={scope} onChange={(event) => setScope(event.target.value)}>
 									<option value="all">Whole Bible</option>
@@ -556,11 +574,11 @@ export function InsertPassageDialog({
 					onKeyDown={onResultsKey}
 				/>
 				{capacityError && (
-					<p className="insert-error" role="alert">
+					<p className={insertError} role="alert">
 						{capacityError}
 					</p>
 				)}
-				<div className="insert-actions">
+				<div className={cx(insertActions, 'insert-actions')}>
 					<Button onClick={() => changeOpen(false)}>Cancel</Button>
 					<Button variant="primary" type="submit" disabled={!canAdd}>
 						{addLabel}

@@ -1,4 +1,4 @@
-import { Button, Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
+import { Button, cx, Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useValue } from 'tldraw'
@@ -9,6 +9,7 @@ import { blockTitle } from '../../../insertion/labels'
 import { TranslationControl } from './TranslationControl'
 import type { PassageShape } from '../types'
 import { wordInkBindings } from '../../bindings/words'
+import { passageHeaderActions } from './PassageComponent.css'
 
 export function PassageOptions({
 	editor,
@@ -47,7 +48,7 @@ export function PassageOptions({
 	return (
 		<Popover open={open} onOpenChange={onOpenChange}>
 			<PopoverAnchor asChild>
-				<span className="passage-header-actions">{children}</span>
+				<span className={cx(passageHeaderActions, 'passage-header-actions')}>{children}</span>
 			</PopoverAnchor>
 			<PopoverContent
 				aria-label={`Options for ${title}`}

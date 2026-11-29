@@ -1,6 +1,7 @@
 import {
 	Button,
 	ColorChoices,
+	cx,
 	Icon,
 	IconButton,
 	Popover,
@@ -16,7 +17,11 @@ import { chooseDiagramTool, currentDiagramTool, isDiagramShape } from '../canvas
 import type { DiagramTool } from '../canvas/diagrams/tools'
 import { diagramColour, recolourDiagrams } from '../canvas/diagrams/shapeUtils'
 import type { DiagramColour } from '../canvas/diagrams/shapeUtils'
-import './diagram-tools.css'
+import {
+	diagramChoices,
+	diagramColour as diagramColourClass,
+	diagramPopover,
+} from './DiagramTools.css'
 
 const choices = {
 	rectangle: { label: 'Rectangle', shortcut: 'R', icon: 'square' },
@@ -70,7 +75,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 			</PopoverTrigger>
 			<PopoverContent
 				aria-label="Shapes"
-				className="diagram-popover"
+				className={diagramPopover}
 				side="top"
 				sideOffset={14}
 				onInteractOutside={() => {
@@ -83,7 +88,11 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 					editor?.focus()
 				}}
 			>
-				<div className="diagram-choices" role="group" aria-label="Diagram tools">
+				<div
+					className={cx(diagramChoices, 'diagram-choices')}
+					role="group"
+					aria-label="Diagram tools"
+				>
 					{tools.map((tool) => {
 						const { label, shortcut, icon } = choices[tool]
 						return (
@@ -108,7 +117,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 					})}
 				</div>
 				{!!selection?.length && (
-					<div className="diagram-colour">
+					<div className={diagramColourClass}>
 						<span>Colour</span>
 						<ColorChoices
 							colors={paletteColorSchema.options}

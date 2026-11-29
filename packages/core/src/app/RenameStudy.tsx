@@ -1,8 +1,9 @@
-import { Button, Icon, IconButton, TextField } from '@margin/ui'
+import { Button, cx, Icon, IconButton, TextField } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { openStudy, renameStudy, useStudySession } from '../study/session'
 import { createDoubleTap } from '../lib/gestures'
+import { rowActions, studyTitleInput } from './Sidebar.css'
 
 export function RenameStudy({
 	id,
@@ -71,7 +72,7 @@ export function RenameStudy({
 				<TextField
 					ref={titleInput}
 					autoFocus
-					className="study-title-input"
+					className={studyTitleInput}
 					aria-label="New study title"
 					value={value}
 					disabled={disabled}
@@ -87,7 +88,7 @@ export function RenameStudy({
 					}}
 				/>
 			)}
-			<span className="row-actions" hidden={editing}>
+			<span className={cx(rowActions, 'row-actions')} hidden={editing}>
 				<IconButton
 					row
 					disabled={disabled}

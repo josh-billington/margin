@@ -21,6 +21,24 @@ import { lineBands, unionRect, wordElements } from '../../highlights/bands'
 import type { Band } from '../../highlights/bands'
 import type { PassageShape } from '../types'
 import { shownLeading } from '@shared/bible/tokenizer'
+import { cx } from '@margin/ui'
+import {
+	passageBlock,
+	passageHeader,
+	passageResize,
+	passageResizeLeft,
+	passageResizeRight,
+	passageText,
+	pulse0,
+	pulse1,
+	rangePreview,
+	tagCurrent,
+	tagEmphasis,
+	verseLine,
+	verseNumber,
+	verseNumberFocusable,
+	word as wordClass,
+} from './PassageComponent.css'
 
 /** Scripture size at 100% scale; the per-block fontScale multiplies it. */
 const SCRIPTURE_BASE_PX = 24
@@ -177,7 +195,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 		<HTMLContainer style={{ width: props.width, height: props.h, pointerEvents: 'all' }}>
 			<div
 				ref={root}
-				className="passage-block"
+				className={cx(passageBlock, 'passage-block')}
 				data-arrival={arrival}
 				style={{ width: props.width }}
 			>
@@ -185,7 +203,12 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 					(['left', 'right'] as const).map((edge) => (
 						<div
 							key={edge}
-							className={`passage-resize passage-resize-${edge}`}
+							className={cx(
+								passageResize,
+								edge === 'left' ? passageResizeLeft : passageResizeRight,
+								'passage-resize',
+								`passage-resize-${edge}`,
+							)}
 							role="separator"
 							aria-label={`Resize ${edge} edge`}
 							aria-orientation="vertical"
@@ -229,7 +252,10 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 							}}
 						/>
 					))}
-				<header className="passage-header" onDoubleClick={() => focusPassage(editor, shape.id)}>
+				<header
+					className={cx(passageHeader, 'passage-header')}
+					onDoubleClick={() => focusPassage(editor, shape.id)}
+				>
 					<span>{blockTitle(props.text.ranges, props.text.edition.translationId)}</span>
 					<PassageOptions
 						editor={editor}
@@ -244,7 +270,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 				</header>
 				<div
 					ref={textRoot}
-					className="passage-text"
+					className={cx(passageText, 'passage-text')}
 					tabIndex={0}
 					aria-label="Bible verses. Use the arrow keys to select words. Hold Shift to extend the selection."
 					aria-description={
@@ -325,7 +351,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 					{bands.map((band, i) => (
 						<span
 							key={i}
-							className="range-preview"
+							className={rangePreview}
 							aria-hidden="true"
 							style={{ left: band.x, top: band.y, width: band.w, height: band.h }}
 						/>
@@ -334,7 +360,9 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						<span
 							key={verseKey(verse.ref)}
 							className={
-								props.layout === 'verse-per-line' ? 'scripture-verse verse-line' : 'scripture-verse'
+								props.layout === 'verse-per-line'
+									? cx('scripture-verse', verseLine)
+									: 'scripture-verse'
 							}
 							aria-label={verseKey(verse.ref)}
 							data-passage-id={shape.id}
@@ -342,7 +370,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						>
 							{props.showVerseNumbers && (
 								<sup
-									className={inFocus ? 'verse-number verse-number-focusable' : 'verse-number'}
+									className={inFocus ? cx(verseNumber, verseNumberFocusable) : verseNumber}
 									contentEditable={false}
 									onClick={() => inFocus && focusVerse(editor, shape.id, verse.ref)}
 								>
@@ -365,15 +393,13 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 											data-chapter={verse.ref.chapter}
 											data-verse-number={verse.ref.verse}
 											data-token-index={token.i}
-											className={[
-												'word',
+											className={cx(
+												wordClass,
 												focusedTag &&
 													highlight?.tagId === focusedTag &&
-													`tag-emphasis pulse-${pulse % 2}`,
-												highlight && highlight.id === currentMatch && 'tag-current',
-											]
-												.filter(Boolean)
-												.join(' ')}
+													cx(tagEmphasis, pulse % 2 ? pulse1 : pulse0),
+												highlight && highlight.id === currentMatch && tagCurrent,
+											)}
 											style={colour ? { fontWeight: 600, color: `var(--${colour})` } : undefined}
 											title={label}
 											data-tag-name={label}

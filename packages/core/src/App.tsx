@@ -4,6 +4,7 @@ import { AppShell } from './app/AppShell'
 import { DialogsHost } from './app/DialogsHost'
 import { useAppBootstrap } from './app/useAppBootstrap'
 import { useGlobalShortcuts } from './app/useGlobalShortcuts'
+import { dialogError } from './app/ErrorBoundary.css'
 
 export function App() {
 	useAppBootstrap()
@@ -11,7 +12,7 @@ export function App() {
 	return (
 		<AppProviders>
 			<AppShell />
-			<ErrorBoundary message="Margin couldn’t display the dialog." className="dialog-error">
+			<ErrorBoundary message="Margin couldn’t display the dialog." className={dialogError}>
 				<DialogsHost />
 			</ErrorBoundary>
 		</AppProviders>
