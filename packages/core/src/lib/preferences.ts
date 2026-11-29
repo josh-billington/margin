@@ -48,7 +48,7 @@ export function loadPreferences() {
 					return
 				}
 				loading = null
-				toast.error(result.error.message)
+				if (!confirmed) toast.error(result.error.message)
 			},
 			() => {
 				loading = null
@@ -69,6 +69,7 @@ export async function updatePreferences(patch: Partial<Preferences>): Promise<bo
 	try {
 		const result = await window.margin.prefs.set(patch)
 		if (result.ok) {
+			// The main process queues saves, so their answers come back in the order they were sent.
 			confirmed = result.data
 			confirmedSaves++
 			return true
