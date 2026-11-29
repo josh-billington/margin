@@ -1,5 +1,5 @@
-import { Icon } from '@margin/ui'
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Button, Spinner } from '@margin/ui'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, RefObject } from 'react'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import type { Range } from '@tanstack/react-virtual'
@@ -128,17 +128,6 @@ function readMetrics(scroller: HTMLElement): Metrics | undefined {
 			(row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) * 0.94,
 		heading: heading?.offsetHeight || fallbackMetrics.heading,
 	}
-}
-
-function DelayedSpinner({ delay = 200 }: { delay?: number }) {
-	const [shown, setShown] = useState(false)
-	useEffect(() => {
-		const timer = setTimeout(() => setShown(true), delay)
-		return () => clearTimeout(timer)
-	}, [delay])
-	return (
-		<span className="spinner">{shown && <Icon name="loader-circle" size="md" aria-hidden />}</span>
-	)
 }
 
 interface HitRowProps {
@@ -430,18 +419,17 @@ function SearchRows({
 						{list.more === 'error' ? (
 							<p role="alert">
 								Couldn’t load more verses.{' '}
-								<button
-									type="button"
-									className="text-button"
+								<Button
+									variant="text"
 									tabIndex={-1}
 									onMouseDown={(event) => event.preventDefault()}
 									onClick={() => loadMore.current()}
 								>
 									Try again
-								</button>
+								</Button>
 							</p>
 						) : (
-							list.more === 'loading' && <DelayedSpinner />
+							list.more === 'loading' && <Spinner label={null} />
 						)}
 					</div>
 				)
