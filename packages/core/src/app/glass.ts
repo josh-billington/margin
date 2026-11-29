@@ -2,7 +2,11 @@ import { useSyncExternalStore } from 'react'
 import { parseGlassOpacity } from '@shared/ipc/contract'
 import type { GlassMode, ResolvedAppearance } from '@shared/ipc/contract'
 
-/** `?glass=0…1` sets the glass opacity for that window, for captures; it wins over main's value. */
+/**
+ * `?glass=0…1` sets the glass opacity for that window, for captures; it wins over main's value. It
+ * reaches only the CSS layers (the surfaces and the chrome scrim): the native tint is main's, from
+ * MARGIN_GLASS_OPACITY, so a capture sets both (the e2e harness does).
+ */
 const URL_FLAG = 'glass'
 
 /**

@@ -65,11 +65,14 @@ function serveRenderer(): Promise<string> {
 	return rendererServer
 }
 
+const glassFlag = (extraEnv: Record<string, string>) =>
+	extraEnv.MARGIN_E2E_GLASS_OPACITY ?? process.env.MARGIN_E2E_GLASS_OPACITY
+
 function withUrlFlags(url: string, extraEnv: Record<string, string>) {
 	const flags = new URLSearchParams()
 	const fluid = extraEnv.MARGIN_E2E_FLUID_POPOVERS ?? process.env.MARGIN_E2E_FLUID_POPOVERS
 	if (fluid === '1' || fluid === '0') flags.set('fluidPopovers', fluid)
-	const glass = extraEnv.MARGIN_E2E_GLASS_OPACITY ?? process.env.MARGIN_E2E_GLASS_OPACITY
+	const glass = glassFlag(extraEnv)
 	if (glass) flags.set('glass', glass)
 	return flags.size ? `${url}?${flags}` : url
 }
@@ -85,6 +88,7 @@ export async function launch(
 		if (value !== undefined && key !== 'ELECTRON_RUN_AS_NODE' && key !== 'MARGIN_LIBRARY_DIR')
 			env[key] = value
 	const rendererUrl = options.executablePath ? undefined : await serveRenderer()
+	const glass = rendererUrl ? glassFlag(extraEnv) : undefined
 	const app = await electron.launch({
 		executablePath: options.executablePath,
 		args: options.executablePath
@@ -98,9 +102,11 @@ export async function launch(
 				: { MARGIN_LIBRARY_DIR: dirs.library }),
 			MARGIN_GLASS: '0',
 			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off;
-			// MARGIN_E2E_GLASS_OPACITY (0 to 1) sets the renderer's `?glass=` flag (core app/glass.ts).
+			// MARGIN_E2E_GLASS_OPACITY (0 to 1) sets the renderer's `?glass=` flag (core app/glass.ts),
+			// which reaches only the CSS layers, so main gets it too (MARGIN_GLASS_OPACITY) for the native tint.
 			...(rendererUrl ? { ELECTRON_RENDERER_URL: withUrlFlags(rendererUrl, extraEnv) } : {}),
 			...extraEnv,
+			...(glass ? { MARGIN_GLASS_OPACITY: glass } : {}),
 		},
 	})
 	const page = await app.firstWindow()

@@ -1,5 +1,5 @@
 import { style } from '@vanilla-extract/css'
-import { glassBackdrop, glassFill, glassStyle } from './glass'
+import { glassBackdrop, glassFill, glassMedia, glassStyle } from './glass'
 import { vars } from './theme.css'
 
 /*
@@ -11,6 +11,8 @@ import { vars } from './theme.css'
  * keeps its own solid look.
  */
 export const glassToolbar = style({})
+/** The media query glass needs (no Reduce Transparency or Increase Contrast), for script to watch. */
+export const glassMediaQuery = glassMedia
 
 glassStyle(glassToolbar, {
 	background: glassFill('toolbar'),

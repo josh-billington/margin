@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { LENS_SHIFT, lensField } from './lensField'
-import { cx } from '@margin/ui'
+import { cx, glassMediaQuery } from '@margin/ui'
 import { toolbarLensDefs } from './Toolbar.css'
 
 /*
@@ -72,11 +72,22 @@ export function useToolbarGlass() {
 		measure()
 		const observer = new ResizeObserver(measure)
 		observer.observe(element)
-		// Glass turning on or off reshapes the toolbar (a capsule or a rounded rectangle) at one size.
-		const unsubscribe = window.margin.glass.onChange(measure)
+		// Glass turning on or off reshapes the toolbar (a capsule or a rounded rectangle) at one size:
+		// the window's material changing, or Reduce Transparency or Increase Contrast. Measure a frame
+		// later, once <html data-glass> (glass.ts, another listener) and the styles have followed.
+		let frame = 0
+		const remeasure = () => {
+			cancelAnimationFrame(frame)
+			frame = requestAnimationFrame(measure)
+		}
+		const unsubscribe = window.margin.glass.onChange(remeasure)
+		const media = window.matchMedia(glassMediaQuery)
+		media.addEventListener('change', remeasure)
 		return () => {
 			observer.disconnect()
 			unsubscribe()
+			media.removeEventListener('change', remeasure)
+			cancelAnimationFrame(frame)
 		}
 	}, [on])
 

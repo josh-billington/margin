@@ -32,21 +32,27 @@ const material = (page: Page) =>
 	})
 /** The alpha of a computed `color(srgb … / a)` or `rgba(…, a)`; 1 for an opaque colour. */
 const alphaOf = (color: string) => Number(/[/,]\s*([\d.]+)\)$/.exec(color)?.[1] ?? 1)
-const dark = (app: ElectronApplication) =>
-	app.evaluate(({ nativeTheme }) => {
+/** Dark, once the renderer has it too: main tells it over APPEARANCE_CHANNEL after the switch. */
+async function dark({ app, page }: { app: ElectronApplication; page: Page }) {
+	await app.evaluate(({ nativeTheme }) => {
 		nativeTheme.themeSource = 'dark'
 	})
+	await expect(page.locator('html')).toHaveAttribute('data-appearance', 'dark')
+}
 
 test('glass toolbar: a refracting capsule at the default opacity', async () => {
-	const { app, page } = await launch(dirs, glassOn)
+	const launched = await launch(dirs, glassOn)
+	const { app, page } = launched
 	try {
-		await dark(app)
+		await dark(launched)
 		await expect(toolbar(page)).toBeVisible()
 		const on = await material(page)
-		expect(on).toMatchObject({ glass: 'native', radius: '999px', filters: 1 })
+		// Liquid Glass on macOS 26 and later, vibrancy before.
+		expect(['native', 'vibrancy']).toContain(on.glass)
+		expect(on).toMatchObject({ radius: '999px', filters: 1 })
 		expect(on.backdrop).toMatch(/^url\("#toolbar-lens-\d+"\) blur\(6px\) saturate\(1\.8\)/)
 		// Dark toolbar floor 0.52, default opacity 0.15: 0.52 + 0.48 × 0.15.
-		expect(alphaOf(on.background)).toBeCloseTo(0.592, 2)
+		await expect.poll(async () => alphaOf((await material(page)).background)).toBeCloseTo(0.592, 2)
 	} finally {
 		await closeApp(app)
 	}
@@ -55,22 +61,25 @@ test('glass toolbar: a refracting capsule at the default opacity', async () => {
 test('glass toolbar: the opacity runs from the floor to solid, and 1 is glass off', async () => {
 	const clearest = await launch(dirs, { ...glassOn, MARGIN_GLASS_OPACITY: '0' })
 	try {
-		await dark(clearest.app)
+		await dark(clearest)
 		await expect(toolbar(clearest.page)).toBeVisible()
-		expect(alphaOf((await material(clearest.page)).background)).toBeCloseTo(0.52, 2)
+		await expect
+			.poll(async () => alphaOf((await material(clearest.page)).background))
+			.toBeCloseTo(0.52, 2)
 	} finally {
 		await closeApp(clearest.app)
 	}
-	// The renderer's `?glass=` flag wins over the launch value, for captures.
-	const flagged = await launch(dirs, {
-		...glassOn,
-		MARGIN_GLASS_OPACITY: '0',
-		MARGIN_E2E_GLASS_OPACITY: '0.5',
-	})
+	// The renderer's `?glass=` flag sets the CSS layers, for captures; the harness passes main the
+	// same value for the native tint.
+	const flagged = await launch(dirs, { ...glassOn, MARGIN_E2E_GLASS_OPACITY: '0.5' })
 	try {
-		await dark(flagged.app)
+		await dark(flagged)
 		await expect(toolbar(flagged.page)).toBeVisible()
-		expect(alphaOf((await material(flagged.page)).background)).toBeCloseTo(0.76, 2)
+		expect(await flagged.page.evaluate(() => window.location.search)).toContain('glass=0.5')
+		expect(await flagged.page.evaluate(() => window.margin.glass.opacity)).toBe(0.5)
+		await expect
+			.poll(async () => alphaOf((await material(flagged.page)).background))
+			.toBeCloseTo(0.76, 2)
 	} finally {
 		await closeApp(flagged.app)
 	}

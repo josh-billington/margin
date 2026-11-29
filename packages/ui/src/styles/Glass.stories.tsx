@@ -81,7 +81,7 @@ function Surfaces({ on }: { on: string }) {
 				</ol>
 			</section>
 			<div
-				className={cx(glassToolbar, 'canvas-toolbar')}
+				className={cx(css.toolbar, glassToolbar, 'canvas-toolbar')}
 				role="toolbar"
 				aria-label={`Canvas tools, over ${on}`}
 			>

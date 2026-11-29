@@ -1,8 +1,9 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from './theme.css'
 
-/* Story-only layout: the backdrops the glass surfaces are checked over, and a toast laid out
-   without Sonner's own stylesheet (its look is overrides.css.ts's). */
+/* Story-only layout: the backdrops the glass surfaces are checked over, a toast laid out without
+   Sonner's own stylesheet (its look is overrides.css.ts's), and the canvas toolbar's solid look
+   (core's canvasToolbar, which ui doesn't load), which glassToolbar replaces where glass is on. */
 
 export const grid = style({
 	display: 'grid',
@@ -41,3 +42,14 @@ export const toast = style({
 /* Sonner's own background rule, which the glass rule replaces where glass is on. */
 globalStyle(`${toaster} ${toast}`, { background: 'var(--normal-bg)' })
 export const toastContent = style({ display: 'grid', gap: vars.space1, flex: 1 })
+
+export const toolbar = style({
+	display: 'flex',
+	alignItems: 'center',
+	gap: vars.space1,
+	padding: vars.space2,
+	background: vars.surface,
+	border: `1px solid ${vars.border}`,
+	borderRadius: `calc(${vars.radiusSm} + ${vars.space2} + ${vars.strokeHairline})`,
+	boxShadow: vars.shadowToolbar,
+})
