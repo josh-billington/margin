@@ -1,4 +1,4 @@
-import { Button, Icon, IconButton } from '@margin/ui'
+import { Button, Icon, IconButton, VisuallyHidden } from '@margin/ui'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { centerOn } from '../canvas/focus/camera'
@@ -71,7 +71,7 @@ export function PassageList({ editor }: { editor: Editor | null }) {
 						<li key={item.id} className="passage-list-row">
 							<Button variant="row" onClick={() => pan(item.id)}>
 								{item.label}
-								{item.pulledOut && <span className="sr-only"> (pulled-out verse)</span>}
+								{item.pulledOut && <VisuallyHidden> (pulled-out verse)</VisuallyHidden>}
 							</Button>
 							<IconButton
 								row

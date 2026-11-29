@@ -65,9 +65,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			surface="command"
 			keyboard="instant"
 			title="Commands"
-			titleProps={{ className: 'sr-only' }}
+			titleHidden
 			description="Enter a Bible reference or search for a command."
-			descriptionProps={{ id: 'command-description', className: 'sr-only' }}
+			descriptionHidden
+			descriptionProps={{ id: 'command-description' }}
 			onCloseAutoFocus={(event) => {
 				const action = afterClose.current
 				if (!action) return

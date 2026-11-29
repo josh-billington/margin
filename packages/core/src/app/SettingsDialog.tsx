@@ -43,7 +43,8 @@ export function SettingsDialog({
 			className="settings-panel"
 			title="Settings"
 			description="Choose a translation, note font and appearance."
-			descriptionProps={{ id: 'settings-description', className: 'sr-only' }}
+			descriptionHidden
+			descriptionProps={{ id: 'settings-description' }}
 			// Focus the sheet, not the first pop-up, so nothing wears a ring the user didn't ask for.
 			onOpenAutoFocus={(event) => {
 				event.preventDefault()
