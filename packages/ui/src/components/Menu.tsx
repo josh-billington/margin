@@ -56,6 +56,11 @@ export function MenuSubTrigger({ className, ...props }: DropdownMenu.DropdownMen
 	)
 }
 
-export function MenuSeparator(props: DropdownMenu.DropdownMenuSeparatorProps) {
-	return <DropdownMenu.Separator className="margin-menu-separator" {...props} />
+export function MenuSeparator({ className, ...props }: DropdownMenu.DropdownMenuSeparatorProps) {
+	return (
+		<DropdownMenu.Separator
+			className={className ? `margin-menu-separator ${className}` : 'margin-menu-separator'}
+			{...props}
+		/>
+	)
 }
