@@ -102,7 +102,8 @@ export async function installHost() {
 				for (const listener of libraryEvents.values) listener(event)
 			},
 			describeFolder: () => ({ name: 'Margin', location: 'On My iPad' }),
-			appearanceChanged: (prefs) => {
+			preferencesChanged: (prefs, changed) => {
+				if (!changed.includes('appearance')) return
 				preference = prefs.appearance
 				publishAppearance()
 			},
@@ -125,7 +126,12 @@ export async function installHost() {
 			libraryFolderPicker: false,
 		},
 		appearance: { mode: appearance(), onChange: appearanceEvents.subscribe },
-		glass: { mode: 'none', onChange: () => () => {} },
+		glass: {
+			mode: 'none',
+			onChange: () => () => {},
+			systemTint: 0,
+			onSystemTintChange: () => () => {},
+		},
 		menu: { setSidebarShown: () => {} },
 		events: {
 			onLibrary: libraryEvents.subscribe,

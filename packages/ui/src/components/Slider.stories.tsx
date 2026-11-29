@@ -41,3 +41,15 @@ export const Percent: Story = {
 		format: (v: number) => `${Math.round(v * 100)}%`,
 	},
 }
+
+export const Disabled: Story = {
+	args: {
+		label: 'Tint',
+		value: 0.4,
+		min: 0,
+		max: 1,
+		step: 0.05,
+		format: (v: number) => `${Math.round(v * 100)}%`,
+		disabled: true,
+	},
+}

@@ -7,7 +7,10 @@ import {
 	GLASS_ARGUMENT,
 	GLASS_CHANNEL,
 	GLASS_OPACITY_ARGUMENT,
+	GLASS_SYSTEM_TINT_ARGUMENT,
+	GLASS_SYSTEM_TINT_CHANNEL,
 	glassModeSchema,
+	glassTintSchema,
 	ipcContract,
 	parseGlassOpacity,
 	PLATFORM_ARGUMENT,
@@ -25,6 +28,9 @@ function bind<I extends z.ZodType, O extends z.ZodType>(operation: {
 		return ipcRenderer.invoke(operation.channel, request)
 	}
 }
+
+const launchArgument = (prefix: string) =>
+	process.argv.find((arg) => arg.startsWith(prefix))?.slice(prefix.length)
 
 const initialGlass = glassModeSchema
 	.catch('none')
@@ -69,11 +75,7 @@ const api = {
 	},
 	glass: {
 		mode: initialGlass,
-		opacity: parseGlassOpacity(
-			process.argv
-				.find((arg) => arg.startsWith(GLASS_OPACITY_ARGUMENT))
-				?.slice(GLASS_OPACITY_ARGUMENT.length),
-		),
+		opacity: parseGlassOpacity(launchArgument(GLASS_OPACITY_ARGUMENT)),
 		onChange: (listener: (mode: GlassMode) => void) => {
 			const handler = (_event: Electron.IpcRendererEvent, payload: unknown) => {
 				const parsed = glassModeSchema.safeParse(payload)
@@ -82,6 +84,17 @@ const api = {
 			ipcRenderer.on(GLASS_CHANNEL, handler)
 			return () => {
 				ipcRenderer.removeListener(GLASS_CHANNEL, handler)
+			}
+		},
+		systemTint: parseGlassOpacity(launchArgument(GLASS_SYSTEM_TINT_ARGUMENT)) ?? 0,
+		onSystemTintChange: (listener: (tint: number) => void) => {
+			const handler = (_event: Electron.IpcRendererEvent, payload: unknown) => {
+				const parsed = glassTintSchema.safeParse(payload)
+				if (parsed.success) listener(parsed.data)
+			}
+			ipcRenderer.on(GLASS_SYSTEM_TINT_CHANNEL, handler)
+			return () => {
+				ipcRenderer.removeListener(GLASS_SYSTEM_TINT_CHANNEL, handler)
 			}
 		},
 	},

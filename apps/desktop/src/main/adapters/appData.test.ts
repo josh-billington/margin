@@ -95,3 +95,28 @@ it.each(['{broken', '{"preferences":{"appearance":"invalid"}}'])(
 		expect((await new AppDataStore(root).open()).setup).toBe('done')
 	},
 )
+it('keeps glass off for preferences saved before the tint setting, and follows the system tint', async () => {
+	await writeFile(
+		join(root, 'prefs.json'),
+		JSON.stringify({
+			setup: 'done',
+			preferences: {
+				defaultTranslation: 'kjv',
+				oldTestamentTranslation: 'kjv',
+				defaultNoteFont: 'handwritten',
+				displayNotesInPlainFont: false,
+				liquidGlass: false,
+			},
+		}),
+	)
+	const existing = await new AppDataStore(root).open()
+	expect(existing.preferences.liquidGlass).toBe(false)
+	expect(existing.preferences.glassTintAmount).toBeUndefined()
+	expect((await readdir(root)).some((name) => name.startsWith('prefs.json.bad-'))).toBe(false)
+	for (const amount of [0.4, 'system'] as const) {
+		await existing.update((settings) => {
+			settings.preferences.glassTintAmount = amount
+		})
+		expect((await new AppDataStore(root).open()).preferences.glassTintAmount).toBe(amount)
+	}
+})

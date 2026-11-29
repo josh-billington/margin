@@ -37,6 +37,7 @@ vi.mock('./ipc/persistence', () => ({
 }))
 vi.mock('./menu', () => ({ installAppMenu: vi.fn() }))
 vi.mock('./window/appearance', () => ({ applyAppearance: vi.fn() }))
+vi.mock('./window/glass', () => ({ refreshGlassTint: vi.fn() }))
 vi.mock('./logger', () => ({ initializeLogging: vi.fn(), logEvent: vi.fn(), logFailure: vi.fn() }))
 
 const monitored = process.listeners('uncaughtExceptionMonitor')

@@ -5,8 +5,9 @@ import type { Dirs } from './harness'
 
 // The glass toolbar (@margin/ui glassToolbar, core app/toolbarGlass.tsx): a glass capsule wherever
 // glass is on, refracting at the rim on the Mac; solid with glass off, at opacity 1, and under
-// Reduce Transparency and Increase Contrast. The harness launches with MARGIN_GLASS=0, so these
-// tests turn glass on themselves.
+// Reduce Transparency and Increase Contrast; and its opacity following macOS's glass tint amount or
+// Margin's own. The harness launches with MARGIN_GLASS=0 and the system tint at 0, so these tests
+// turn glass on, and set the tint, themselves.
 
 let dirs: Dirs
 test.beforeEach(async () => {
@@ -59,7 +60,7 @@ test('glass toolbar: a refracting capsule at the default opacity', async () => {
 })
 
 test('glass toolbar: the opacity runs from the floor to solid, and 1 is glass off', async () => {
-	const clearest = await launch(dirs, { ...glassOn, MARGIN_GLASS_OPACITY: '0' })
+	const clearest = await launch(dirs, { ...glassOn, MARGIN_E2E_GLASS_OPACITY: '0' })
 	try {
 		await dark(clearest)
 		await expect(toolbar(clearest.page)).toBeVisible()
@@ -69,21 +70,19 @@ test('glass toolbar: the opacity runs from the floor to solid, and 1 is glass of
 	} finally {
 		await closeApp(clearest.app)
 	}
-	// The renderer's `?glass=` flag sets the CSS layers, for captures; the harness passes main the
-	// same value for the native tint.
+	// The renderer's `?glass=` flag sets the CSS layers, for captures, over main's value.
 	const flagged = await launch(dirs, { ...glassOn, MARGIN_E2E_GLASS_OPACITY: '0.5' })
 	try {
 		await dark(flagged)
 		await expect(toolbar(flagged.page)).toBeVisible()
 		expect(await flagged.page.evaluate(() => window.location.search)).toContain('glass=0.5')
-		expect(await flagged.page.evaluate(() => window.margin.glass.opacity)).toBe(0.5)
 		await expect
 			.poll(async () => alphaOf((await material(flagged.page)).background))
 			.toBeCloseTo(0.76, 2)
 	} finally {
 		await closeApp(flagged.app)
 	}
-	const solid = await launch(dirs, { ...glassOn, MARGIN_GLASS_OPACITY: '1' })
+	const solid = await launch(dirs, { ...glassOn, MARGIN_E2E_GLASS_OPACITY: '1' })
 	try {
 		await expect(toolbar(solid.page)).toBeVisible()
 		const state = await material(solid.page)
@@ -135,6 +134,60 @@ test('glass toolbar: the iPad keeps its toolbar, with no lens', async () => {
 	try {
 		await expect(toolbar(page)).toBeVisible()
 		expect(await material(page)).toMatchObject({ backdrop: 'none', filters: 0 })
+	} finally {
+		await closeApp(app)
+	}
+})
+
+const cssOpacity = (page: Page) =>
+	page.evaluate(() =>
+		getComputedStyle(document.documentElement).getPropertyValue('--glass-opacity').trim(),
+	)
+
+test('glass tint: follows macOS’s tint amount, and Settings’ own value applies live', async () => {
+	// macOS fully tinted: opacity 0.75, so the dark toolbar is 0.52 + 0.48 × 0.75.
+	const { app, page } = await launch(dirs, glassOn, { systemGlassTint: 1 })
+	try {
+		await dark({ app, page })
+		await expect(toolbar(page)).toBeVisible()
+		expect(await page.evaluate(() => window.margin.glass.systemTint)).toBe(1)
+		await expect.poll(() => cssOpacity(page)).toBe('0.75')
+		await expect.poll(async () => alphaOf((await material(page)).background)).toBeCloseTo(0.88, 2)
+
+		await page.keyboard.press('Meta+,')
+		const transparency = page.getByLabel('Transparency')
+		await expect(transparency).toHaveValue('system')
+		// Custom starts at the system's amount, so nothing jumps.
+		await transparency.selectOption({ label: 'Custom' })
+		const tint = page.getByRole('slider', { name: 'Tint' })
+		await expect(tint).toHaveAttribute('aria-valuenow', '1')
+		expect(await cssOpacity(page)).toBe('0.75')
+		await tint.focus()
+		await page.keyboard.press('Home')
+		await expect(tint).toHaveAttribute('aria-valuenow', '0')
+		await expect.poll(() => cssOpacity(page)).toBe('0.15')
+		await expect.poll(async () => alphaOf((await material(page)).background)).toBeCloseTo(0.592, 2)
+		await expect
+			.poll(async () => {
+				const prefs = await page.evaluate(() => window.margin.prefs.get())
+				return prefs.ok ? prefs.data.glassTintAmount : undefined
+			})
+			.toBe(0)
+
+		await transparency.selectOption({ label: 'Match system' })
+		await expect(tint).toBeHidden()
+		await expect.poll(() => cssOpacity(page)).toBe('0.75')
+	} finally {
+		await closeApp(app)
+	}
+})
+
+test('glass tint: the setting is unavailable with glass off', async () => {
+	const { app, page } = await launch(dirs, glassOn)
+	try {
+		await page.keyboard.press('Meta+,')
+		await page.getByLabel('Translucent title bar and sidebar').uncheck()
+		await expect(page.getByLabel('Transparency')).toBeDisabled()
 	} finally {
 		await closeApp(app)
 	}

@@ -18,7 +18,10 @@ export const errorMessage = (error: unknown, fallback?: string) =>
 
 export async function registerPersistence(
 	getWindow: () => BrowserWindow | null,
-	onAppearanceChange: (preferences: Preferences) => void = () => {},
+	onPreferencesChange: (
+		preferences: Preferences,
+		changed: (keyof Preferences)[],
+	) => void = () => {},
 ) {
 	const services = await createServices({
 		openDatabase: async (corpus) =>
@@ -38,7 +41,7 @@ export async function registerPersistence(
 		diagnostics,
 		hasher,
 		codec,
-		ui: createHostUi({ getWindow, onAppearanceChange }),
+		ui: createHostUi({ getWindow, onPreferencesChange }),
 		configuration: {
 			defaultLibraryPath:
 				process.env.MARGIN_DEFAULT_LIBRARY_DIR ?? join(app.getPath('documents'), 'Margin'),

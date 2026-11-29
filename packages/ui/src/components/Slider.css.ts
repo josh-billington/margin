@@ -21,6 +21,8 @@ export const root = style({
 	height: '20px',
 	width: '100%',
 	touchAction: 'none',
+	// Like a disabled checkbox: the control dims, its label stays readable.
+	selectors: { '&[data-disabled]': { opacity: vars.disabledOpacity } },
 })
 
 export const track = style({

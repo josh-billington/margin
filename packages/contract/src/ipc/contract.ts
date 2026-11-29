@@ -41,6 +41,10 @@ export const resultSchema = <T extends z.ZodType>(data: T) =>
 	])
 export const appearanceSchema = z.enum(['system', 'light', 'dark'])
 export type Appearance = z.infer<typeof appearanceSchema>
+/** A glass tint amount on macOS's scale: 0 clear to 1 tinted. */
+export const glassTintSchema = z.number().min(0).max(1)
+export const glassTintAmountSchema = z.union([z.literal('system'), glassTintSchema])
+export type GlassTintAmount = z.infer<typeof glassTintAmountSchema>
 export const preferencesSchema = z.object({
 	defaultTranslation: translationIdSchema,
 	oldTestamentTranslation: translationIdSchema,
@@ -48,6 +52,11 @@ export const preferencesSchema = z.object({
 	displayNotesInPlainFont: z.boolean(),
 	/** Native Liquid Glass / vibrancy on the title bar and sidebar. Applied at launch; on unless false. */
 	liquidGlass: z.boolean().optional(),
+	/**
+	 * How tinted the glass is, on macOS's own scale (its Liquid Glass slider, 0 clear to 1 tinted):
+	 * 'system' follows that slider, a number is Margin's own. 'system' unless set; applied live.
+	 */
+	glassTintAmount: glassTintAmountSchema.optional(),
 	/** Window appearance. Follows the system unless set; applied live. */
 	appearance: appearanceSchema.optional(),
 	/** Colour new plain highlights get in Highlight mode; amber unless set. */
@@ -252,11 +261,32 @@ export const GLASS_CHANNEL = 'margin:glass'
 export const GLASS_ARGUMENT = '--margin-glass='
 /**
  * How solid the glass surfaces are, 0 (clearest allowed) to 1 (solid; the window then has no glass
- * at all). Main resolves it at launch and passes it with this argument; @margin/ui's `glassOpacity`
- * token holds the same default for hosts that pass nothing.
+ * at all). Main resolves it at launch from the preference and the system and passes it with this
+ * argument; @margin/ui's `glassOpacity` token holds the same default for hosts that pass nothing.
  */
 export const GLASS_OPACITY_ARGUMENT = '--margin-glass-opacity='
+/** macOS's glass tint amount (`NSGlassTintAmount`, 0 to 1) at launch, and later changes. */
+export const GLASS_SYSTEM_TINT_ARGUMENT = '--margin-glass-system-tint='
+export const GLASS_SYSTEM_TINT_CHANNEL = 'margin:glass-system-tint'
 export const GLASS_OPACITY_DEFAULT = 0.15
+/**
+ * The opacity at macOS's fully tinted end. Not 1: tinted glass is still glass (blurred, the desktop
+ * showing through), while opacity 1 is the solid window of glass off, which can't be switched live.
+ */
+export const GLASS_OPACITY_TINTED = 0.75
+/**
+ * The glass opacity at a tint amount on macOS's scale: clear is Margin's default look, tinted is
+ * GLASS_OPACITY_TINTED, and in between is a straight line, as the system slider is.
+ */
+export const glassOpacityForTint = (tint: number) =>
+	Math.round(
+		(GLASS_OPACITY_DEFAULT + (GLASS_OPACITY_TINTED - GLASS_OPACITY_DEFAULT) * clampUnit(tint)) *
+			1000,
+	) / 1000
+/** The tint amount in effect: Margin's own, or the system's when the preference follows it. */
+export const effectiveGlassTint = (preference: GlassTintAmount | undefined, system: number) =>
+	typeof preference === 'number' ? preference : system
+const clampUnit = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0)
 /**
  * The window chrome's floor with Liquid Glass: the native glass tint and the title bar and sidebar
  * scrim each start at this alpha at opacity 0 and reach 1 at opacity 1, so together they keep chrome
@@ -301,13 +331,16 @@ export type MarginApi = ContractApi<typeof ipcContract> & {
 		onChange: (listener: (mode: ResolvedAppearance) => void) => () => void
 	}
 	/**
-	 * Window material behind the title bar and sidebar: the mode at launch, and later changes; and
-	 * the glass opacity main resolved at launch (absent on a host that leaves it to the default).
+	 * Window material behind the title bar and sidebar: the mode at launch, and later changes; the
+	 * glass opacity main resolved at launch, before the preferences load (absent on a host that
+	 * leaves it to the default); and macOS's glass tint amount, which the preference can follow.
 	 */
 	glass: {
 		mode: GlassMode
 		opacity?: number
 		onChange: (listener: (mode: GlassMode) => void) => () => void
+		systemTint: number
+		onSystemTintChange: (listener: (tint: number) => void) => () => void
 	}
 	menu: { setSidebarShown: (shown: boolean) => void }
 	events: {

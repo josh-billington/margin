@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
 	NOTE_DEFAULTS,
 	noteFontChoice,
@@ -8,10 +8,11 @@ import {
 } from '../lib/preferences'
 import type { NoteFontChoice } from '../lib/preferences'
 import { platform } from '../lib/platform'
-import { Button, CheckRow, Dialog, DialogActions, DialogClose, Select } from '@margin/ui'
+import { Button, CheckRow, Dialog, DialogActions, DialogClose, Select, Slider } from '@margin/ui'
 import { translationNames, translationOrder, wholeBibleTranslations } from '../insertion/labels'
 import { translationIdSchema } from '@shared/bible/types'
 import { appearanceSchema } from '@shared/ipc/contract'
+import { previewGlassTint, useSystemGlassTint } from './glass'
 import { settingsPanel } from './SettingsDialog.css'
 
 const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)')
@@ -34,6 +35,20 @@ export function SettingsDialog({
 	const transparencyReduced = useSyncExternalStore(
 		subscribeTransparency,
 		() => reducedTransparency.matches,
+	)
+	const glassOff = prefs?.liquidGlass === false || transparencyReduced
+	const systemTint = useSystemGlassTint()
+	const tintPreference = prefs?.glassTintAmount ?? 'system'
+	/** The custom tint mid-drag, shown before it is saved when the drag ends. */
+	const [draftTint, setDraftTint] = useState<number>()
+	// Dropped once the preference changes (the save shows at once) or Settings closes. Not in the
+	// commit handler: the slider reports the value after it reports the commit.
+	useEffect(
+		() => () => {
+			setDraftTint(undefined)
+			previewGlassTint(undefined)
+		},
+		[tintPreference],
 	)
 	return (
 		<Dialog
@@ -119,6 +134,38 @@ export function SettingsDialog({
 							? 'Off while Reduce Transparency is on in System Settings.'
 							: undefined
 					}
+				/>
+			)}
+			{platform.kind === 'mac' && (
+				<label className="select-row">
+					<span>Transparency</span>
+					<Select
+						value={tintPreference === 'system' ? 'system' : 'custom'}
+						disabled={!prefs || glassOff}
+						// Custom starts where the system is, so the glass doesn't jump.
+						onChange={(e) =>
+							void update({ glassTintAmount: e.target.value === 'custom' ? systemTint : 'system' })
+						}
+					>
+						<option value="system">Match system</option>
+						<option value="custom">Custom</option>
+					</Select>
+				</label>
+			)}
+			{platform.kind === 'mac' && tintPreference !== 'system' && (
+				<Slider
+					label="Tint"
+					value={draftTint ?? tintPreference}
+					min={0}
+					max={1}
+					step={0.05}
+					format={(value) => `${Math.round(value * 100)}%`}
+					disabled={!prefs || glassOff}
+					onChange={(value) => {
+						setDraftTint(value)
+						previewGlassTint(value)
+					}}
+					onCommit={(value) => void update({ glassTintAmount: value })}
 				/>
 			)}
 			<DialogActions>
