@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Command } from './Command'
+import { commandDialog } from './Dialog.css'
 import { Icon } from './Icon'
 import type { IconName } from './Icon'
 import { Kbd } from './Kbd'
@@ -24,7 +25,7 @@ const groups: { heading: string; items: { title: string; icon: IconName; shortcu
 
 function Palette() {
 	return (
-		<div className="command-dialog" style={{ position: 'static', transform: 'none' }}>
+		<div className={commandDialog} style={{ position: 'static', transform: 'none' }}>
 			<Command label="Commands">
 				<div className="command-search">
 					<Icon name="search" size="md" aria-hidden="true" />

@@ -2,6 +2,8 @@ import * as RadixPopover from '@radix-ui/react-popover'
 import { useCallback } from 'react'
 import type { Ref } from 'react'
 import type { usePopoverMotion } from '../motion/popoverMotion'
+import { cx } from './cx'
+import { popover } from './Popover.css'
 
 export const Popover = RadixPopover.Root
 export const PopoverTrigger = RadixPopover.Trigger
@@ -36,7 +38,7 @@ export function PopoverContent({ motion, className, ref, ...props }: PopoverCont
 			<RadixPopover.Content
 				{...motionProps}
 				ref={merged}
-				className={className ? `margin-popover ${className}` : 'margin-popover'}
+				className={cx('margin-popover', popover, className)}
 				{...props}
 			/>
 		</RadixPopover.Portal>

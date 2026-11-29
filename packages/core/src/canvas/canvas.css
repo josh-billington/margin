@@ -310,46 +310,8 @@
 	width: auto;
 	margin: var(--space-3) var(--space-4);
 }
-.tag-popover .popover-row {
-	display: flex;
-	align-items: center;
-	gap: var(--space-4);
-	width: 100%;
-	min-width: 0;
-	height: var(--control-h);
-	padding: 0 var(--space-4);
-	font-size: var(--text-md);
-	cursor: default;
-}
 .tag-popover .popover-row .tag-name {
 	flex: 1;
-}
-.tag-popover .popover-row > svg {
-	color: var(--text-muted);
-}
-.tag-popover .popover-row[aria-pressed='true'] > svg {
-	color: var(--accent);
-}
-/* Rows answer a press with their wash, as menu rows do, not by shrinking. */
-.tag-popover .popover-row:not(:disabled):active {
-	transform: none;
-	background: var(--pressed);
-}
-/* The keyboard row wears the palette's selection wash instead of a ring. */
-.tag-popover .popover-row:focus-visible {
-	outline: none;
-	background: var(--selected);
-}
-.tag-popover .popover-row-danger {
-	color: var(--coral);
-}
-.tag-popover .popover-row-danger:focus-visible {
-	background: var(--coral-tint);
-}
-@media (hover: hover) and (pointer: fine) {
-	.tag-popover .popover-row-danger:hover {
-		background: var(--coral-tint);
-	}
 }
 /* Both rows of dots (highlight, and a new tag's) share one spacing. */
 .tag-popover .color-choices {
@@ -405,14 +367,6 @@
 }
 .margin-popover :is(.translation-change, .lookup-ref):not(:disabled):active {
 	opacity: 0.6;
-}
-/* The one action in the panel reads as a button, aligned with the controls above it. */
-.margin-popover .popover-action {
-	justify-content: center;
-	margin-top: var(--space-2);
-	text-align: center;
-	background: var(--hover);
-	font-weight: 500;
 }
 .margin-popover:focus {
 	outline: none;
