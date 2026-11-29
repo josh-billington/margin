@@ -243,13 +243,21 @@ export const constant = {
 	glassBlur: '24px',
 	glassBlurToolbar: '6px',
 	glassSaturate: '1.8',
-	/* The window chrome: the native tint and this scrim over it each run from the floor to 1 with
-	   --glass-opacity (GLASS_CHROME_FLOOR in @margin/contract), in the canvas colour, so chrome stays
-	   dark (or light) on any wallpaper. */
-	glassFloorChrome: '0.45',
+	/* The window chrome: with Liquid Glass ('native') the native tint and this scrim over it each run
+	   from the floor to 1 with --glass-opacity (GLASS_CHROME_FLOOR in @margin/contract), in the canvas
+	   colour, so chrome text stays at 4.5:1 on any wallpaper through the two layers together. Vibrancy
+	   has no tint, so it raises the floor (`vibrancy` below). */
+	glassFloorChrome: '0.6',
 	glassScrim:
 		'color-mix(in srgb, var(--canvas-bg) calc((var(--glass-floor-chrome) + (1 - var(--glass-floor-chrome)) * var(--glass-opacity)) * 100%), transparent)',
 }
+
+/* Vibrancy (macOS before 26) has no native tint layer, so the scrim is the only thing behind the
+   title bar and sidebar: its floor alone keeps chrome text at 4.5:1 on any wallpaper. theme.css.ts
+   applies this under `:root[data-glass='vibrancy']`. */
+export const vibrancy = {
+	glassFloorChrome: '0.85',
+} satisfies Partial<typeof constant>
 
 /** Every token's default value: what `:root` declares. */
 export const tokens = { ...dark, ...regular, ...glass, ...constant }

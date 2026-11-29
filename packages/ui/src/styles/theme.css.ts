@@ -1,5 +1,5 @@
 import { assignVars, createGlobalThemeContract, globalStyle } from '@vanilla-extract/css'
-import { cssName, light, tokens, touch, type Token } from './tokens'
+import { cssName, light, tokens, touch, vibrancy, type Token } from './tokens'
 
 /*
  * The tokens as global CSS custom properties: `:root` holds every default, and the light theme and
@@ -22,3 +22,5 @@ globalStyle(':root', { colorScheme: 'dark', vars: assignVars(vars, tokens) })
 globalStyle(":root[data-appearance='light']", { colorScheme: 'light', vars: override(light) })
 
 globalStyle(":root[data-scale='touch']", { vars: override(touch) })
+
+globalStyle(":root[data-glass='vibrancy']", { vars: override(vibrancy) })

@@ -258,11 +258,12 @@ export const GLASS_ARGUMENT = '--margin-glass='
 export const GLASS_OPACITY_ARGUMENT = '--margin-glass-opacity='
 export const GLASS_OPACITY_DEFAULT = 0.15
 /**
- * The window chrome's floor: the native glass tint and the title bar and sidebar scrim each start
- * at this alpha at opacity 0 and reach 1 at opacity 1, so together they keep chrome text at 4.5:1
- * over a white desktop at the minimum (@margin/ui's `glassFloorChrome`).
+ * The window chrome's floor with Liquid Glass: the native glass tint and the title bar and sidebar
+ * scrim each start at this alpha at opacity 0 and reach 1 at opacity 1, so together they keep chrome
+ * text, muted text included, at 4.5:1 over any desktop at the minimum (@margin/ui's
+ * `glassFloorChrome`; vibrancy, with no tint, raises the scrim's own floor in the CSS).
  */
-export const GLASS_CHROME_FLOOR = 0.45
+export const GLASS_CHROME_FLOOR = 0.6
 /** A glass opacity from text (a launch argument, an environment variable, a URL flag), or nothing. */
 export function parseGlassOpacity(text: string | null | undefined): number | undefined {
 	if (text == null || text.trim() === '') return undefined

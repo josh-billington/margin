@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { glassSurfaces, type GlassSurface } from './glass'
-import { constant, dark, glass, light, tokens, type Token } from './tokens'
+import { constant, dark, glass, light, tokens, vibrancy, type Token } from './tokens'
 
 /*
  * Worst-case contrast on the glass surfaces. axe can't judge text on a translucent, blurred fill,
@@ -75,6 +75,9 @@ const icon = (color: Token, on?: Token): Content => ({ color, on, min: 3 })
 const muted: Token = 'textMutedOnGlass'
 const content: Record<GlassSurface, Content[]> = {
 	// The tag, note, passage and lookup popovers: rows, a danger row, Strong's links, focus washes.
+	// The diagram tools' chosen row (core DiagramTools.css.ts) on the sky tint: its label and
+	// shortcut in ink, only its icon in the accent, since accent or muted text on the tint misses
+	// 4.5:1 (accent even solid).
 	popover: [
 		text('ink'),
 		text(muted),
@@ -83,6 +86,7 @@ const content: Record<GlassSurface, Content[]> = {
 		text('ink', 'selected'),
 		text('ink', 'pressed'),
 		text('ink', 'hover'),
+		text('ink', 'skyTint'),
 		icon(muted, 'selected'),
 		icon('accent', 'skyTint'),
 	],
@@ -117,8 +121,11 @@ const backdrops = (theme: Theme) => [
 	theme.canvasBg,
 ]
 
-/** The lowest contrast any of the surface's content reaches, over every backdrop, at `alpha`. */
-function worst(theme: Theme, surface: GlassSurface, alpha: number) {
+/**
+ * The lowest contrast any of the surface's content reaches, over every backdrop, at `alpha`. Solid
+ * (glass off) is alpha 1, where muted text reads the plain --text-muted again.
+ */
+function worst(theme: Theme, surface: GlassSurface, alpha: number, solid = false) {
 	const { fill } = glassSurfaces[surface]
 	const saturate = Number(theme.glassSaturate)
 	const brightness = Number(theme.glassBrightness)
@@ -127,13 +134,14 @@ function worst(theme: Theme, surface: GlassSurface, alpha: number) {
 		const behind = filter(parse(backdrop), saturate, brightness)
 		const glassFill = over(withAlpha(parse(theme[fill]), alpha), behind)
 		for (const item of content[surface]) {
+			const color = solid && item.color === muted ? 'textMuted' : item.color
 			const under = item.on ? over(parse(theme[item.on]), glassFill) : glassFill
-			const ratio = contrast(parse(theme[item.color]), under)
+			const ratio = contrast(parse(theme[color]), under)
 			if (ratio / item.min < lowest.margin)
 				lowest = {
 					ratio,
 					margin: ratio / item.min,
-					what: `${item.color}${item.on ? ` on ${item.on}` : ''} over ${backdrop}`,
+					what: `${color}${item.on ? ` on ${item.on}` : ''} over ${backdrop}`,
 				}
 		}
 	}
@@ -153,20 +161,42 @@ describe.each(Object.entries(themes))('%s glass', (_name, theme) => {
 			)
 		},
 	)
+	it.each(Object.keys(glassSurfaces) as GlassSurface[])(
+		'%s keeps its text at 4.5:1 and icons at 3:1 solid, with glass off',
+		(surface) => {
+			const lowest = worst(theme, surface, 1, true)
+			expect(lowest.margin, `${lowest.what}: ${lowest.ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(
+				1,
+			)
+		},
+	)
 	it("the toolbar's chosen tool keeps 3:1 on its solid pill", () => {
 		const pill = over(parse(theme.skyTint), parse(theme.surface))
 		expect(contrast(parse(theme.accent), pill)).toBeGreaterThanOrEqual(3)
 	})
-	it('the window chrome keeps its text at 4.5:1 over any wallpaper at the minimum', () => {
-		// The native tint and the scrim each sit at the chrome floor (counting nothing for the system
-		// material itself), in the canvas colour.
-		const floor = Number(constant.glassFloorChrome)
-		const chrome = 1 - (1 - floor) ** 2
-		for (const backdrop of backdrops(theme)) {
-			const under = over(withAlpha(parse(theme.canvasBg), chrome), parse(backdrop))
-			expect(contrast(parse(theme.ink), under), backdrop).toBeGreaterThanOrEqual(4.5)
-		}
-	})
+	// The title bar and sidebar at --glass-opacity 0, counting nothing for the system material
+	// itself: with Liquid Glass the native tint and the scrim each sit at the chrome floor, in the
+	// canvas colour; with vibrancy (macOS before 26) there is no tint, so the scrim alone, at its own
+	// floor.
+	it.each([
+		['Liquid Glass', [constant.glassFloorChrome, constant.glassFloorChrome]],
+		['vibrancy', [vibrancy.glassFloorChrome]],
+	] as const)(
+		'the window chrome with %s keeps its text at 4.5:1 over any wallpaper at the minimum',
+		(_material, layers) => {
+			for (const backdrop of backdrops(theme)) {
+				const under = layers.reduce(
+					(behind, floor) => over(withAlpha(parse(theme.canvasBg), Number(floor)), behind),
+					parse(backdrop),
+				)
+				for (const color of ['ink', muted] as const)
+					expect(
+						contrast(parse(theme[color]), under),
+						`${color} over ${backdrop}`,
+					).toBeGreaterThanOrEqual(4.5)
+			}
+		},
+	)
 })
 
 describe('glass layer', () => {
