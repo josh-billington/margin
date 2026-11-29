@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { vanillaExtract } from '../../packages/ui/vite'
 
 const workspace = resolve(import.meta.dirname, '../..')
 const app = import.meta.dirname
@@ -43,6 +44,7 @@ export default defineConfig({
 		},
 		react(),
 		tailwindcss(),
+		vanillaExtract(),
 	],
 	build: { outDir: resolve(app, 'www'), emptyOutDir: true },
 })

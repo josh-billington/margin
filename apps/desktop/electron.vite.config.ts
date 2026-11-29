@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { vanillaExtract } from '../../packages/ui/vite'
 
 const alias = {
 	'@shared': resolve('../../packages/contract/src'),
@@ -28,6 +29,7 @@ export default defineConfig({
 		plugins: [
 			react(),
 			tailwindcss(),
+			vanillaExtract(),
 			{
 				name: 'margin-csp-script-hashes',
 				transformIndexHtml: {
