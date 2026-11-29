@@ -5,7 +5,7 @@ export interface ColorChoicesProps<C extends string> {
 	colors: readonly C[]
 	value: C | null
 	onChange: (color: C) => void
-	label?: string
+	label: string
 	/** An ink swatch before the colours, for shapes that can be drawn in the pen colour. */
 	ink?: { pressed: boolean; onClick: () => void }
 }
@@ -15,7 +15,7 @@ export function ColorChoices<C extends string>({
 	colors,
 	value,
 	onChange,
-	label = 'Tag colour',
+	label,
 	ink,
 }: ColorChoicesProps<C>) {
 	return (

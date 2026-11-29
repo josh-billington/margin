@@ -1,39 +1,42 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 import { ColorChoices } from './ColorChoices'
+import type { ColorChoicesProps } from './ColorChoices'
 
-/** The app's tag palette (core's paletteColorSchema), passed in as the app does. */
+/** The app's tag palette: mirrors core's paletteColorSchema, passed in as the app does. */
 const palette = ['sky', 'violet', 'rose', 'coral', 'amber', 'green'] as const
 type Color = (typeof palette)[number]
 
-function Controlled({ initial, withInk }: { initial: Color | null; withInk?: boolean }) {
-	const [value, setValue] = useState<Color | null>(initial)
-	const [ink, setInk] = useState(false)
+function Controlled({ ink, ...props }: ColorChoicesProps<Color>) {
+	const [value, setValue] = useState(props.value)
+	const [inkPressed, setInkPressed] = useState(ink?.pressed ?? false)
 	return (
 		<ColorChoices
-			colors={palette}
-			value={ink ? null : value}
+			{...props}
+			value={inkPressed ? null : value}
 			onChange={(color) => {
-				setInk(false)
+				setInkPressed(false)
 				setValue(color)
 			}}
-			label={withInk ? 'Shape colour' : undefined}
-			ink={withInk ? { pressed: ink, onClick: () => setInk(true) } : undefined}
+			ink={ink && { pressed: inkPressed, onClick: () => setInkPressed(true) }}
 		/>
 	)
 }
 
 const meta = {
 	title: 'Controls/ColorChoices',
-	component: ColorChoices,
-	args: { colors: palette, value: 'sky', onChange: () => {} },
+	component: ColorChoices<Color>,
+	render: (args) => <Controlled {...args} />,
+	args: { colors: palette, label: 'Tag colour', value: 'sky', onChange: () => {} },
 } satisfies Meta<typeof ColorChoices<Color>>
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Default: Story = { render: () => <Controlled initial="sky" /> }
+export const Default: Story = {}
 
-export const NoneChosen: Story = { render: () => <Controlled initial={null} /> }
+export const NoneChosen: Story = { args: { value: null } }
 
 /** With the ink swatch first, as the shape tools offer it. */
-export const WithInk: Story = { render: () => <Controlled initial="violet" withInk /> }
+export const WithInk: Story = {
+	args: { label: 'Shape colour', value: 'violet', ink: { pressed: false, onClick: () => {} } },
+}

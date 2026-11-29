@@ -67,6 +67,7 @@ function EditTag({
 					</form>
 					<ColorChoices
 						colors={paletteColorSchema.options}
+						label="Tag colour"
 						value={tag.color}
 						onChange={(color) => updateTag(editor, tag.id, { color })}
 					/>

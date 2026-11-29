@@ -56,7 +56,12 @@ export function NewTagForm({
 					{field}
 				</label>
 			)}
-			<ColorChoices colors={paletteColorSchema.options} value={color} onChange={setColor} />
+			<ColorChoices
+				colors={paletteColorSchema.options}
+				label="Tag colour"
+				value={color}
+				onChange={setColor}
+			/>
 			{layout === 'stacked' && submit}
 		</form>
 	)

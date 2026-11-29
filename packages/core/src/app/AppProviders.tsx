@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
-import * as Tooltip from '@radix-ui/react-tooltip'
+import { TooltipProvider } from '@margin/ui'
 import { Toaster } from 'sonner'
 import { useAppearance } from './glass'
 
 export function AppProviders({ children }: { children: ReactNode }) {
 	const appearance = useAppearance()
 	return (
-		<Tooltip.Provider delayDuration={350} skipDelayDuration={300}>
+		<TooltipProvider>
 			{children}
 			<Toaster
 				theme={appearance}
@@ -16,6 +16,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
 					classNames: { actionButton: 'button button-primary', cancelButton: 'button' },
 				}}
 			/>
-		</Tooltip.Provider>
+		</TooltipProvider>
 	)
 }
