@@ -4,6 +4,8 @@ import tseslint from 'typescript-eslint'
 export default tseslint.config(
 	{
 		ignores: [
+			// Local rrweb walkthrough runs (kept out of git by .git/info/exclude).
+			'.walkthrough/**',
 			'**/data/raw/**',
 			'**/out/**',
 			'apps/mcp/dist/**',

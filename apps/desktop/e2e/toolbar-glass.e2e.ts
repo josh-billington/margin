@@ -32,7 +32,11 @@ const material = (page: Page) =>
 		}
 	})
 /** The alpha of a computed `color(srgb … / a)` or `rgba(…, a)`; 1 for an opaque colour. */
-const alphaOf = (color: string) => Number(/[/,]\s*([\d.]+)\)$/.exec(color)?.[1] ?? 1)
+/** The alpha of `color(srgb r g b / a)` or `rgba(r, g, b, a)`; an `rgb()` with no alpha is opaque. */
+const alphaOf = (color: string) => {
+	const match = /\/\s*([\d.]+)\)$/.exec(color) ?? /^rgba\((?:[^,]+,){3}\s*([\d.]+)\)$/.exec(color)
+	return Number(match?.[1] ?? 1)
+}
 /** Dark, once the renderer has it too: main tells it over APPEARANCE_CHANNEL after the switch. */
 async function dark({ app, page }: { app: ElectronApplication; page: Page }) {
 	await app.evaluate(({ nativeTheme }) => {
