@@ -23,7 +23,7 @@ export function vanillaExtract(): Plugin[] {
 				minify = config.build.cssMinify !== false
 			},
 			transform(code, id) {
-				if (!id.endsWith('.vanilla.css')) return
+				if (!id.split('?')[0]!.endsWith('.vanilla.css')) return
 				return optimize(code, { file: id, minify })
 			},
 		},

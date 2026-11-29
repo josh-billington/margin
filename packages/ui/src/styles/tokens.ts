@@ -121,7 +121,7 @@ export const light = {
 	textMutedOnGlass: '#5a555f',
 
 	/* Paper needs layered shadows: a tight contact edge plus a wide, faint ambient. (The line breaks
-	   are part of the custom property's value, so they stay as tokens.css had them.) */
+	   are part of the custom property's value, so they stay as the CSS had them.) */
 	shadowToolbar:
 		'0 1px 2px rgba(40, 30, 20, 0.06), 0 4px 12px rgba(40, 30, 20, 0.06),\n\t\t0 10px 28px rgba(40, 30, 20, 0.08)',
 	shadowPopover:

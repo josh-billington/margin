@@ -7,7 +7,7 @@ const names = Object.keys(tokens).map(cssName)
 
 const group = (test: (name: string) => boolean) => names.filter(test)
 const isSize = (name: string) =>
-	/^--(text|space|control|row|radius|stroke|sheet|insert|titlebar|sidebar|toolbar)/.test(name)
+	/^--(text|space|control|row|radius|stroke|sheet|insert|titlebar|sidebar|toolbar|touch)/.test(name)
 const isMotion = (name: string) => /^--(duration|ease)/.test(name)
 const isShadow = (name: string) => /^--(shadow|edge)/.test(name)
 const isFont = (name: string) => name.startsWith('--font')
