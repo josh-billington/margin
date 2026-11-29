@@ -37,33 +37,79 @@ function balanced(text: string, start: number, open: string, close: string) {
 	return ''
 }
 
+/** `code` without the string literals that are not class names: operands of `===`/`!==` and values
+ * in a recipe call's object (`button({ variant: 'icon' })`, `cx` and `classes` aside). */
+function withoutNonClassLiterals(code: string) {
+	const literal = String.raw`(['"\x60])(?:\\.|(?!\%d)[^\\])*\%d`
+	const compared = new RegExp(
+		String.raw`[=!]==\s*${literal.replaceAll('%d', '1')}|${literal.replaceAll('%d', '2')}\s*[=!]==`,
+		'g',
+	)
+	let text = code.replace(compared, ' ')
+	for (;;) {
+		const call = /\b(?!cx\b|classes\b)[A-Za-z_$][\w$]*\(\s*\{/.exec(text)
+		if (!call) return text
+		const open = call.index + call[0].indexOf('(')
+		const end = open + balanced(text, open, '(', ')').length + 2
+		text = text.slice(0, call.index) + ' ' + text.slice(end)
+	}
+}
+
 /** Class-name-like words in the string literals of `code`, template holes left out. */
 function literalWords(code: string) {
 	const words: string[] = []
-	for (const [, , body] of code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g))
+	for (const [, , body] of withoutNonClassLiterals(code).matchAll(
+		/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g,
+	))
 		words.push(...body!.replace(/\$\{[^}]*\}/g, ' ').split(/\s+/))
 	return words.filter((word) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(word))
 }
 
-/** The class names a component file puts on elements: `className` values, `cx(…)` arguments and
- * the values of a `classes` map. */
-function emittedClasses(code: string) {
-	const parts: string[] = []
+/** `text` split at its top-level commas. */
+function splitTopLevel(text: string) {
+	const parts = ['']
+	let depth = 0
+	for (const char of text) {
+		if ('({['.includes(char)) depth++
+		else if (')}]'.includes(char)) depth--
+		if (char === ',' && depth === 0) parts.push('')
+		else parts[parts.length - 1] += char
+	}
+	return parts
+}
+
+/** The expressions of a file that build class names: `className` values, `cx(…)` and `classes(…)`
+ * arguments, the values of a `classes` map, and the values of a Sonner `classNames` object. */
+function classExpressions(code: string) {
+	const parts: { kind: 'expression' | 'map'; code: string }[] = []
+	const expression = (text: string) => parts.push({ kind: 'expression', code: text })
 	for (const match of code.matchAll(/className=(?=["{])/g)) {
 		const at = match.index + match[0].length
-		parts.push(
+		expression(
 			code[at] === '"'
 				? code.slice(at, code.indexOf('"', at + 1) + 1)
 				: balanced(code, at, '{', '}'),
 		)
 	}
-	for (const match of code.matchAll(/\bcx\(/g))
-		parts.push(balanced(code, match.index + match[0].length - 1, '(', ')'))
+	for (const match of code.matchAll(/\b(?:cx|classes)\(/g))
+		expression(balanced(code, match.index + match[0].length - 1, '(', ')'))
+	for (const match of code.matchAll(/\bclassNames:\s*\{/g))
+		for (const entry of splitTopLevel(balanced(code, match.index + match[0].length - 1, '{', '}')))
+			expression(entry.replace(/^\s*(['"]?)[\w-]+\1\s*:/, ''))
 	for (const match of code.matchAll(/\bconst classes\b[^=]*=\s*\{/g)) {
 		const body = balanced(code, match.index + match[0].length - 1, '{', '}')
-		parts.push(body.replace(/^\s*(['"]?)[\w-]+\1\s*:/gm, ''))
+		parts.push({ kind: 'map', code: body.replace(/^\s*(['"]?)[\w-]+\1\s*:/gm, '') })
 	}
-	return literalWords(parts.join('\n'))
+	return parts
+}
+
+/** The class names a component file puts on elements. */
+function emittedClasses(code: string) {
+	return literalWords(
+		classExpressions(code)
+			.map((part) => part.code)
+			.join('\n'),
+	)
 }
 
 const isComponent = (name: string) => name.endsWith('.tsx') && !/\.(stories|test)\.tsx$/.test(name)
@@ -124,7 +170,62 @@ describe('core and ui class names', () => {
 			'check-row',
 		])
 			expect(uiClasses).toContain(name)
-		expect(uiClasses).not.toContain('plain')
+		// Variant names, not class names: compared against, or passed to a recipe.
+		for (const name of ['plain', 'bare', 'icon', 'row-icon']) expect(uiClasses).not.toContain(name)
+	})
+
+	it('gives every legacy class name in ui a vanilla-extract class beside it', () => {
+		// Names ui emits only as hooks for core's CSS, which styles them entirely: no hashed class exists.
+		const styledByCore = new Set([
+			'dialog-overlay',
+			'dialog-panel',
+			'dialog-actions',
+			'command-dialog',
+			'margin-popover',
+			'margin-menu',
+			'margin-menu-scroll',
+			'margin-menu-item',
+			'margin-menu-separator',
+		])
+		const unstyled = files(
+			ui,
+			(name) => /\.tsx?$/.test(name) && !/\.(css|stories|test)\.tsx?$/.test(name),
+		).flatMap((file) => {
+			const code = readFileSync(file, 'utf8')
+			// Identifiers imported from `.css` modules: named imports, or a namespace (`styles.field`).
+			const hashed = [...code.matchAll(/^import\s+(.+?)\s+from\s+'[^']*\.css'/gms)].flatMap(
+				([, clause]) =>
+					[...clause!.matchAll(/\*\s+as\s+(\w+)|(?<!type\s)\b(\w+)\s*(?:,|\}|$)/g)].map(
+						(m) => m[1] ?? m[2]!,
+					),
+			)
+			// Looked for in code, not in the words of a string: `'button'` is not the `button` recipe.
+			const hasHashed = (text: string) => {
+				const code = text
+					.replace(/(['"])(?:\\.|(?!\1)[^\\])*\1/g, ' ')
+					.replace(/`((?:\\.|[^`\\])*)`/g, (_, body: string) =>
+						[...body.matchAll(/\$\{([^}]*(?:\{[^}]*\}[^}]*)*)\}/g)].map((m) => m[1]).join(' '),
+					)
+				return hashed.some((name) => new RegExp(`\\b${name}\\b`).test(code))
+			}
+			const parts = classExpressions(code)
+			// A `classes` map is joined with the hashed class where it is used: `cx(classes[variant], …)`.
+			const mapUses = parts.filter(
+				(part) => part.kind === 'expression' && /\bclasses\[/.test(part.code),
+			)
+			return parts.flatMap((part) => {
+				const names = literalWords(part.code).filter(
+					(name) => uiClasses.has(name) && !styledByCore.has(name),
+				)
+				if (names.length === 0) return []
+				const covered =
+					part.kind === 'map'
+						? mapUses.length > 0 && mapUses.every((use) => hasHashed(use.code))
+						: hasHashed(part.code)
+				return covered ? [] : [`${relative(ui, file)}: ${names.join(' ')}`]
+			})
+		})
+		expect(unstyled).toEqual([])
 	})
 
 	it('lists every core selector that reaches a ui class name', () => {

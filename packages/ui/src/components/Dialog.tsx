@@ -2,6 +2,7 @@ import * as RadixDialog from '@radix-ui/react-dialog'
 import type { ReactNode, Ref } from 'react'
 import { useDialogMotion } from '../motion/dialogMotion'
 import type { DialogMotion } from '../motion/dialogMotion'
+import { visuallyHidden } from './VisuallyHidden.css'
 
 const surfaces = { panel: 'dialog-panel', command: 'command-dialog' } as const
 
@@ -62,7 +63,10 @@ export function Dialog({
 				>
 					<RadixDialog.Title
 						{...titleProps}
-						className={classes(titleHidden && 'visually-hidden', titleProps?.className)}
+						className={classes(
+							titleHidden && `visually-hidden ${visuallyHidden}`,
+							titleProps?.className,
+						)}
 					>
 						{title}
 					</RadixDialog.Title>
@@ -70,7 +74,7 @@ export function Dialog({
 						<RadixDialog.Description
 							{...descriptionProps}
 							className={classes(
-								descriptionHidden && 'visually-hidden',
+								descriptionHidden && `visually-hidden ${visuallyHidden}`,
 								descriptionProps?.className,
 							)}
 						>

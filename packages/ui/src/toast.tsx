@@ -1,4 +1,5 @@
 import { Toaster as Sonner, toast } from 'sonner'
+import { button } from './components/Button.css'
 
 /*
  * Toasts, as their own entry (`@margin/ui/toast`): state code calls toast() far from any component,
@@ -14,7 +15,10 @@ export function Toaster({ theme }: { theme: 'light' | 'dark' }) {
 			position="bottom-right"
 			offset={{ bottom: 72, right: 16 }}
 			toastOptions={{
-				classNames: { actionButton: 'button button-primary', cancelButton: 'button' },
+				classNames: {
+					actionButton: `button button-primary ${button({ variant: 'primary' })}`,
+					cancelButton: `button ${button({ variant: 'plain' })}`,
+				},
 			}}
 		/>
 	)
