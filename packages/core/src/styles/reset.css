@@ -1,8 +1,8 @@
 /*
  * The element reset: the parts of Tailwind's preflight that the app's own elements, tldraw's and
  * the libraries' rely on, and no more. It sits in `@layer base`, as preflight did, so any
- * unlayered rule beats it whatever its specificity; canvas.css's zero-specificity
- * `:where(.margin-popover button)` base depends on that. Element fonts, focus rings and disabled
+ * unlayered rule beats it whatever its specificity; @margin/ui's zero-specificity
+ * `:where(${popover} button)` base (Popover.css.ts) depends on that. Element fonts, focus rings and disabled
  * looks are @margin/ui's base.css.
  */
 @layer base {
@@ -54,11 +54,28 @@
 	ul {
 		list-style: none;
 	}
-	/* Lucide icons and tldraw's canvases lay out as boxes, not as text on a baseline. */
+	/* Lucide icons, tldraw's canvases and its bookmark, video, embed and image shapes lay out as
+	   boxes, not as text on a baseline. */
+	img,
 	svg,
-	canvas {
+	video,
+	canvas,
+	audio,
+	iframe,
+	embed,
+	object {
 		display: block;
 		vertical-align: middle;
+	}
+	img,
+	video {
+		max-width: 100%;
+		height: auto;
+	}
+	a {
+		color: inherit;
+		-webkit-text-decoration: inherit;
+		text-decoration: inherit;
 	}
 	/* WebKit gives controls a grey fill and rounded corners of its own; none here unless a rule
 	   draws one. */

@@ -19,9 +19,12 @@ const version = ([major, minor]: readonly [number, number]) => (major << 16) | (
 /**
  * CSS for the app builds: every stylesheet, plain or vanilla-extract, goes through one Lightning
  * CSS pass (prefixes, nesting flattened, `#00000045` for `rgba(0, 0, 0, 0.27)`), and a build that
- * minifies (the iPad's) minifies with Lightning CSS too. The options are the ones Tailwind's Vite
- * plugin used, so the output, and the custom-property text the style capture reads, stayed the
- * same when Tailwind left.
+ * minifies (the iPad's) minifies with Lightning CSS too. The options follow the ones Tailwind's Vite
+ * plugin used, so the output and the custom-property text the style capture reads stayed the same
+ * when Tailwind left. They differ in three ways: no second pass over the finished CSS, no
+ * `deepSelectorCombinator`, and no Tailwind rewrite of media queries. `MediaQueries` stays on so
+ * the app's range queries (`width <= 950px`) become `max-width` forms that WebKit before 16.4
+ * reads; Lightning CSS writes them as legacy `min-`/`max-` queries, not as `@media not (…)`.
  */
 export const appCss = {
 	css: {

@@ -56,6 +56,14 @@ for (const file of files) {
 	})
 }
 
+// A moved or inlined stylesheet would otherwise leave nothing to check, and pass.
+const minStyleRules = 100
+if (!files.length || styleRules < minStyleRules) {
+	throw new Error(
+		`No production CSS to check: ${files.length} stylesheet(s), ${styleRules} style rules (at least ${minStyleRules} expected). Did the renderer's CSS output move?`,
+	)
+}
+
 if (unexpected.size || styleRules > maxStyleRules) {
 	throw new Error(
 		`Unexpected production CSS. Generic utilities: ${[...unexpected].sort().join(', ') || 'none'}. Style rules: ${styleRules} (at most ${maxStyleRules}).`,

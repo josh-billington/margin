@@ -31,7 +31,7 @@ textarea:focus-visible,
 	textarea:focus-visible,
 	[role='slider']:focus-visible,
 	[tabindex]:not([tabindex='-1'], [role='listbox']):focus-visible {
-		outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent);
+		outline-color: color-mix(in srgb, var(--accent) 50%, transparent);
 	}
 }
 /* A text field already has an edge: focus tints it instead of adding a halo around it. */
