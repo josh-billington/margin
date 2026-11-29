@@ -12,7 +12,7 @@ globalStyle(`.margin-popover${tagPopover}`, {
 	borderRadius: vars.radiusLg,
 	padding: `calc(${vars.radiusLg} - ${vars.radiusSm} - ${vars.strokeHairline})`,
 })
-/* Beats the labelled-group grid (`.margin-popover > div[role='group']`): one row of dots, and tag
+/* Not the labelled-group grid (popoverContent.css leaves these two out): one row of dots, and tag
    rows that meet like menu rows. */
 globalStyle(`.margin-popover${tagPopover} > div.color-choices`, {
 	display: 'flex',

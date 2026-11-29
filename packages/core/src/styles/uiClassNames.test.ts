@@ -273,7 +273,7 @@ describe('core and ui class names', () => {
 			  "canvas/lookup/LookupPopover.css.ts: .margin-popover \${lookupActions} .icon-button:hover",
 			  "canvas/lookup/LookupPopover.css.ts: \${lookupManual} .popover-action",
 			  "canvas/lookup/LookupPopover.css.ts: \${lookupHeadword} > .spinner",
-			  "canvas/popoverContent.css.ts: .margin-popover > div[role='group']:not(\${translationControl})",
+			  "canvas/popoverContent.css.ts: .margin-popover > div[role='group']:not(\${translationControl}, .color-choices, \${popoverTags})",
 			  "canvas/popoverContent.css.ts: .margin-popover strong",
 			  "canvas/popoverContent.css.ts: .margin-popover hr",
 			  "canvas/popoverContent.css.ts: .margin-popover :is(\${translationChange}, .text-button, \${lookupRef}):not(:disabled):is(:hover, :active)",
