@@ -9,7 +9,7 @@ import {
 import type { NoteFontChoice } from '../lib/preferences'
 import { usePrefs } from '../lib/usePrefs'
 import { platform } from '../lib/platform'
-import { useDialogMotion } from './dialogMotion'
+import { useDialogMotion } from '@margin/ui'
 import { translationNames, translationOrder, wholeBibleTranslations } from '../insertion/labels'
 import { translationIdSchema } from '@shared/bible/types'
 import { appearanceSchema } from '@shared/ipc/contract'

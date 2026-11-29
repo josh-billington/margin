@@ -15,7 +15,7 @@ import { KEYBOARD_ZOOM, fitAll, zoomTo100 } from '../canvas/focus/shortcuts'
 import { getActiveEditor } from './editorStore'
 import { updatePrefs } from '../lib/usePrefs'
 import { useUiStore } from './uiStore'
-import { toggleFluidPopoverMotion } from './popoverMotion'
+import { toggleFluidPopoverMotion } from '@margin/ui'
 import { toggleToolbarGlass, toolbarGlassListed } from './toolbarGlass'
 
 export type CommandId =

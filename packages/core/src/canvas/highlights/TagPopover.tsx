@@ -15,7 +15,7 @@ import { setHighlightColor } from './highlightColor'
 import { ColorChoices } from '../../app/ColorChoices'
 import { NewTagForm } from '../../app/NewTagForm'
 import { iconMd, iconSm } from '../../lib/icons'
-import { usePopoverMotion } from '../../app/popoverMotion'
+import { usePopoverMotion } from '@margin/ui'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)

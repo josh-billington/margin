@@ -6,7 +6,7 @@ export type DialogMotion = 'instant' | 'animated'
 let handingOff = false
 let lastInput: 'keyboard' | 'pointer' = 'pointer'
 
-/** The device the reader used last, kept up to date by trackInputModality (glass.ts). */
+/** The device the reader used last, kept up to date by trackInputModality (inputModality.ts). */
 export function noteInput(input: 'keyboard' | 'pointer') {
 	lastInput = input
 }
