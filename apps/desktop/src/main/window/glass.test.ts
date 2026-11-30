@@ -187,20 +187,57 @@ it.runIf(darwin)(
 		vi.advanceTimersByTime(1)
 		// Opacity 0.75: alpha 0.6 + 0.4 × 0.75 = 0.9, 0xe6.
 		expect(tints()).toEqual(['#141115a8', '#141115e6'])
-		// The system slider moving changes nothing natively.
+		// The system slider moving changes Custom's native tint, which only adds the excess over it:
+		// opacity 0.15 + 0.6 × 0.8 = 0.63, alpha 0.6 + 0.4 × 0.63 = 0.852, 0xd9.
 		fake.tint = 0.2
 		events.get('focus')?.()
 		vi.advanceTimersByTime(RETINT_DELAY_MS)
-		expect(tints()).toHaveLength(2)
+		expect(tints()).toEqual(['#141115a8', '#141115e6', '#141115d9'])
 		// Back to Match system: the clear end's tint again; then the same value twice adds nothing.
 		preference = 'system'
 		refreshGlassTint()
 		vi.advanceTimersByTime(RETINT_DELAY_MS)
-		expect(tints()).toEqual(['#141115a8', '#141115e6', '#141115a8'])
+		expect(tints()).toEqual(['#141115a8', '#141115e6', '#141115d9', '#141115a8'])
 		preference = 0
 		refreshGlassTint()
 		vi.advanceTimersByTime(RETINT_DELAY_MS)
-		expect(tints()).toHaveLength(3)
+		expect(tints()).toHaveLength(4)
 		events.get('closed')?.()
 	},
 )
+
+it.runIf(darwin)(
+	'Custom at the system’s amount has the native tint Match system has, and never goes below it',
+	async () => {
+		const { nativeGlassOpacity } = await import('./glass')
+		for (const system of [0, 0.3, 0.7, 1]) {
+			expect(nativeGlassOpacity(system, system)).toBe(nativeGlassOpacity('system', system))
+			expect(nativeGlassOpacity(system / 2, system)).toBe(nativeGlassOpacity('system', system))
+		}
+		expect(nativeGlassOpacity(0.5, 0)).toBe(0.45)
+		expect(nativeGlassOpacity(1, 0.4)).toBe(0.51)
+	},
+)
+
+it.runIf(darwin)('a failed add is not recorded, so a later retint tries again', async () => {
+	vi.useFakeTimers()
+	liquidGlass.addView.mockClear()
+	liquidGlass.addView.mockReturnValueOnce(1).mockReturnValueOnce(-1)
+	const { attachGlass, refreshGlassTint, RETINT_DELAY_MS } = await import('./glass')
+	let preference: GlassTintAmount = 0
+	const { window, events, load } = fakeWindow()
+	attachGlass(window, 'native', () => preference)
+	load()
+	preference = 0.5
+	refreshGlassTint()
+	vi.advanceTimersByTime(RETINT_DELAY_MS)
+	expect(tints()).toHaveLength(2)
+	// The second add failed, so the same tint is tried again.
+	refreshGlassTint()
+	vi.advanceTimersByTime(RETINT_DELAY_MS)
+	expect(tints()).toHaveLength(3)
+	refreshGlassTint()
+	vi.advanceTimersByTime(RETINT_DELAY_MS)
+	expect(tints()).toHaveLength(3)
+	events.get('closed')?.()
+})

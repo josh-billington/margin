@@ -32,6 +32,17 @@ const show = () =>
 			pending.reduce<Preferences>((prefs, patch) => ({ ...prefs, ...patch }), confirmed),
 	})
 
+/**
+ * One preference as the readers outside React see it. Before the preferences load that is the
+ * latest change still being saved, so a choice made right after launch applies at once (`prefs`
+ * stays null, which is how readers tell the preferences haven't loaded).
+ */
+export function currentPreference<K extends keyof Preferences>(key: K): Preferences[K] | undefined {
+	const prefs = usePreferences.getState().prefs
+	if (prefs) return prefs[key]
+	return pending.filter((patch) => key in patch).at(-1)?.[key]
+}
+
 /** Reads the preferences once and shares them; after a failure the next call tries again. */
 export function loadPreferences() {
 	const since = confirmedSaves

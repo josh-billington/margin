@@ -50,12 +50,15 @@ export const refreshGlassTint = () => {
 }
 
 /**
- * The native tint's glass opacity for a preference. With Match system it stays at the clear end's:
- * the native view follows the system slider by itself (the probe in docs/plans/design-system.md), so
- * only the CSS layers follow the system's amount. Custom tints the native view with Margin's value.
+ * The native tint's glass opacity for a preference. The native view follows the system slider by
+ * itself, even with a tint colour set (the probe in docs/plans/design-system.md), so its colour only
+ * adds what Margin's value has beyond the system's: Match system keeps the clear end's, and Custom
+ * at the system's amount gets exactly that too, so switching between them doesn't darken the chrome.
+ * Below the system's amount the native view can't be made lighter. Only the CSS layers use the
+ * whole amount.
  */
-export const nativeGlassOpacity = (preference: GlassTintAmount | undefined) =>
-	glassOpacityForTint(typeof preference === 'number' ? preference : 0)
+export const nativeGlassOpacity = (preference: GlassTintAmount | undefined, system: number) =>
+	glassOpacityForTint(typeof preference === 'number' ? Math.max(0, preference - system) : 0)
 
 /** AppKit posts this in-process when the glass slider moves (seen in AppKit; see attachGlass). */
 const DIFFUSION_CHANGED = 'NSGlassEffectDiffusionDidChangeNotification'
@@ -76,7 +79,7 @@ type LiquidGlass = typeof liquidGlassDefault
  * window takes focus (System Settings had it while the slider moved) and when the system theme
  * changes, and sent to the renderer, again on every load so a change before the renderer listens
  * still reaches it; and the preference (`refreshGlassTint`). The native view's tint alpha comes from
- * `nativeGlassOpacity`, so only a theme change or a settled Custom value re-tints it.
+ * `nativeGlassOpacity`, so only a theme change or a settled Custom value (or system amount) re-tints it.
  */
 export function attachGlass(
 	window: BrowserWindow,
@@ -84,7 +87,7 @@ export function attachGlass(
 	preference: () => GlassTintAmount | undefined,
 ): void {
 	let systemTint = readSystemGlassTint()
-	const nativeTint = () => glassTint(nativeGlassOpacity(preference()))
+	const nativeTint = () => glassTint(nativeGlassOpacity(preference(), systemTint))
 	const send = (channel: string, payload: unknown) => {
 		if (!window.isDestroyed() && !window.webContents.isDestroyed())
 			window.webContents.send(channel, payload)
@@ -95,12 +98,15 @@ export function attachGlass(
 	/** The tint the native view has, so an unchanged one isn't re-added. */
 	let tinted = ''
 	const addGlass = (glass: LiquidGlass) => {
-		tinted = nativeTint()
-		return glass.addView(window.getNativeWindowHandle(), {
+		const tint = nativeTint()
+		const id = glass.addView(window.getNativeWindowHandle(), {
 			cornerRadius: 0,
-			tintColor: tinted,
+			tintColor: tint,
 			opaque: false,
 		})
+		// Only a view that was added counts, or a failed add would stop every later retint.
+		if (id >= 0) tinted = tint
+		return id
 	}
 	// electron-liquid-glass (prebuilt, with no remove or tint API) can only re-add: the new view
 	// replaces the old one, which the module keeps in its id map, so each re-add leaks one detached
@@ -111,7 +117,7 @@ export function attachGlass(
 		clearTimeout(retintTimer)
 		if (!glassModule || window.isDestroyed() || tinted === nativeTint()) return
 		try {
-			addGlass(glassModule)
+			if (addGlass(glassModule) < 0) console.error('Liquid Glass retint failed.')
 		} catch (error) {
 			console.error('Liquid Glass retint failed.', error)
 		}
@@ -127,6 +133,8 @@ export function attachGlass(
 		if (next === systemTint) return
 		systemTint = next
 		send(GLASS_SYSTEM_TINT_CHANNEL, next)
+		// A Custom native tint is relative to it (a no-op under Match system, whose colour is fixed).
+		scheduleRetint()
 	}
 	const notification =
 		process.platform === 'darwin'

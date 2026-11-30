@@ -185,6 +185,9 @@ export function SettingsDialog({
 					format={(value) => `${Math.round(value * 100)}%`}
 					disabled={!prefs || glassOff}
 					onChange={(value) => {
+						// A drag that starts before the last commit saved would otherwise be cut off by that save.
+						// The slider reports a keyboard step's change after its commit, which keeps its save.
+						if (pendingTint.current?.value !== value) cancelTintSave()
 						setDraftTint(value)
 						previewGlassTint(value)
 					}}
