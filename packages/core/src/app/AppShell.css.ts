@@ -17,7 +17,9 @@ globalStyle('html, body, #root', {
 globalStyle('html', {
 	font: `400 ${vars.textSm} / 1.4 ${vars.fontUi}`,
 	WebkitFontSmoothing: 'antialiased',
-	fontOpticalSizing: 'auto',
+	/* No separate font-optical-sizing: `font` already sets it to auto, and a longhand beside a
+	   shorthand built from var() makes Chromium read the rule back with an empty font, which
+	   recorders such as rrweb copy (the chrome then replays in Times). */
 })
 globalStyle('body', {
 	color: vars.ink,
