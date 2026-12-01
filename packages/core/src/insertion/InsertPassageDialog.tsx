@@ -1,7 +1,6 @@
 import './insert.css'
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import * as Dialog from '@radix-ui/react-dialog'
 import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
 import { books, normalizeBookAlias } from '@shared/bible/books'
@@ -10,13 +9,12 @@ import { BIBLE_SEARCH_QUERY_LENGTH } from '@shared/bible/search'
 import type { BibleSearchHit } from '@shared/bible/search'
 import type { PassageRange, PassageText, TranslationId } from '@shared/bible/types'
 import { insertPassages } from '../canvas/tools/commands'
-import { Spinner } from '../canvas/lookup/Spinner'
 import { BibleSearchResults } from './BibleSearchResults'
 import type { SearchPick } from './BibleSearchResults'
 import { blockNoun, formatRanges, translationNames, translationOrder } from './labels'
 import { usePreview } from './usePreview'
 import type { PreviewState } from './usePreview'
-import { Icon, useDialogMotion } from '@margin/ui'
+import { Button, Dialog, Icon, Spinner } from '@margin/ui'
 import { useLingering } from '../lib/useLingering'
 import { useBibleSearch } from './useBibleSearch'
 import type { SearchList, SearchState } from './useBibleSearch'
@@ -182,7 +180,6 @@ export function InsertPassageDialog({
 	const [query, setQuery] = useState(initialQuery)
 	const [busy, setBusy] = useState(false)
 	const [capacityError, setCapacityError] = useState<string | null>(null)
-	const motion = useDialogMotion({ open, keyboard: 'instant' })
 	const generation = useRef(0)
 	const inFlight = useRef(false)
 	useEffect(() => {
@@ -438,142 +435,135 @@ export function InsertPassageDialog({
 	if (open && showResults && !wide) setWide(true)
 
 	return (
-		<Dialog.Root open={open} onOpenChange={changeOpen}>
-			<Dialog.Portal>
-				<Dialog.Overlay className="dialog-overlay" data-motion={motion} />
-				<Dialog.Content
-					className="command-dialog insert-dialog"
-					data-motion={motion}
-					data-wide={wide}
-					aria-describedby="insert-description"
-				>
-					<Dialog.Title className="insert-title">Add verses</Dialog.Title>
-					<Dialog.Description id="insert-description" className="sr-only">
-						Enter a Bible reference, or words to search for. Check the verses before adding them.
-					</Dialog.Description>
-					<form
-						onSubmit={(event) => {
-							event.preventDefault()
-							void confirm()
+		<Dialog
+			open={open}
+			onOpenChange={changeOpen}
+			surface="command"
+			keyboard="instant"
+			className="insert-dialog"
+			data-wide={wide}
+			title="Add verses"
+			titleProps={{ className: 'insert-title' }}
+			description="Enter a Bible reference, or words to search for. Check the verses before adding them."
+			descriptionProps={{ id: 'insert-description', className: 'sr-only' }}
+		>
+			<form
+				onSubmit={(event) => {
+					event.preventDefault()
+					void confirm()
+				}}
+			>
+				<div className="insert-row">
+					<input
+						ref={input}
+						autoFocus
+						value={query}
+						onChange={(event) => setQuery(event.target.value)}
+						onKeyDown={(event) => {
+							if (event.nativeEvent.isComposing) return
+							if (mode === 'search' && event.key === 'ArrowDown' && hits.length) {
+								event.preventDefault()
+								listbox.current?.focus()
+							}
+							// A disabled submit button blocks implicit submission, so Enter is caught here.
+							if (event.key === 'Enter' && mode !== 'search' && !resolved) setInsist(true)
 						}}
-					>
-						<div className="insert-row">
-							<input
-								ref={input}
-								autoFocus
-								value={query}
-								onChange={(event) => setQuery(event.target.value)}
-								onKeyDown={(event) => {
-									if (event.nativeEvent.isComposing) return
-									if (mode === 'search' && event.key === 'ArrowDown' && hits.length) {
-										event.preventDefault()
-										listbox.current?.focus()
-									}
-									// A disabled submit button blocks implicit submission, so Enter is caught here.
-									if (event.key === 'Enter' && mode !== 'search' && !resolved) setInsist(true)
-								}}
-								placeholder="Amos 1:3–5 or words to find"
-								aria-label="Reference or words to search"
-								role="combobox"
-								aria-autocomplete="list"
-								aria-expanded={showResults}
-								aria-controls="search-results"
-								maxLength={BIBLE_SEARCH_QUERY_LENGTH}
-								autoComplete="off"
-								spellCheck={false}
-							/>
-							<label className="plain-popup insert-translation">
-								<span className="sr-only">Translation</span>
-								<select
-									value={chosen ?? resolved?.translation ?? translation}
-									onChange={(event) => {
-										const id = event.target.value as TranslationId
-										setChosen(id)
-										onTranslationChange(id)
-									}}
-								>
-									{translationOrder.map((id) => (
-										<option value={id} key={id}>
-											{translationNames[id].short}
-										</option>
+						placeholder="Amos 1:3–5 or words to find"
+						aria-label="Reference or words to search"
+						role="combobox"
+						aria-autocomplete="list"
+						aria-expanded={showResults}
+						aria-controls="search-results"
+						maxLength={BIBLE_SEARCH_QUERY_LENGTH}
+						autoComplete="off"
+						spellCheck={false}
+					/>
+					<label className="plain-popup insert-translation">
+						<span className="sr-only">Translation</span>
+						<select
+							value={chosen ?? resolved?.translation ?? translation}
+							onChange={(event) => {
+								const id = event.target.value as TranslationId
+								setChosen(id)
+								onTranslationChange(id)
+							}}
+						>
+							{translationOrder.map((id) => (
+								<option value={id} key={id}>
+									{translationNames[id].short}
+								</option>
+							))}
+						</select>
+						<Icon name="chevron-down" size="sm" aria-hidden="true" />
+					</label>
+				</div>
+				<div className="insert-feedback">
+					{mode === 'search' ? (
+						<div className="search-status">
+							<p role="status">
+								{describeSearch({
+									state: search.state,
+									shown: hits.length,
+									query,
+									slow: searchSlow,
+								})}
+							</p>
+							<label className="plain-popup">
+								<span className="sr-only">Search in</span>
+								<select value={scope} onChange={(event) => setScope(event.target.value)}>
+									<option value="all">Whole Bible</option>
+									<option value="old">Old Testament</option>
+									<option value="new">New Testament</option>
+									{(['old', 'new'] satisfies ('old' | 'new')[]).map((testament) => (
+										<optgroup
+											key={testament}
+											label={testament === 'old' ? 'Old Testament books' : 'New Testament books'}
+										>
+											{books
+												.filter((book) => book.testament === testament)
+												.map(({ id, name }) => (
+													<option value={id} key={id}>
+														{name}
+													</option>
+												))}
+										</optgroup>
 									))}
 								</select>
 								<Icon name="chevron-down" size="sm" aria-hidden="true" />
 							</label>
 						</div>
-						<div className="insert-feedback">
-							{mode === 'search' ? (
-								<div className="search-status">
-									<p role="status">
-										{describeSearch({
-											state: search.state,
-											shown: hits.length,
-											query,
-											slow: searchSlow,
-										})}
-									</p>
-									<label className="plain-popup">
-										<span className="sr-only">Search in</span>
-										<select value={scope} onChange={(event) => setScope(event.target.value)}>
-											<option value="all">Whole Bible</option>
-											<option value="old">Old Testament</option>
-											<option value="new">New Testament</option>
-											{(['old', 'new'] satisfies ('old' | 'new')[]).map((testament) => (
-												<optgroup
-													key={testament}
-													label={
-														testament === 'old' ? 'Old Testament books' : 'New Testament books'
-													}
-												>
-													{books
-														.filter((book) => book.testament === testament)
-														.map(({ id, name }) => (
-															<option value={id} key={id}>
-																{name}
-															</option>
-														))}
-												</optgroup>
-											))}
-										</select>
-										<Icon name="chevron-down" size="sm" aria-hidden="true" />
-									</label>
-								</div>
-							) : (
-								<PreviewBody state={state} onPick={setQuery} insist={insist} />
-							)}
-						</div>
-						<BibleSearchResults
-							listRef={listbox}
-							list={list}
-							open={showResults}
-							busy={search.state.kind === 'loading' || list?.more === 'loading'}
-							active={active}
-							reveal={reveal}
-							selected={selected}
-							translation={chosen ?? translation}
-							onPick={(value) => {
-								follow.current = null
-								pick(value)
-							}}
-							onLoadMore={search.loadMore}
-							onKeyDown={onResultsKey}
-						/>
-						{capacityError && (
-							<p className="insert-error" role="alert">
-								{capacityError}
-							</p>
-						)}
-						<div className="insert-actions">
-							<button type="button" className="button" onClick={() => changeOpen(false)}>
-								Cancel
-							</button>
-							<button type="submit" className="button button-primary" disabled={!canAdd}>
-								{addLabel}
-							</button>
-						</div>
-					</form>
-				</Dialog.Content>
-			</Dialog.Portal>
-		</Dialog.Root>
+					) : (
+						<PreviewBody state={state} onPick={setQuery} insist={insist} />
+					)}
+				</div>
+				<BibleSearchResults
+					listRef={listbox}
+					list={list}
+					open={showResults}
+					busy={search.state.kind === 'loading' || list?.more === 'loading'}
+					active={active}
+					reveal={reveal}
+					selected={selected}
+					translation={chosen ?? translation}
+					onPick={(value) => {
+						follow.current = null
+						pick(value)
+					}}
+					onLoadMore={search.loadMore}
+					onKeyDown={onResultsKey}
+				/>
+				{capacityError && (
+					<p className="insert-error" role="alert">
+						{capacityError}
+					</p>
+				)}
+				<div className="insert-actions">
+					<Button onClick={() => changeOpen(false)}>Cancel</Button>
+					<Button variant="primary" type="submit" disabled={!canAdd}>
+						{addLabel}
+					</Button>
+				</div>
+			</form>
+		</Dialog>
 	)
 }

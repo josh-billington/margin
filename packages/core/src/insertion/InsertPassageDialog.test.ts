@@ -1,4 +1,5 @@
 import type * as ReactModule from 'react'
+import { Button } from '@margin/ui'
 import { toast } from '@margin/ui/toast'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
@@ -147,7 +148,7 @@ it.each(['Cancel', 'dismiss', 'unmount'])('discards pending insertion after %s',
 	submit()
 	if (action === 'Cancel')
 		nodes(tree)
-			.find((node) => node.type === 'button' && node.props.children === 'Cancel')!
+			.find((node) => node.type === Button && node.props.children === 'Cancel')!
 			.props.onClick()
 	else if (action === 'dismiss') tree.props.onOpenChange(false)
 	else for (const cleanup of hooks.cleanups) cleanup()
