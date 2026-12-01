@@ -29,7 +29,13 @@ const getManifest = () =>
 const getPool = () =>
 	(pool ??= init().then(async (sqlite) => {
 		try {
-			return await sqlite.installOpfsSAHPoolVfs({ name: POOL, initialCapacity: 6 })
+			// Without preserveOnInitFailure a failed install (another tab holds the pool) tries to
+			// delete the whole pool directory, which would throw away the other tab's corpora.
+			return await sqlite.installOpfsSAHPoolVfs({
+				name: POOL,
+				initialCapacity: 6,
+				preserveOnInitFailure: true,
+			})
 		} catch (error) {
 			console.warn('[margin-web] opfs-sahpool unavailable, using memory', error)
 			return null
@@ -44,13 +50,11 @@ async function download(url: string) {
 }
 
 async function openInPool({
-	sqlite,
 	util,
 	corpus,
 	digestName,
 	url,
 }: {
-	sqlite: Sqlite3Static
 	util: SAHPoolUtil
 	corpus: Corpus
 	digestName: string
@@ -68,9 +72,7 @@ async function openInPool({
 		})
 		downloaded = true
 	}
-	const db = new util.OpfsSAHPoolDb(target)
-	void sqlite
-	return { db, downloaded }
+	return { db: new util.OpfsSAHPoolDb(target), downloaded }
 }
 
 async function openInMemory({
@@ -120,7 +122,7 @@ async function open(corpus: Corpus): Promise<{ handle: number; report: OpenRepor
 	const digestName = entry.url.split('/').pop()!.replace(/\.gz$/, '')
 	const util = await getPool()
 	const { db, downloaded } = util
-		? await openInPool({ sqlite, util, corpus, digestName, url: entry.url })
+		? await openInPool({ util, corpus, digestName, url: entry.url })
 		: await openInMemory({ sqlite, url: entry.url })
 	db.exec('PRAGMA query_only = 1')
 	const handle = nextHandle++
