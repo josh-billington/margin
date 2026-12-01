@@ -111,7 +111,8 @@ export function attachGlass(
 	// electron-liquid-glass (prebuilt, with no remove or tint API) can only re-add: the new view
 	// replaces the old one, which the module keeps in its id map, so each re-add leaks one detached
 	// view. So it happens only when the tint colour changes: at most one leaked view per theme switch
-	// and one per settled Custom value, and none for the system slider.
+	// and per settled Custom value, and, under Custom, per settled system slider move too (the native
+	// tint is the preference less the system's amount). Match system never re-adds for the slider.
 	let retintTimer: ReturnType<typeof setTimeout> | undefined
 	const retint = () => {
 		clearTimeout(retintTimer)
@@ -146,6 +147,9 @@ export function attachGlass(
 	window.webContents.on('did-finish-load', () => {
 		systemTint = readSystemGlassTint()
 		send(GLASS_SYSTEM_TINT_CHANNEL, systemTint)
+		// A reload may follow a system change nobody was told of, which leaves a Custom native tint
+		// stale. On first load addGlass runs first (it is the later listener), so this is a no-op then.
+		scheduleRetint()
 	})
 	const applyVibrancy = () => {
 		try {

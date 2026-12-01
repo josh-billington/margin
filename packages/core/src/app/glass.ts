@@ -6,7 +6,8 @@ import { usePreferences } from '../lib/preferences'
 /**
  * `?glass=0…1` sets the glass opacity for that window, for captures; it wins over everything else.
  * It reaches only the CSS layers (the surfaces and the chrome scrim): main's native tint keeps
- * following the preference (`nativeGlassOpacity` in the desktop's window/glass.ts).
+ * following the preference, less the system's amount under Custom (`nativeTint` in the desktop's
+ * window/glass.ts).
  */
 const URL_FLAG = 'glass'
 

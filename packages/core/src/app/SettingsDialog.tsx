@@ -45,11 +45,7 @@ export function SettingsDialog({
 	/** The custom tint mid-drag or not yet saved, shown before the save lands. */
 	const [draftTint, setDraftTint] = useState<number>()
 	/** A committed tint waiting for the commits to pause before it is saved. */
-	const pendingTint = useRef<{ value: number; timer: ReturnType<typeof setTimeout> }>(undefined)
-	const cancelTintSave = () => {
-		clearTimeout(pendingTint.current?.timer)
-		pendingTint.current = undefined
-	}
+	const pendingTint = useRef<{ value: number; timer?: ReturnType<typeof setTimeout> }>(undefined)
 	// Dropped once the preference changes (the save shows at once). Not in the commit handler: the
 	// slider reports the value after it reports the commit.
 	useEffect(
@@ -166,7 +162,9 @@ export function SettingsDialog({
 						disabled={!prefs || glassOff}
 						// Custom starts where the system is, so the glass doesn't jump.
 						onChange={(e) => {
-							cancelTintSave()
+							// A waiting tint is dropped: the new mode replaces it.
+							clearTimeout(pendingTint.current?.timer)
+							pendingTint.current = undefined
 							void update({ glassTintAmount: e.target.value === 'custom' ? systemTint : 'system' })
 						}}
 					>
@@ -186,8 +184,14 @@ export function SettingsDialog({
 					disabled={!prefs || glassOff}
 					onChange={(value) => {
 						// A drag that starts before the last commit saved would otherwise be cut off by that save.
-						// The slider reports a keyboard step's change after its commit, which keeps its save.
-						if (pendingTint.current?.value !== value) cancelTintSave()
+						// Only the timer stops: the value stays waiting, since a drag that ends back on it commits
+						// nothing, and closing still saves it. The slider reports a keyboard step's change after
+						// its commit, which keeps its save.
+						const pending = pendingTint.current
+						if (pending && pending.value !== value) {
+							clearTimeout(pending.timer)
+							pending.timer = undefined
+						}
 						setDraftTint(value)
 						previewGlassTint(value)
 					}}
@@ -195,7 +199,7 @@ export function SettingsDialog({
 					onCommit={(value) => {
 						setDraftTint(value)
 						previewGlassTint(value)
-						cancelTintSave()
+						clearTimeout(pendingTint.current?.timer)
 						pendingTint.current = {
 							value,
 							timer: setTimeout(() => {

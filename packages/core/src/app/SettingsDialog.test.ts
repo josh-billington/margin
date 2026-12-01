@@ -100,6 +100,46 @@ it('shows each Tint commit at once and saves once the commits pause', async () =
 	expect(host.update.mock.calls).toEqual([[{ glassTintAmount: 0.35 }]])
 })
 
+it('does not cut off a drag that starts within the delay of a commit', async () => {
+	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
+	await render(true)
+	await act(() => slider().onCommit?.(0.5))
+	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS - 100))
+	await act(() => slider().onChange(0.7))
+	// The old save would fire mid-drag and snap the thumb back to 0.5.
+	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS))
+	expect(host.update).not.toHaveBeenCalled()
+	expect(slider().value).toBe(0.7)
+	await act(() => slider().onCommit?.(0.7))
+	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS))
+	expect(host.update.mock.calls).toEqual([[{ glassTintAmount: 0.7 }]])
+})
+
+it('still saves a tint when a second drag ends back on it, at the latest on close', async () => {
+	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
+	await render(true)
+	await act(() => slider().onCommit?.(0.5))
+	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS - 100))
+	// Grab again, move away and back, release: Radix reports no commit.
+	await act(() => slider().onChange(0.6))
+	await act(() => slider().onChange(0.5))
+	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS))
+	expect(host.update).not.toHaveBeenCalled()
+	await render(false)
+	expect(host.update.mock.calls).toEqual([[{ glassTintAmount: 0.5 }]])
+})
+
+it('saves keyboard steps, which Radix commits before it changes', async () => {
+	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
+	await render(true)
+	await act(() => {
+		slider().onCommit?.(0.25)
+		slider().onChange(0.25)
+	})
+	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS))
+	expect(host.update.mock.calls).toEqual([[{ glassTintAmount: 0.25 }]])
+})
+
 it('saves a waiting tint when Settings closes, and drops the draft and the preview', async () => {
 	await render(true)
 	await act(() => slider().onCommit?.(0.6))
