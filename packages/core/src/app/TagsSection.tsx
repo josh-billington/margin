@@ -8,6 +8,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 	Select,
+	Swatch,
 	TextField,
 } from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
@@ -211,11 +212,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 								if (tag.id !== selected) stepTagMatch(editor, 1)
 							}}
 						>
-							<span
-								className="tag-swatch"
-								style={{ background: `var(--${tag.color})` }}
-								aria-hidden="true"
-							/>
+							<Swatch color={tag.color} />
 							<span className="tag-name">{tag.name}</span>
 							{/* A column of zeros is noise; the count appears once the tag is used. */}
 							{!!counts[tag.id] && <span className="tag-count">{counts[tag.id]}</span>}
@@ -237,8 +234,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 			{selected && (
 				<div className="tag-nav" role="group" aria-label="Tag matches">
 					<Button
-						variant="bare"
-						className="row-icon-button"
+						variant="row-icon"
 						aria-label="Previous match"
 						disabled={!matchCount}
 						onClick={() => stepTagMatch(editor, -1)}
@@ -249,8 +245,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 						{matchCount ? `${index < 0 ? '–' : index + 1} of ${matchCount}` : 'No matches'}
 					</span>
 					<Button
-						variant="bare"
-						className="row-icon-button"
+						variant="row-icon"
 						aria-label="Next match"
 						disabled={!matchCount}
 						onClick={() => stepTagMatch(editor, 1)}

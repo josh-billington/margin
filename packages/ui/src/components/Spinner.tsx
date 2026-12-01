@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
+import { spinner } from './Spinner.css'
 
 export interface SpinnerProps {
 	/** Announced to assistive tech as a status. Pass `null` for a silent spinner, where the
@@ -18,7 +19,10 @@ export function Spinner({ label = 'Loading', delay = 200 }: SpinnerProps) {
 		return () => clearTimeout(timer)
 	}, [delay])
 	return (
-		<span className="spinner" {...(label !== null ? { role: 'status', 'aria-label': label } : {})}>
+		<span
+			className={`spinner ${spinner}`}
+			{...(label !== null ? { role: 'status', 'aria-label': label } : {})}
+		>
 			{shown && <Icon name="loader-circle" size="md" aria-hidden />}
 		</span>
 	)

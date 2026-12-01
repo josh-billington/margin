@@ -1,5 +1,7 @@
 import * as RadixTooltip from '@radix-ui/react-tooltip'
 import type { ReactNode } from 'react'
+import { Kbd } from './Kbd'
+import { tooltip } from './Tooltip.css'
 
 export interface TooltipProps {
 	/** What it says; the trigger still needs its own accessible name. */
@@ -16,9 +18,9 @@ export function Tooltip({ content, shortcut, children, side }: TooltipProps) {
 		<RadixTooltip.Root>
 			<RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
 			<RadixTooltip.Portal>
-				<RadixTooltip.Content className="tooltip" side={side} sideOffset={6}>
+				<RadixTooltip.Content className={`tooltip ${tooltip}`} side={side} sideOffset={6}>
 					{content}
-					{shortcut && <kbd>{shortcut}</kbd>}
+					{shortcut && <Kbd>{shortcut}</Kbd>}
 				</RadixTooltip.Content>
 			</RadixTooltip.Portal>
 		</RadixTooltip.Root>

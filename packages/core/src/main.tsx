@@ -1,5 +1,7 @@
-// The tokens (a vanilla-extract theme) before every stylesheet that reads them.
+// The tokens (a vanilla-extract theme) before every stylesheet that reads them, then the control
+// styles, which core's CSS overrides by coming after them.
 import '@margin/ui/styles/theme.css.ts'
+import '@margin/ui/styles/components.ts'
 import './styles/index.css'
 import touchStyles from './styles/touch.css?inline'
 import { StrictMode } from 'react'

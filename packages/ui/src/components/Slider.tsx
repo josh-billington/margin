@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import * as RadixSlider from '@radix-ui/react-slider'
+import * as styles from './Slider.css'
 
 export interface SliderProps {
 	label: string
@@ -16,13 +17,13 @@ export interface SliderProps {
 export function Slider({ label, value, format, min, max, step, onChange, onCommit }: SliderProps) {
 	const id = useId()
 	return (
-		<div className="slider-field">
-			<div className="slider-label">
+		<div className={`slider-field ${styles.field}`}>
+			<div className={`slider-label ${styles.label}`}>
 				<span id={id}>{label}</span>
 				<output aria-hidden="true">{format(value)}</output>
 			</div>
 			<RadixSlider.Root
-				className="slider-root"
+				className={`slider-root ${styles.root}`}
 				min={min}
 				max={max}
 				step={step}
@@ -30,11 +31,11 @@ export function Slider({ label, value, format, min, max, step, onChange, onCommi
 				onValueChange={([next]) => next !== undefined && onChange(next)}
 				onValueCommit={([next]) => next !== undefined && onCommit?.(next)}
 			>
-				<RadixSlider.Track className="slider-track">
-					<RadixSlider.Range className="slider-range" />
+				<RadixSlider.Track className={`slider-track ${styles.track}`}>
+					<RadixSlider.Range className={`slider-range ${styles.range}`} />
 				</RadixSlider.Track>
 				<RadixSlider.Thumb
-					className="slider-thumb"
+					className={`slider-thumb ${styles.thumb}`}
 					aria-labelledby={id}
 					aria-valuetext={format(value)}
 				/>

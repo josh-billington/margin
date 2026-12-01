@@ -1,4 +1,6 @@
 import type { ComponentProps } from 'react'
+import { button } from './Button.css'
+import { cx } from './cx'
 import { Tooltip } from './Tooltip'
 
 export interface IconButtonProps extends ComponentProps<'button'> {
@@ -18,14 +20,18 @@ export function IconButton({
 	shortcut,
 	row = false,
 	children,
-	className = '',
+	className,
 	...props
 }: IconButtonProps) {
 	return (
 		<Tooltip content={tip ?? label} shortcut={shortcut}>
 			<button
 				type="button"
-				className={`${row ? 'row-icon-button' : 'icon-button'} ${className}`}
+				className={cx(
+					row ? 'row-icon-button' : 'icon-button',
+					button({ variant: row ? 'row-icon' : 'icon' }),
+					className,
+				)}
 				aria-label={label}
 				// Keep keyboard focus on the canvas so Space-to-pan and tool keys keep working.
 				onMouseDown={(e) => e.preventDefault()}

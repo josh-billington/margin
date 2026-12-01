@@ -2,10 +2,12 @@
  * Margin's design system: tokens and the shared components the app is built from
  * (docs/plans/design-system.md). Components are controlled through props and read no app state.
  * The tokens are a vanilla-extract theme, `@margin/ui/styles/theme.css.ts`, whose contract `vars`
- * this entry exports for `.css.ts` files, with the default values as `tokens`; the other styles are CSS, imported together as
- * `@margin/ui/styles/index.css` (the touch scale and the control styles). The entry also exports
- * the dialog and popover motion helpers and the input-modality tracker. Toasts are a separate
- * entry, `@margin/ui/toast`.
+ * this entry exports for `.css.ts` files, with the default values as `tokens`. The controls style
+ * themselves in their own `.css.ts` files, which `@margin/ui/styles/components.ts` gathers in
+ * cascade order; an app imports both first. The rest is plain CSS, imported together as
+ * `@margin/ui/styles/index.css` (the touch scale, element defaults, dialogs, popovers, menus and
+ * the palette). The entry also exports the dialog and popover motion helpers and the
+ * input-modality tracker. Toasts are a separate entry, `@margin/ui/toast`.
  */
 export { vars } from './styles/theme.css'
 export { tokens, type Token } from './styles/tokens'

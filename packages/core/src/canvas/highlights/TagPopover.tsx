@@ -18,6 +18,7 @@ import {
 	Popover,
 	PopoverAnchor,
 	PopoverContent,
+	Swatch,
 	usePopoverMotion,
 } from '@margin/ui'
 
@@ -180,11 +181,7 @@ export function TagPopover({
 								aria-pressed={tag.id === existing?.tagId}
 								onClick={() => apply({ tagId: tag.id })}
 							>
-								<span
-									className="tag-swatch"
-									style={{ background: `var(--${tag.color})` }}
-									aria-hidden="true"
-								/>
+								<Swatch color={tag.color} />
 								<span className="tag-name">{tag.name}</span>
 								{tag.id === existing?.tagId && <Icon name="check" size="sm" aria-hidden="true" />}
 							</Button>

@@ -1,5 +1,6 @@
 import {
 	Button,
+	ColorChoices,
 	Icon,
 	Popover,
 	PopoverContent,
@@ -11,7 +12,7 @@ import {
 import { useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import { notePropsSchema } from '@shared/study/types'
+import { notePropsSchema, paletteColorSchema } from '@shared/study/types'
 import type { NoteProps } from '@shared/study/types'
 import { blockNoun, blockTitle } from '../../../insertion/labels'
 import { verseKey } from '../../highlights/ranges'
@@ -76,18 +77,12 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 				</div>
 				<div role="group" aria-label="Colour">
 					<span>Colour</span>
-					<div className="color-choices">
-						{notePropsSchema.shape.color.options.map((color) => (
-							<Button
-								variant="bare"
-								key={color}
-								aria-label={color.charAt(0).toUpperCase() + color.slice(1)}
-								aria-pressed={shape.props.color === color}
-								style={{ background: `var(--${color === 'ink' ? 'pen' : color})` }}
-								onClick={() => update({ color })}
-							/>
-						))}
-					</div>
+					<ColorChoices
+						colors={paletteColorSchema.options}
+						value={shape.props.color === 'ink' ? null : shape.props.color}
+						onChange={(color) => update({ color })}
+						ink={{ pressed: shape.props.color === 'ink', onClick: () => update({ color: 'ink' }) }}
+					/>
 				</div>
 				<Slider
 					label="Rotation"

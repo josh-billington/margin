@@ -19,6 +19,8 @@ const meta = {
 				'popover-action',
 				'menu',
 				'bare',
+				'icon',
+				'row-icon',
 			],
 		},
 	},
@@ -92,3 +94,17 @@ export const MenuItems: Story = {
 
 /** No class of its own: the look comes from `className` or the surrounding feature's rules. */
 export const Bare: Story = { args: { variant: 'bare', children: 'Genesis' } }
+
+/** IconButton's two sizes without its tooltip, for a glyph button named by `aria-label` alone. */
+export const Icons: Story = {
+	render: () => (
+		<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>
+			<Button variant="icon" aria-label="Copy definition">
+				<Icon name="copy" size="sm" />
+			</Button>
+			<Button variant="row-icon" aria-label="Next match">
+				<Icon name="chevron-right" size="sm" />
+			</Button>
+		</div>
+	),
+}
