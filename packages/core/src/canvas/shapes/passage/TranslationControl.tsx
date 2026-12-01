@@ -1,4 +1,4 @@
-import { Select } from '@margin/ui'
+import { Button, Select } from '@margin/ui'
 import { useRef, useState } from 'react'
 import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
@@ -102,15 +102,15 @@ export function TranslationControl({
 						</option>
 					))}
 			</Select>
-			<button
-				type="button"
+			<Button
+				variant="bare"
 				className="translation-change"
 				disabled={!!lockReason || busy}
 				aria-describedby={lockReason ? 'translation-lock' : undefined}
 				onClick={() => void change()}
 			>
 				{busy ? 'Changing…' : `Change to ${translationNames[target].short}`}
-			</button>
+			</Button>
 			{lockReason && (
 				<small id="translation-lock" className="insert-hint">
 					{lockReason}
@@ -140,15 +140,15 @@ export function TranslationControl({
 						))}
 					</ul>
 					{pending.ranges.length > 0 && (
-						<button type="button" disabled={busy} onClick={() => void change(pending.ranges)}>
+						<Button variant="bare" disabled={busy} onClick={() => void change(pending.ranges)}>
 							{pending.kind === 'incomplete'
 								? `Use only ${formatRanges(pending.ranges)}`
 								: `Use ${formatRanges(pending.ranges)}`}
-						</button>
+						</Button>
 					)}
-					<button type="button" disabled={busy} onClick={() => setPending(null)}>
+					<Button variant="bare" disabled={busy} onClick={() => setPending(null)}>
 						Keep {translationNames[current].short}
-					</button>
+					</Button>
 				</div>
 			)}
 		</div>

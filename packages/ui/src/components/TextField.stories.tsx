@@ -22,3 +22,6 @@ export const Labelled: Story = {
 		</label>
 	),
 }
+
+/** Without the `field` class, for an input styled by its feature (the title bar's, say). */
+export const Bare: Story = { args: { bare: true, defaultValue: 'Psalm study' } }

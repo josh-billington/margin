@@ -1,4 +1,5 @@
 import type * as ReactModule from 'react'
+import { Button } from '@margin/ui'
 import { toast } from '@margin/ui/toast'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
@@ -55,7 +56,7 @@ it.each(['highlight', 'word arrow', 'text', 'deleted', 'unchanged'])(
 			lockReason: null,
 		})
 		nodes(tree)
-			.find((node) => node.type === 'button')!
+			.find((node) => node.type === Button)!
 			.props.onClick()
 		await settle()
 		if (mutation === 'highlight')
@@ -108,7 +109,7 @@ it.each(['mapPassage', 'getPassage'])(
 			shape,
 			lockReason: null,
 		})
-		const click = nodes(tree).find((node) => node.type === 'button')!.props.onClick
+		const click = nodes(tree).find((node) => node.type === Button)!.props.onClick
 		click()
 		await settle()
 		expect(toast.error).toHaveBeenCalledWith('Margin couldn’t change the translation. Try again.')

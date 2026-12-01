@@ -14,7 +14,7 @@ import type { SearchPick } from './BibleSearchResults'
 import { blockNoun, formatRanges, translationNames, translationOrder } from './labels'
 import { usePreview } from './usePreview'
 import type { PreviewState } from './usePreview'
-import { Button, Dialog, Icon, Spinner } from '@margin/ui'
+import { Button, Dialog, Icon, Select, Spinner, TextField } from '@margin/ui'
 import { useLingering } from '../lib/useLingering'
 import { useBibleSearch } from './useBibleSearch'
 import type { SearchList, SearchState } from './useBibleSearch'
@@ -69,9 +69,9 @@ function PreviewBody({
 						<ul className="insert-candidates" aria-label="Suggested books">
 							{state.error.candidates.map((candidate) => (
 								<li key={candidate}>
-									<button type="button" onClick={() => onPick(candidate)}>
+									<Button variant="bare" onClick={() => onPick(candidate)}>
 										{candidate}
-									</button>
+									</Button>
 								</li>
 							))}
 						</ul>
@@ -454,7 +454,8 @@ export function InsertPassageDialog({
 				}}
 			>
 				<div className="insert-row">
-					<input
+					<TextField
+						bare
 						ref={input}
 						autoFocus
 						value={query}
@@ -480,7 +481,8 @@ export function InsertPassageDialog({
 					/>
 					<label className="plain-popup insert-translation">
 						<span className="sr-only">Translation</span>
-						<select
+						<Select
+							bare
 							value={chosen ?? resolved?.translation ?? translation}
 							onChange={(event) => {
 								const id = event.target.value as TranslationId
@@ -493,7 +495,7 @@ export function InsertPassageDialog({
 									{translationNames[id].short}
 								</option>
 							))}
-						</select>
+						</Select>
 						<Icon name="chevron-down" size="sm" aria-hidden="true" />
 					</label>
 				</div>
@@ -510,7 +512,7 @@ export function InsertPassageDialog({
 							</p>
 							<label className="plain-popup">
 								<span className="sr-only">Search in</span>
-								<select value={scope} onChange={(event) => setScope(event.target.value)}>
+								<Select bare value={scope} onChange={(event) => setScope(event.target.value)}>
 									<option value="all">Whole Bible</option>
 									<option value="old">Old Testament</option>
 									<option value="new">New Testament</option>
@@ -528,7 +530,7 @@ export function InsertPassageDialog({
 												))}
 										</optgroup>
 									))}
-								</select>
+								</Select>
 								<Icon name="chevron-down" size="sm" aria-hidden="true" />
 							</label>
 						</div>

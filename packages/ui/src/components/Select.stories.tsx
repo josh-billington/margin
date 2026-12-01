@@ -22,3 +22,6 @@ export const Disabled: Story = { args: { disabled: true } }
 
 /** A long value ellipsizes before the chevron. */
 export const Narrow: Story = { args: { style: { width: 140 } } }
+
+/** Without the `field` class, for a select styled by its feature. */
+export const Bare: Story = { args: { bare: true } }

@@ -266,7 +266,7 @@ function LookupPopover({
 					{entry ? (
 						<>
 							{(previous || canGoBack) && (
-								<button className="lookup-back" onClick={back}>
+								<Button variant="bare" className="lookup-back" onClick={back}>
 									<Icon name="chevron-left" size="sm" />
 									{previous ? (
 										<span lang={previous.id.startsWith('H') ? 'he' : 'grc'} dir="auto">
@@ -275,7 +275,7 @@ function LookupPopover({
 									) : (
 										'Source words'
 									)}
-								</button>
+								</Button>
 							)}
 							<div className="lookup-headword">
 								<span lang={hebrew ? 'he' : 'grc'} dir={hebrew ? 'rtl' : 'ltr'}>
@@ -349,7 +349,8 @@ function LookupPopover({
 								{choices.length ? (
 									<div className="lookup-choices" aria-label="Source words">
 										{choices.map(({ span, id }, index) => (
-											<button
+											<Button
+												variant="bare"
 												key={index}
 												onClick={() => {
 													setSelected(span)
@@ -358,7 +359,7 @@ function LookupPopover({
 											>
 												<span>{span.text}</span>
 												<span className="lookup-muted">{id} · Strong’s</span>
-											</button>
+											</Button>
 										))}
 									</div>
 								) : (
@@ -379,7 +380,8 @@ function LookupPopover({
 						<span className="lookup-source">
 							{dictionary === 'bdb' ? bdbName : dictionaryName(entry)}
 						</span>
-						<button
+						<Button
+							variant="bare"
 							className="icon-button"
 							aria-label="Copy definition"
 							title="Copy definition"
@@ -387,7 +389,7 @@ function LookupPopover({
 							onClick={() => void copy({ id: entry.id })}
 						>
 							<Icon name="copy" size="sm" />
-						</button>
+						</Button>
 						<Button
 							disabled={!canCite}
 							onClick={() => {

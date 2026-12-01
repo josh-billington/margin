@@ -1,4 +1,4 @@
-import { Select } from '@margin/ui'
+import { Button, Select, TextField } from '@margin/ui'
 import { useState } from 'react'
 import { strongIdSchema } from '@shared/lexicon/types'
 
@@ -21,7 +21,8 @@ export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {
 		>
 			<label>
 				Strong’s number
-				<input
+				<TextField
+					bare
 					value={value}
 					onChange={(event) => {
 						setValue(event.target.value)
@@ -47,9 +48,9 @@ export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {
 				</label>
 			)}
 			{error && <p role="alert">{error}</p>}
-			<button type="submit" className="popover-action">
+			<Button variant="popover-action" type="submit">
 				Look up number
-			</button>
+			</Button>
 		</form>
 	)
 }

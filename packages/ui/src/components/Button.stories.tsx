@@ -7,7 +7,20 @@ const meta = {
 	component: Button,
 	args: { children: 'Rename', variant: 'plain' },
 	argTypes: {
-		variant: { control: 'inline-radio', options: ['plain', 'primary', 'danger', 'text', 'row'] },
+		variant: {
+			control: 'inline-radio',
+			options: [
+				'plain',
+				'primary',
+				'danger',
+				'text',
+				'row',
+				'popover-row',
+				'popover-action',
+				'menu',
+				'bare',
+			],
+		},
 	},
 } satisfies Meta<typeof Button>
 export default meta
@@ -46,3 +59,36 @@ export const Actions: Story = {
 		</div>
 	),
 }
+
+/** Rows in a popover's list, as in the tag picker; a destructive one adds `popover-row-danger`. */
+export const PopoverRows: Story = {
+	render: () => (
+		<div style={{ width: 220, display: 'grid' }}>
+			<Button variant="popover-row">
+				<Icon name="plus" size="sm" />
+				New tag…
+			</Button>
+			<Button variant="popover-row" className="popover-row-danger">
+				Remove tag
+			</Button>
+		</div>
+	),
+}
+
+/** A popover's footer action. */
+export const PopoverAction: Story = { args: { variant: 'popover-action', children: 'Look up' } }
+
+/** A full-width menu item; a destructive one adds `menu-button-danger`. */
+export const MenuItems: Story = {
+	render: () => (
+		<div style={{ width: 220, display: 'grid' }}>
+			<Button variant="menu">Duplicate</Button>
+			<Button variant="menu" className="menu-button-danger">
+				Delete tag
+			</Button>
+		</div>
+	),
+}
+
+/** No class of its own: the look comes from `className` or the surrounding feature's rules. */
+export const Bare: Story = { args: { variant: 'bare', children: 'Genesis' } }

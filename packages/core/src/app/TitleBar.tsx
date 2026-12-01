@@ -1,4 +1,4 @@
-import { Icon, IconButton } from '@margin/ui'
+import { Icon, IconButton, TextField } from '@margin/ui'
 import { useState } from 'react'
 import { SaveIndicator } from './SaveIndicator'
 import type { SaveState } from './SaveIndicator'
@@ -17,7 +17,8 @@ interface TitleBarProps {
 function TitleField({ title, onRename }: { title: string; onRename?: (title: string) => void }) {
 	const [value, setValue] = useState(title)
 	return (
-		<input
+		<TextField
+			bare
 			className="title-input"
 			aria-label="Study title"
 			disabled={!onRename}

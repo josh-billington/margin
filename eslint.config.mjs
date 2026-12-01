@@ -48,7 +48,60 @@ export default tseslint.config(
 							name: 'sonner',
 							message: 'Use toast and Toaster from @margin/ui/toast.',
 						},
+						{
+							name: 'cmdk',
+							message: 'Use Command from @margin/ui.',
+						},
 					],
+					patterns: [
+						{
+							group: ['@radix-ui/*'],
+							message: 'Use the matching component from @margin/ui.',
+						},
+					],
+				},
+			],
+			// Radio and checkbox inputs stay raw: CheckRow covers the labelled checkbox row only.
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: 'JSXOpeningElement[name.name=/^(button|select)$/]',
+					message: 'Use Button, IconButton or Select from @margin/ui.',
+				},
+				{
+					selector:
+						"JSXOpeningElement[name.name='input']:not(:has(JSXAttribute[name.name='type'] > Literal[value=/^(radio|checkbox)$/]))",
+					message:
+						'Use TextField or CheckRow from @margin/ui. A file, hidden or range input with no component yet: disable this line and say why.',
+				},
+			],
+		},
+	},
+	{
+		files: ['packages/ui/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{ name: 'zustand', message: 'Keep state in core; take it through props.' },
+						{ name: 'tldraw', message: 'Keep the canvas in core; @margin/ui is plain React.' },
+						{ name: '@margin/contract', message: '@margin/ui knows nothing of the app.' },
+						{ name: '@margin/core', message: '@margin/ui knows nothing of the app.' },
+					],
+					patterns: [
+						{
+							group: ['zustand/*', 'tldraw/*', '@shared/*', '@margin/contract/*', '@margin/core/*'],
+							message: '@margin/ui knows nothing of the app: take what it needs through props.',
+						},
+					],
+				},
+			],
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector: "MemberExpression[object.name='window'][property.name='margin']",
+					message: '@margin/ui has no access to the app bridge: take what it needs through props.',
 				},
 			],
 		},

@@ -78,9 +78,9 @@ function EditTag({
 					value={tag.color}
 					onChange={(color) => updateTag(editor, tag.id, { color })}
 				/>
-				<button className="menu-button menu-button-danger" onClick={onDelete}>
+				<Button variant="menu" className="menu-button-danger" onClick={onDelete}>
 					{count ? 'Delete tag…' : 'Delete tag'}
-				</button>
+				</Button>
 			</PopoverContent>
 		</Popover>
 	)
@@ -236,25 +236,27 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 			</ul>
 			{selected && (
 				<div className="tag-nav" role="group" aria-label="Tag matches">
-					<button
+					<Button
+						variant="bare"
 						className="row-icon-button"
 						aria-label="Previous match"
 						disabled={!matchCount}
 						onClick={() => stepTagMatch(editor, -1)}
 					>
 						<Icon name="chevron-left" size="sm" />
-					</button>
+					</Button>
 					<span aria-live="polite">
 						{matchCount ? `${index < 0 ? '–' : index + 1} of ${matchCount}` : 'No matches'}
 					</span>
-					<button
+					<Button
+						variant="bare"
 						className="row-icon-button"
 						aria-label="Next match"
 						disabled={!matchCount}
 						onClick={() => stepTagMatch(editor, 1)}
 					>
 						<Icon name="chevron-right" size="sm" />
-					</button>
+					</Button>
 				</div>
 			)}
 			{!readOnly && (
