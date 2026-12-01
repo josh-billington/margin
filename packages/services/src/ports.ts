@@ -76,7 +76,8 @@ export interface HostUi {
 	requestRendererFlush(): Promise<FlushReport>
 	emit(event: LibraryEvent): void
 	describeFolder(path: string): LibraryFolder
-	appearanceChanged(preferences: Preferences): void
+	/** After a save, with the preferences it changed. */
+	preferencesChanged(preferences: Preferences, changed: (keyof Preferences)[]): void
 	copyText(text: string): void | Promise<void>
 	showLookupMenu(args: { word: string; multiple: boolean }): Promise<void>
 }

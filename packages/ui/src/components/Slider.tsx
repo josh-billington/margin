@@ -11,10 +11,21 @@ export interface SliderProps {
 	step: number
 	onChange: (value: number) => void
 	onCommit?: (value: number) => void
+	disabled?: boolean
 }
 
 /** The one slider: a label with its value on the right, and a track below. */
-export function Slider({ label, value, format, min, max, step, onChange, onCommit }: SliderProps) {
+export function Slider({
+	label,
+	value,
+	format,
+	min,
+	max,
+	step,
+	onChange,
+	onCommit,
+	disabled,
+}: SliderProps) {
 	const id = useId()
 	return (
 		<div className={`slider-field ${styles.field}`}>
@@ -27,6 +38,7 @@ export function Slider({ label, value, format, min, max, step, onChange, onCommi
 				min={min}
 				max={max}
 				step={step}
+				disabled={disabled}
 				value={[value]}
 				onValueChange={([next]) => next !== undefined && onChange(next)}
 				onValueCommit={([next]) => next !== undefined && onCommit?.(next)}

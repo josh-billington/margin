@@ -81,19 +81,26 @@ function withUrlFlags(url: string, extraEnv: Record<string, string>) {
 export async function launch(
 	dirs: Dirs,
 	extraEnv: Record<string, string> = {},
-	options: { executablePath?: string; args?: string[]; firstRun?: boolean } = {},
+	options: {
+		executablePath?: string
+		args?: string[]
+		firstRun?: boolean
+		/** macOS's glass tint amount for this run (0 clear to 1 tinted), whatever the Mac's is. */
+		systemGlassTint?: number
+	} = {},
 ): Promise<Launched> {
 	const env: Record<string, string> = {}
 	for (const [key, value] of Object.entries(process.env))
 		if (value !== undefined && key !== 'ELECTRON_RUN_AS_NODE' && key !== 'MARGIN_LIBRARY_DIR')
 			env[key] = value
 	const rendererUrl = options.executablePath ? undefined : await serveRenderer()
-	const glass = rendererUrl ? glassFlag(extraEnv) : undefined
+	// An argument sets the default in this process only (NSArgumentDomain).
+	const glassTint = ['-NSGlassTintAmount', String(options.systemGlassTint ?? 0)]
 	const app = await electron.launch({
 		executablePath: options.executablePath,
 		args: options.executablePath
-			? (options.args ?? [])
-			: [resolve(__dirname, '..'), ...(options.args ?? [])],
+			? [...(options.args ?? []), ...glassTint]
+			: [resolve(__dirname, '..'), ...(options.args ?? []), ...glassTint],
 		env: {
 			...env,
 			MARGIN_USER_DATA_DIR: dirs.userData,
@@ -103,10 +110,12 @@ export async function launch(
 			MARGIN_GLASS: '0',
 			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off;
 			// MARGIN_E2E_GLASS_OPACITY (0 to 1) sets the renderer's `?glass=` flag (core app/glass.ts),
-			// which reaches only the CSS layers, so main gets it too (MARGIN_GLASS_OPACITY) for the native tint.
+			// which reaches only the CSS layers (surfaces, toolbar, chrome scrim): main's native Liquid
+			// Glass tint still follows the preference (less the system's amount under Custom), so a capture with native glass on shows the CSS
+			// at the flag's value over the native tint for the stored preference (`systemGlassTint`
+			// sets the system's amount).
 			...(rendererUrl ? { ELECTRON_RENDERER_URL: withUrlFlags(rendererUrl, extraEnv) } : {}),
 			...extraEnv,
-			...(glass ? { MARGIN_GLASS_OPACITY: glass } : {}),
 		},
 	})
 	const page = await app.firstWindow()

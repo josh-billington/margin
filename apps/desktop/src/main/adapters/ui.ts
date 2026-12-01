@@ -3,7 +3,7 @@ import type { BrowserWindow } from 'electron'
 import { basename, dirname, join } from 'node:path'
 import { homedir } from 'node:os'
 import { COMMAND_CHANNEL } from '@shared/ipc/commands'
-import type { FlushReport, LibraryFolder, Preferences } from '@shared/ipc/contract'
+import type { FlushReport, LibraryFolder } from '@shared/ipc/contract'
 import type { HostUi } from '@margin/services/ports'
 import { onRendererFlushed } from '../ipc/boundary'
 
@@ -23,16 +23,16 @@ export function describeFolder(path: string, home = homedir()): LibraryFolder {
 
 export function createHostUi({
 	getWindow,
-	onAppearanceChange,
+	onPreferencesChange,
 }: {
 	getWindow: () => BrowserWindow | null
-	onAppearanceChange: (preferences: Preferences) => void
+	onPreferencesChange: HostUi['preferencesChanged']
 }): HostUi {
 	const pending = new Map<string, (result: FlushReport) => void>()
 	onRendererFlushed({ getWindow, flushed: ({ token, ok }) => pending.get(token)?.(ok) })
 	return {
 		describeFolder,
-		appearanceChanged: onAppearanceChange,
+		preferencesChanged: onPreferencesChange,
 		emit: (event) => getWindow()?.webContents.send('margin:library:event', event),
 		pickFolder: async (current) => {
 			const result = await dialog.showOpenDialog({

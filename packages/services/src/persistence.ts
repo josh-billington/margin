@@ -1,5 +1,5 @@
 import type { z } from 'zod'
-import type { IpcError } from '@margin/contract/ipc/contract'
+import type { IpcError, Preferences } from '@margin/contract/ipc/contract'
 import { ipcContract } from '@margin/contract/ipc/contract'
 import { userMessage } from '@margin/contract/errors'
 import { FileError } from './ports'
@@ -214,7 +214,7 @@ export async function createPersistence({
 				await data.update((settings) => {
 					Object.assign(settings.preferences, patch)
 				})
-				if ('appearance' in patch) ui.appearanceChanged(data.preferences)
+				ui.preferencesChanged(data.preferences, Object.keys(patch) as (keyof Preferences)[])
 				return data.preferences
 			},
 			'Margin couldn’t save your settings. Try again.',

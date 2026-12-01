@@ -5,6 +5,7 @@ import { registerPersistence } from './ipc/persistence'
 import { installAppMenu } from './menu'
 import { createMainWindow } from './window/create'
 import { applyAppearance } from './window/appearance'
+import { refreshGlassTint } from './window/glass'
 import { initializeLogging, logEvent, logFailure } from './logger'
 import { WEBSITE } from './help'
 import type { Preferences } from '@shared/ipc/contract'
@@ -19,7 +20,7 @@ function openWindow() {
 		() => {
 			mainWindow = null
 		},
-		{ liquidGlass: preferences?.().liquidGlass },
+		{ preferences: () => preferences?.() ?? {} },
 	)
 }
 
@@ -72,9 +73,12 @@ export function runApp() {
 		if (!app.isPackaged && process.platform === 'darwin')
 			app.dock?.setIcon(join(app.getAppPath(), 'resources/icon/margin-dark-1024.png'))
 		registerIpcHandlers(getWindow)
-		const data = await registerPersistence(getWindow, (preferences) => {
-			applyAppearance(preferences.appearance)
-			installAppMenu(getWindow, preferences.appearance)
+		const data = await registerPersistence(getWindow, (preferences, changed) => {
+			if (changed.includes('appearance')) {
+				applyAppearance(preferences.appearance)
+				installAppMenu(getWindow, preferences.appearance)
+			}
+			if (changed.includes('glassTintAmount')) refreshGlassTint()
 		})
 		preferences = () => data.preferences
 		applyAppearance(data.preferences.appearance)

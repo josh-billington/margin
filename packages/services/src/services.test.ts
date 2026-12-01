@@ -164,7 +164,7 @@ function fixture() {
 			requestRendererFlush: async () => true,
 			emit: () => {},
 			describeFolder: (path) => ({ name: path, location: '' }),
-			appearanceChanged: () => {},
+			preferencesChanged: () => {},
 			copyText: async (text) => {
 				if (clipboardFails) throw new Error('Pasteboard unavailable')
 				clipboard.push(text)

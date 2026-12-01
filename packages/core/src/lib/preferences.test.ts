@@ -235,3 +235,33 @@ it('keeps a saved change when an older read answers after it', async () => {
 	await reading
 	expect(usePreferences.getState().prefs?.defaultTranslation).toBe('asv')
 })
+
+it('lets readers see a change saved before the preferences load, and drops it if the save fails', async () => {
+	const { currentPreference, loadPreferences, updatePreferences, usePreferences } = await fresh()
+	const get = vi.fn(() => new Promise(() => {}))
+	const calls: { reject: (error: Error) => void }[] = []
+	const set = vi.fn(() => new Promise((_, reject) => calls.push({ reject })))
+	stubPrefs({ get, set })
+	void loadPreferences()
+	expect(currentPreference('defaultNoteFont')).toBeUndefined()
+	const first = updatePreferences({ defaultNoteFont: 'plain' })
+	const second = updatePreferences({ defaultNoteFont: 'handwritten' })
+	// Still not loaded for the components, but the readers see the latest change.
+	expect(usePreferences.getState().prefs).toBeNull()
+	expect(currentPreference('defaultNoteFont')).toBe('handwritten')
+	expect(currentPreference('highlightColor')).toBeUndefined()
+	calls[1]!.reject(new Error('Disconnected'))
+	await second
+	expect(currentPreference('defaultNoteFont')).toBe('plain')
+	calls[0]!.reject(new Error('Disconnected'))
+	await first
+	expect(currentPreference('defaultNoteFont')).toBeUndefined()
+})
+
+it('reads from the loaded preferences once they are there', async () => {
+	const { currentPreference, loadPreferences } = await fresh()
+	stubPrefs({ get: vi.fn().mockResolvedValue({ ok: true, data: stored }) })
+	await loadPreferences()
+	expect(currentPreference('defaultNoteFont')).toBe('handwritten')
+	expect(currentPreference('highlightColor')).toBeUndefined()
+})
