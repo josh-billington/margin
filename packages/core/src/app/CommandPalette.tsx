@@ -27,7 +27,7 @@ import {
 import { commands, labelFor, runCommand } from './commands'
 import type { CommandId } from './commands'
 import { useUiStore } from './uiStore'
-import { handOff, useDialogMotion } from './dialogMotion'
+import { handOff, useDialogMotion } from '@margin/ui'
 import { iconMd } from '../lib/icons'
 import { platform } from '../lib/platform'
 

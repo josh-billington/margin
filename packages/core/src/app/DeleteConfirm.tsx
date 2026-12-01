@@ -2,7 +2,7 @@ import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { describeImpact } from '../canvas/annotations/deletion'
 import type { DeletionPlan } from '../canvas/annotations/deletion'
 import { cancelDeletion, confirmDeletion, useDeleteRequest } from '../canvas/annotations/editorOps'
-import { useDialogMotion } from './dialogMotion'
+import { useDialogMotion } from '@margin/ui'
 
 function deleteTitle({ passages, passageNoun }: DeletionPlan['counts']) {
 	if (passages > 1) return `Delete ${passages} blocks of verses?`

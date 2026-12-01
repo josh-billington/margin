@@ -154,7 +154,7 @@
 .margin-popover[data-state='closed'] {
 	animation: pop-out var(--duration-fast) var(--ease-out) forwards;
 }
-/* Prototype fluid motion (app/popoverMotion.ts) runs through the Web Animations API instead. */
+/* Prototype fluid motion (@margin/ui motion/popoverMotion.ts) runs through the Web Animations API instead. */
 .margin-popover[data-fluid] {
 	animation: none;
 }
