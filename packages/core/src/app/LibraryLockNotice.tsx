@@ -1,9 +1,8 @@
+import { Icon } from '@margin/ui'
 import './library.css'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
-import { Lock } from 'lucide-react'
 import type { LockNotice } from '@shared/ipc/contract'
 import { takeOverLibrary } from '../study/session'
-import { iconMd } from '../lib/icons'
 
 const sinceFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -18,7 +17,7 @@ export function formatSince(since: string | null) {
 export function LibraryLockNotice({ lock }: { lock: LockNotice }) {
 	return (
 		<div className="library-lock-notice" role="status">
-			<Lock {...iconMd} aria-hidden="true" />
+			<Icon name="lock" size="md" aria-hidden="true" />
 			<p>
 				Margin can’t save changes here. {lock.host} has this library open
 				{formatSince(lock.since) ? ` since ${formatSince(lock.since)}` : ''}.

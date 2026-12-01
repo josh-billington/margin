@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Circle, LoaderCircle, TriangleAlert } from 'lucide-react'
-import { iconSm } from '../lib/icons'
+import { Icon } from '@margin/ui'
+import type { IconName } from '@margin/ui'
 
 export type SaveState = 'saved' | 'saving' | 'unsaved' | 'error'
 /** What the title bar shows. 'quiet' is ordinary autosave in progress: no claim either way. */
 export type ShownSaveState = SaveState | 'quiet'
 
 const states = {
-	saved: { label: 'Saved', icon: Check },
-	saving: { label: 'Saving…', icon: LoaderCircle },
-	unsaved: { label: 'Unsaved changes', icon: Circle },
-	error: { label: 'Margin couldn’t save', icon: TriangleAlert },
-}
+	saved: { label: 'Saved', icon: 'check' },
+	saving: { label: 'Saving…', icon: 'loader-circle' },
+	unsaved: { label: 'Unsaved changes', icon: 'circle' },
+	error: { label: 'Margin couldn’t save', icon: 'triangle-alert' },
+} satisfies Record<SaveState, { label: string; icon: IconName }>
 
 /**
  * Autosave writes within about 2.5s of an edit (500ms debounce, 2s cap), so most changes are
@@ -31,7 +31,8 @@ export const SAVE_TIMING = {
 /** 'quiet' keeps showing the last "Saved"; it is only ever reached from "Saved". */
 const showsSaved = (shown: ShownSaveState) => shown === 'saved' || shown === 'quiet'
 /** The words on screen for what is shown. */
-export const shownLabel = (shown: ShownSaveState) => states[shown === 'quiet' ? 'saved' : shown].label
+export const shownLabel = (shown: ShownSaveState) =>
+	states[shown === 'quiet' ? 'saved' : shown].label
 
 /**
  * The next thing to show when the real state changes, given what is on screen now. Returns what to
@@ -92,12 +93,11 @@ export function SaveIndicator({
 }) {
 	const shown = useShownState(state)
 	const message = shown === 'quiet' ? 'saved' : shown
-	const Icon = states[message].icon
 	return (
 		<span className="save-indicator" data-state={shown} role="status">
 			{/* Keyed by the words, so ordinary autosave (quiet ↔ saved) changes nothing on screen. */}
 			<span className="save-indicator-content" key={message}>
-				<Icon {...iconSm} aria-hidden="true" />
+				<Icon name={states[message].icon} size="sm" aria-hidden="true" />
 				{shownLabel(shown)}
 			</span>
 			{shown === 'error' && (

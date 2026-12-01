@@ -1,3 +1,4 @@
+import { Slider } from '@margin/ui'
 import * as Popover from '@radix-ui/react-popover'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
@@ -7,7 +8,6 @@ import { wordBindingMetadataSchema } from '@shared/study/types'
 import { translationLockReason } from '../../../insertion/lock'
 import { blockTitle } from '../../../insertion/labels'
 import { TranslationControl } from './TranslationControl'
-import { SliderField } from '../../../app/SliderField'
 import type { PassageShape } from '../types'
 import { wordInkBindings } from '../../bindings/words'
 
@@ -94,7 +94,7 @@ export function PassageOptions({
 						/>
 						Italicize words added in translation
 					</label>
-					<SliderField
+					<Slider
 						label="Text size"
 						value={shape.props.fontScale}
 						format={(scale) => `${Math.round(scale * 100)}%`}

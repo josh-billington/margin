@@ -1,4 +1,4 @@
-import { Ellipsis } from 'lucide-react'
+import { Icon, Slider } from '@margin/ui'
 import { useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
 import * as ToggleGroup from '@radix-ui/react-toggle-group'
@@ -11,8 +11,6 @@ import { verseKey } from '../../highlights/ranges'
 import { pagePassages } from '../../tags/tagOps'
 import type { NoteShape } from '../types'
 import type { noteSizes } from './NoteShapeUtil'
-import { iconLg } from '../../../lib/icons'
-import { SliderField } from '../../../app/SliderField'
 
 const degrees = (radians: number) => Math.round(((radians * 180) / Math.PI) * 2) / 2
 const sizeLabels = {
@@ -41,7 +39,7 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 				className="note-options-trigger"
 				onPointerDown={(e) => e.stopPropagation()}
 			>
-				<Ellipsis {...iconLg} aria-hidden="true" />
+				<Icon name="ellipsis" size="lg" aria-hidden="true" />
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content
@@ -98,7 +96,7 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 							))}
 						</div>
 					</div>
-					<SliderField
+					<Slider
 						label="Rotation"
 						value={rotation}
 						format={(value) => `${value}°`}

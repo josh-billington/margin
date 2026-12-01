@@ -1,25 +1,9 @@
-import {
-	MousePointer2,
-	Hand,
-	StickyNote,
-	MoveUpRight,
-	PencilLine,
-	Highlighter,
-	BookOpen,
-	Maximize,
-	Minus,
-	Plus,
-	Redo2,
-	Tag,
-	Undo2,
-} from 'lucide-react'
+import { Icon, IconButton } from '@margin/ui'
 import { EASINGS, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { runCommand, shortcutFor, titleFor } from './commands'
 import { requestTagSelection } from '../canvas/highlights/tagging'
-import { ToolButton } from './ToolButton'
 import { noteFromSelection } from '../canvas/tools/noteFromSelection'
-import { iconLg } from '../lib/icons'
 import { prefersReducedMotion } from '../canvas/focus/camera'
 import { platform } from '../lib/platform'
 import { DrawTool } from '../canvas/ink/tools'
@@ -51,23 +35,23 @@ export function Toolbar({ editor }: ToolbarProps) {
 			{...glass.props}
 		>
 			{glass.defs}
-			<ToolButton
+			<IconButton
 				label="Select"
 				shortcut="V"
 				aria-pressed={tool === 'select'}
 				onClick={() => editor?.setCurrentTool('select')}
 			>
-				<MousePointer2 {...iconLg} />
-			</ToolButton>
-			<ToolButton
+				<Icon name="mouse-pointer-2" size="lg" />
+			</IconButton>
+			<IconButton
 				label="Hand"
 				shortcut="Space"
 				aria-pressed={tool === 'hand'}
 				onClick={() => editor?.setCurrentTool('hand')}
 			>
-				<Hand {...iconLg} />
-			</ToolButton>
-			<ToolButton
+				<Icon name="hand" size="lg" />
+			</IconButton>
+			<IconButton
 				label="Note"
 				shortcut="T"
 				aria-pressed={tool === 'margin-note'}
@@ -75,100 +59,100 @@ export function Toolbar({ editor }: ToolbarProps) {
 					editor && (noteFromSelection(editor) || editor.setCurrentTool('margin-note'))
 				}
 			>
-				<StickyNote {...iconLg} />
-			</ToolButton>
+				<Icon name="sticky-note" size="lg" />
+			</IconButton>
 			{platform.freehandInk && (
-				<ToolButton
+				<IconButton
 					label="Draw"
 					shortcut="D"
 					aria-pressed={tool === DrawTool.id}
 					onClick={() => editor?.setEditingShape(null).setCurrentTool(DrawTool.id)}
 				>
-					<PencilLine {...iconLg} />
-				</ToolButton>
+					<Icon name="pencil-line" size="lg" />
+				</IconButton>
 			)}
 			{platform.kind === 'mac' && (
-				<ToolButton
+				<IconButton
 					label="Arrow"
 					shortcut="A"
 					aria-pressed={tool === 'arrow'}
 					onClick={() => editor?.setCurrentTool('arrow')}
 				>
-					<MoveUpRight {...iconLg} />
-				</ToolButton>
+					<Icon name="move-up-right" size="lg" />
+				</IconButton>
 			)}
 			<DiagramTools editor={editor} />
-			<ToolButton
+			<IconButton
 				label="Highlight"
 				shortcut="H"
 				aria-pressed={tool === 'highlight'}
 				onClick={() => editor?.setCurrentTool('highlight')}
 			>
-				<Highlighter {...iconLg} />
-			</ToolButton>
-			<ToolButton
+				<Icon name="highlighter" size="lg" />
+			</IconButton>
+			<IconButton
 				label="Tag selected words"
 				shortcut={shortcutFor('selection.tag')}
 				onClick={() => editor && requestTagSelection(editor)}
 			>
-				<Tag {...iconLg} />
-			</ToolButton>
+				<Icon name="tag" size="lg" />
+			</IconButton>
 			<span className="toolbar-divider" aria-hidden="true" />
-			<ToolButton label={titleFor('passage.add')} onClick={() => runCommand('passage.add')}>
-				<BookOpen {...iconLg} />
-			</ToolButton>
+			<IconButton label={titleFor('passage.add')} onClick={() => runCommand('passage.add')}>
+				<Icon name="book-open" size="lg" />
+			</IconButton>
 			<span className="toolbar-divider" aria-hidden="true" />
 			{menuCommands && (
 				<>
-					<ToolButton
+					<IconButton
 						label={titleFor('edit.undo')}
 						shortcut={shortcutFor('edit.undo')}
 						onClick={() => runCommand('edit.undo')}
 					>
-						<Undo2 {...iconLg} />
-					</ToolButton>
-					<ToolButton
+						<Icon name="undo-2" size="lg" />
+					</IconButton>
+					<IconButton
 						label={titleFor('edit.redo')}
 						shortcut={shortcutFor('edit.redo')}
 						onClick={() => runCommand('edit.redo')}
 					>
-						<Redo2 {...iconLg} />
-					</ToolButton>
+						<Icon name="redo-2" size="lg" />
+					</IconButton>
 					<span className="toolbar-divider" aria-hidden="true" />
 				</>
 			)}
-			<ToolButton
+			<IconButton
 				label={titleFor('view.zoomOut')}
 				shortcut={shortcutFor('view.zoomOut')}
 				className="zoom-step"
 				onClick={() => editor?.zoomOut(undefined, zoomMotion())}
 			>
-				<Minus {...iconLg} />
-			</ToolButton>
-			<ToolButton
+				<Icon name="minus" size="lg" />
+			</IconButton>
+			<IconButton
 				label={titleFor('view.actualSize')}
 				shortcut={shortcutFor('view.actualSize')}
 				className="zoom-button"
 				onClick={() => editor?.resetZoom(undefined, zoomMotion())}
 			>
 				{zoom}%
-			</ToolButton>
-			<ToolButton
+			</IconButton>
+			<IconButton
 				label={titleFor('view.zoomIn')}
 				shortcut={shortcutFor('view.zoomIn')}
 				className="zoom-step"
 				onClick={() => editor?.zoomIn(undefined, zoomMotion())}
 			>
-				<Plus {...iconLg} />
-			</ToolButton>
+				<Icon name="plus" size="lg" />
+			</IconButton>
 			{menuCommands && (
-				<ToolButton
+				<IconButton
 					label={titleFor('view.fit')}
 					shortcut={shortcutFor('view.fit')}
 					onClick={() => runCommand('view.fit')}
 				>
-					<Maximize {...iconLg} />
-				</ToolButton>
+					<Icon name="maximize" size="lg" />
+				</IconButton>
 			)}
 		</div>
 	)

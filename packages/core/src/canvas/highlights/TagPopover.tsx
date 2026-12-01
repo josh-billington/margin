@@ -1,21 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { Check, Plus } from 'lucide-react'
 import * as Popover from '@radix-ui/react-popover'
 import { ulid } from 'ulid'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import { marginPageMetadataSchema } from '@shared/study/types'
+import { marginPageMetadataSchema, paletteColorSchema } from '@shared/study/types'
 import type { PaletteColor, Tag, WordTarget } from '@shared/study/types'
 import type { PassageShape } from '../shapes/types'
 import { wordKey } from './ranges'
 import type { Paint } from './ranges'
 import { paintRange } from './applyHighlight'
 import { setHighlightColor } from './highlightColor'
-import { ColorChoices } from '../../app/ColorChoices'
 import { NewTagForm } from '../../app/NewTagForm'
-import { iconMd, iconSm } from '../../lib/icons'
-import { usePopoverMotion } from '@margin/ui'
+import { ColorChoices, Icon, usePopoverMotion } from '@margin/ui'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
@@ -161,6 +158,7 @@ export function TagPopover({
 					aria-label={existing ? 'Highlight' : 'Tag selected words'}
 				>
 					<ColorChoices
+						colors={paletteColorSchema.options}
 						label="Highlight colour"
 						value={existing?.color ?? null}
 						onChange={recolour}
@@ -182,7 +180,7 @@ export function TagPopover({
 										aria-hidden="true"
 									/>
 									<span className="tag-name">{tag.name}</span>
-									{tag.id === existing?.tagId && <Check {...iconSm} aria-hidden="true" />}
+									{tag.id === existing?.tagId && <Icon name="check" size="sm" aria-hidden="true" />}
 								</button>
 							))}
 						</div>
@@ -195,7 +193,7 @@ export function TagPopover({
 						/>
 					) : (
 						<button ref={newTagRow} className="popover-row" onClick={() => setCreating(true)}>
-							<Plus {...iconMd} aria-hidden="true" />
+							<Icon name="plus" size="md" aria-hidden="true" />
 							New tag…
 						</button>
 					)}

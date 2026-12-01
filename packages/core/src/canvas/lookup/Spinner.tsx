@@ -1,6 +1,5 @@
+import { Icon } from '@margin/ui'
 import { useEffect, useState } from 'react'
-import { LoaderCircle } from 'lucide-react'
-import { iconMd } from '../../lib/icons'
 
 /**
  * An indeterminate spinner that only appears once work has taken longer than `delay`, so fast
@@ -15,7 +14,7 @@ export function Spinner({ label = 'Loading', delay = 200 }: { label?: string; de
 	}, [delay])
 	return (
 		<span className="spinner" role="status" aria-label={label}>
-			{shown && <LoaderCircle {...iconMd} aria-hidden />}
+			{shown && <Icon name="loader-circle" size="md" aria-hidden />}
 		</span>
 	)
 }

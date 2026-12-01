@@ -1,9 +1,7 @@
+import { Icon, IconButton } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Pencil } from 'lucide-react'
 import { openStudy, renameStudy, useStudySession } from '../study/session'
-import { iconSm } from '../lib/icons'
-import { ToolButton } from './ToolButton'
 import { createDoubleTap } from '../lib/gestures'
 
 export function RenameStudy({
@@ -90,15 +88,15 @@ export function RenameStudy({
 				/>
 			)}
 			<span className="row-actions" hidden={editing}>
-				<ToolButton
+				<IconButton
 					row
 					disabled={disabled}
 					label={`Rename ${title}`}
 					tip="Rename"
 					onClick={() => void begin()}
 				>
-					<Pencil {...iconSm} aria-hidden="true" />
-				</ToolButton>
+					<Icon name="pencil" size="sm" aria-hidden="true" />
+				</IconButton>
 				{children}
 			</span>
 		</>

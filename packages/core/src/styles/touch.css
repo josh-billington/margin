@@ -19,14 +19,10 @@
 	/* An invisible 44pt square centred on a control smaller than that, leaving its layout alone. */
 	.passage-header button,
 	.note-options-trigger,
-	.color-choices button,
-	.slider-thumb,
 	.margin-popover .lookup-ref {
 		position: relative;
 	}
 	.note-options-trigger::before,
-	.color-choices button::before,
-	.slider-thumb::before,
 	.margin-popover .lookup-ref::before {
 		content: '';
 		position: absolute;
@@ -40,14 +36,6 @@
 	}
 	.margin-popover .translation-control > .translation-change {
 		min-height: var(--touch-target);
-	}
-	/* The 18px dots keep their look; the spacing makes room for a 44pt target around each, and the
-	   first dot still lines up with the label above. */
-	.color-choices {
-		flex-wrap: wrap;
-		gap: calc(var(--touch-target) - 18px);
-		padding: calc((var(--touch-target) - 18px) / 2);
-		margin-inline: calc((18px - var(--touch-target)) / 2);
 	}
 	/* Room for a note's seven colours on one line. */
 	.margin-popover:has(.color-choices) {

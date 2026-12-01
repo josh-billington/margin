@@ -1,4 +1,5 @@
 import type { Preview } from '@storybook/react-vite'
+import { TooltipProvider } from '../src/components/TooltipProvider'
 import '../src/styles/index.css'
 import './preview.css'
 
@@ -41,7 +42,12 @@ const preview: Preview = {
 			const root = document.documentElement.dataset
 			root.appearance = globals.appearance === 'light' ? 'light' : 'dark'
 			root.scale = globals.scale === 'touch' ? 'touch' : 'regular'
-			return <Story />
+			// The app's own tooltip provider, so tooltips time the same.
+			return (
+				<TooltipProvider>
+					<Story />
+				</TooltipProvider>
+			)
 		},
 	],
 	parameters: { layout: 'padded', a11y: { test: 'error' } },

@@ -1,8 +1,8 @@
+import { Icon } from '@margin/ui'
 import { ErrorBoundary } from '../../app/ErrorBoundary'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as Popover from '@radix-ui/react-popover'
 import * as ToggleGroup from '@radix-ui/react-toggle-group'
-import { ChevronLeft, Copy } from 'lucide-react'
 import { useEditor, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from 'sonner'
@@ -21,7 +21,6 @@ import { Spinner } from './Spinner'
 import type { TagRequest } from '../highlights/tagging'
 import type { PassageShape } from '../shapes/types'
 import { wordKey } from '../highlights/ranges'
-import { iconSm } from '../../lib/icons'
 
 function wordElement(editor: Editor, passageId: string, target: WordTarget) {
 	return [...editor.getContainer().querySelectorAll<HTMLElement>('[data-word]')].find(
@@ -264,7 +263,7 @@ function LookupPopover({
 							<>
 								{(previous || canGoBack) && (
 									<button className="lookup-back" onClick={back}>
-										<ChevronLeft {...iconSm} />
+										<Icon name="chevron-left" size="sm" />
 										{previous ? (
 											<span lang={previous.id.startsWith('H') ? 'he' : 'grc'} dir="auto">
 												{previous.lemma}
@@ -394,7 +393,7 @@ function LookupPopover({
 								disabled={!canCite}
 								onClick={() => void copy({ id: entry.id })}
 							>
-								<Copy {...iconSm} />
+								<Icon name="copy" size="sm" />
 							</button>
 							<button
 								className="button"

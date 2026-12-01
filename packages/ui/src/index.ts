@@ -1,9 +1,15 @@
 /**
  * Margin's design system: tokens and the shared components the app is built from
- * (docs/plans/design-system.md). Components land here in step 1b; the styles are CSS, imported
- * together as `@margin/ui/styles/index.css` (tokens, the touch scale and the control styles). The
- * entry also exports the dialog and popover motion helpers and the input-modality tracker.
+ * (docs/plans/design-system.md). Components are controlled through props and read no app state.
+ * The styles are CSS, imported together as `@margin/ui/styles/index.css` (tokens, the touch scale
+ * and the control styles). The entry also exports the dialog and popover motion helpers and the
+ * input-modality tracker.
  */
 export { handOff, useDialogMotion, type DialogMotion } from './motion/dialogMotion'
 export { trackInputModality } from './motion/inputModality'
 export { toggleFluidPopoverMotion, usePopoverMotion } from './motion/popoverMotion'
+export { ColorChoices, type ColorChoicesProps } from './components/ColorChoices'
+export { Icon, iconNames, type IconName, type IconSize } from './components/Icon'
+export { IconButton, type IconButtonProps } from './components/IconButton'
+export { Slider, type SliderProps } from './components/Slider'
+export { TooltipProvider } from './components/TooltipProvider'

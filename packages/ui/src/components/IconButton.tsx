@@ -1,7 +1,7 @@
 import * as Tooltip from '@radix-ui/react-tooltip'
 import type { ButtonHTMLAttributes } from 'react'
 
-interface ToolButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	/** Accessible name; also the tooltip unless `tip` is given. */
 	label: string
 	/** A shorter tooltip when the name carries context ("Rename" for "Rename Psalm study"). */
@@ -11,7 +11,8 @@ interface ToolButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	row?: boolean
 }
 
-export function ToolButton({
+/** A glyph button with a tooltip naming it (and its shortcut). Needs a Tooltip.Provider above it. */
+export function IconButton({
 	label,
 	tip,
 	shortcut,
@@ -19,7 +20,7 @@ export function ToolButton({
 	children,
 	className = '',
 	...props
-}: ToolButtonProps) {
+}: IconButtonProps) {
 	return (
 		<Tooltip.Root>
 			<Tooltip.Trigger asChild>

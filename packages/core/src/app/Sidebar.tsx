@@ -1,14 +1,12 @@
+import { Icon, IconButton } from '@margin/ui'
 import './library.css'
-import { Plus, Folder, X } from 'lucide-react'
 import type { Editor } from 'tldraw'
 import { TagsSection } from './TagsSection'
 import { PassageList } from './PassageList'
 import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useStudySession, deleteStudy, chooseLibrary } from '../study/session'
 import { RenameStudy } from './RenameStudy'
-import { ToolButton } from './ToolButton'
 import { shortcutFor, titleFor } from './commands'
-import { iconMd, iconSm } from '../lib/icons'
 import { platform } from '../lib/platform'
 
 export function Sidebar({
@@ -25,14 +23,14 @@ export function Sidebar({
 			<section aria-labelledby="studies-heading">
 				<div className="section-heading">
 					<h2 id="studies-heading">Studies</h2>
-					<ToolButton
+					<IconButton
 						label={titleFor('study.new')}
 						shortcut={shortcutFor('study.new')}
 						onClick={onCreateStudy}
 						disabled={readOnly}
 					>
-						<Plus {...iconMd} aria-hidden="true" />
-					</ToolButton>
+						<Icon name="plus" size="md" aria-hidden="true" />
+					</IconButton>
 				</div>
 				{studies.length === 0 && <p className="sidebar-hint">Your studies appear here.</p>}
 				<ul className="library-study-list">
@@ -46,14 +44,14 @@ export function Sidebar({
 							>
 								<AlertDialog.Root>
 									<AlertDialog.Trigger asChild>
-										<ToolButton
+										<IconButton
 											row
 											disabled={readOnly}
 											label={`Delete ${study.title}`}
 											tip="Delete"
 										>
-											<X {...iconSm} aria-hidden="true" />
-										</ToolButton>
+											<Icon name="x" size="sm" aria-hidden="true" />
+										</IconButton>
 									</AlertDialog.Trigger>
 									<AlertDialog.Portal>
 										<AlertDialog.Overlay className="dialog-overlay" />
@@ -88,7 +86,7 @@ export function Sidebar({
 			{platform.libraryFolderPicker && (
 				<div className="sidebar-library">
 					<button className="row-button" onClick={() => void chooseLibrary()}>
-						<Folder {...iconMd} aria-hidden="true" />
+						<Icon name="folder" size="md" aria-hidden="true" />
 						Library folder…{readOnly && setup === 'done' ? ' (read-only)' : ''}
 					</button>
 				</div>

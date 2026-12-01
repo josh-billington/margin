@@ -33,6 +33,22 @@ export default tseslint.config(
 			],
 		},
 	},
+	{
+		files: ['packages/core/**/*.{ts,tsx}'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: 'lucide-react',
+							message: 'Use Icon from @margin/ui, so the icon library stays one mapping file.',
+						},
+					],
+				},
+			],
+		},
+	},
 	// Study JSON read back from disk is inspected loosely in end-to-end tests.
 	{ files: ['**/e2e/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
 )

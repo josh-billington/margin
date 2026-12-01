@@ -1,11 +1,9 @@
+import { Icon, IconButton } from '@margin/ui'
 import { useState } from 'react'
-import { Command, PanelLeft, Search, Settings } from 'lucide-react'
-import { ToolButton } from './ToolButton'
 import { SaveIndicator } from './SaveIndicator'
 import type { SaveState } from './SaveIndicator'
 import { runCommand, shortcutFor, titleFor } from './commands'
 import { useUiStore } from './uiStore'
-import { iconLg } from '../lib/icons'
 
 interface TitleBarProps {
 	onRename?: (title: string) => void
@@ -48,42 +46,42 @@ export function TitleBar({ title, onRename, onRetry, onSaveCopy, saveState }: Ti
 	return (
 		<header className="title-bar">
 			<div className="title-leading">
-				<ToolButton
+				<IconButton
 					label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
 					shortcut={shortcutFor('sidebar.toggle')}
 					onClick={() => runCommand('sidebar.toggle')}
 					aria-expanded={sidebarOpen}
 					aria-controls="sidebar"
 				>
-					<PanelLeft {...iconLg} />
-				</ToolButton>
+					<Icon name="panel-left" size="lg" />
+				</IconButton>
 			</div>
 			<h1>
 				<TitleField key={title} title={title} onRename={onRename} />
 			</h1>
 			<div className="title-actions">
 				{saveState && <SaveIndicator state={saveState} onRetry={onRetry} onSaveCopy={onSaveCopy} />}
-				<ToolButton
+				<IconButton
 					label={titleFor('bible.search')}
 					shortcut={shortcutFor('bible.search')}
 					onClick={() => runCommand('bible.search')}
 				>
-					<Search {...iconLg} />
-				</ToolButton>
-				<ToolButton
+					<Icon name="search" size="lg" />
+				</IconButton>
+				<IconButton
 					label={titleFor('palette.toggle')}
 					shortcut={shortcutFor('palette.toggle')}
 					onClick={() => runCommand('palette.toggle')}
 				>
-					<Command {...iconLg} />
-				</ToolButton>
-				<ToolButton
+					<Icon name="command" size="lg" />
+				</IconButton>
+				<IconButton
 					label={titleFor('settings.open')}
 					shortcut={shortcutFor('settings.open')}
 					onClick={() => runCommand('settings.open')}
 				>
-					<Settings {...iconLg} />
-				</ToolButton>
+					<Icon name="settings" size="lg" />
+				</IconButton>
 			</div>
 		</header>
 	)
