@@ -63,6 +63,8 @@ async function capture(page: Page) {
 		]) {
 			const path = el === document.documentElement ? 'html' : pathOf(el)
 			styles[path] = read(getComputedStyle(el))
+			// Not a style, but it changes every measured size: a capture from another display says so.
+			if (path === 'html') styles[path]['(device-pixel-ratio)'] = String(devicePixelRatio)
 			for (const pseudo of ['::before', '::after'] as const) {
 				const style = getComputedStyle(el, pseudo)
 				if (style.content && style.content !== 'none') styles[`${path}${pseudo}`] = read(style)
@@ -133,9 +135,12 @@ for (const host of ['mac', 'ipad'] as const) {
 		const dirs: Dirs = await makeDirs()
 		const { app, page } = await launch(dirs, host === 'ipad' ? { MARGIN_PLATFORM: 'ipad' } : {})
 		try {
-			await app.evaluate(({ BrowserWindow }) =>
-				BrowserWindow.getAllWindows()[0]?.setSize(1280, 860),
-			)
+			// The same size on the primary display every run: a window that opens on a second display
+			// with another pixel ratio (or too narrow for it) measures text and layout differently.
+			await app.evaluate(({ BrowserWindow, screen }) => {
+				const { x, y } = screen.getPrimaryDisplay().workArea
+				BrowserWindow.getAllWindows()[0]?.setBounds({ x, y, width: 1280, height: 860 })
+			})
 			await addAmos(page)
 			await page.mouse.click(5, 5)
 			await mkdir(out!, { recursive: true })

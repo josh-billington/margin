@@ -1,0 +1,28 @@
+/*
+ * The touch scale (docs/plans/design-system.md, "Scale, not platform"). The app sets
+ * `data-scale="touch"` on <html> for a host without the Mac's menu bar or with a finger for a
+ * pointer; components stay the same and these token overrides size them. Canvas shapes keep the
+ * regular sizes (canvas.css).
+ */
+
+/* Dynamic Type: the iPad's text-size setting arrives as the system body size (17px by default).
+   The UI type scale is expressed against it, so the default reads exactly as the fixed scale and a
+   larger setting grows the chrome with it, up to half again so the sidebar still holds a title.
+   A fingertip needs 44pt (Apple HIG): rows and fields grow to it, and with the text after that;
+   icons keep their size, only the box around them grows. */
+:root[data-scale='touch'] {
+	/* Where the system style isn't understood (the Mac renderer with MARGIN_PLATFORM=ipad). */
+	font: 400 17px / 1.4 var(--font-ui);
+	font: -apple-system-body;
+	--text-2xs: min(calc(10rem / 17), 15px);
+	--text-xs: min(calc(11rem / 17), 16.5px);
+	--text-sm: min(calc(12rem / 17), 18px);
+	--text-md: min(calc(13rem / 17), 19.5px);
+	--text-lg: min(calc(15rem / 17), 22.5px);
+	--control-h-sm: clamp(var(--touch-target), calc(44rem / 17), 66px);
+	--control-h: var(--control-h-sm);
+	--row-h: var(--control-h-sm);
+}
+:root[data-scale='touch'] body {
+	font: 400 var(--text-sm) / 1.4 var(--font-ui);
+}

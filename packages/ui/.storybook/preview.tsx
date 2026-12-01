@@ -1,11 +1,12 @@
 import type { Preview } from '@storybook/react-vite'
-import '../src/styles/tokens.css'
+import '../src/styles/index.css'
 import './preview.css'
 
 /*
- * The app sets its appearance on <html data-appearance>; tokens.css reads it. The toolbar switch
- * does the same here, so every story can be checked in light and dark. The touch scale switch
- * arrives with the touch scale layer (docs/plans/design-system.md, step 1a).
+ * The app sets its appearance and scale on <html> (data-appearance, data-scale) and the ui
+ * stylesheets read them. The toolbar switches do the same here, so every story can be checked in
+ * light and dark, at the regular and touch scales. Hit areas follow the real pointer, not the
+ * scale: check them with a coarse pointer emulated in the browser's dev tools.
  */
 const preview: Preview = {
 	globalTypes: {
@@ -21,12 +22,25 @@ const preview: Preview = {
 				dynamicTitle: true,
 			},
 		},
+		scale: {
+			description: 'Scale',
+			toolbar: {
+				title: 'Scale',
+				icon: 'grow',
+				items: [
+					{ value: 'regular', title: 'Regular (Mac)' },
+					{ value: 'touch', title: 'Touch (iPad)' },
+				],
+				dynamicTitle: true,
+			},
+		},
 	},
-	initialGlobals: { appearance: 'dark' },
+	initialGlobals: { appearance: 'dark', scale: 'regular' },
 	decorators: [
 		(Story, { globals }) => {
-			document.documentElement.dataset.appearance =
-				globals.appearance === 'light' ? 'light' : 'dark'
+			const root = document.documentElement.dataset
+			root.appearance = globals.appearance === 'light' ? 'light' : 'dark'
+			root.scale = globals.scale === 'touch' ? 'touch' : 'regular'
 			return <Story />
 		},
 	],

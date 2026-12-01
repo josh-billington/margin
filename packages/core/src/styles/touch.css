@@ -1,27 +1,12 @@
 /*
- * Touch routes: loaded only on a host without the Mac's menu bar or with a finger for a pointer
- * (main.tsx), so the Mac's stylesheet stays as it is.
+ * Touch layout and behaviour: loaded only on the touch scale (main.tsx), so the Mac's stylesheet
+ * stays as it is. Sizes come from @margin/ui's scale layer, and the shared controls carry their own
+ * hit areas; this file holds the rest (dialog placement, the word menu, pressed words, focus
+ * controls) and the hit areas of controls not yet in @margin/ui.
  */
 
-/* Dynamic Type: the iPad's text-size setting arrives as the system body size (17px by default).
-   The UI type scale is expressed against it, so the default reads exactly as the fixed scale and a
-   larger setting grows the chrome with it, up to half again so the sidebar still holds a title.
-   Canvas shapes keep their own scale below; scripture follows each passage's text size. */
-:root[data-platform='ipad'] {
-	/* Where the system style isn't understood (the Mac renderer with MARGIN_PLATFORM=ipad). */
-	font: 400 17px / 1.4 var(--font-ui);
-	font: -apple-system-body;
-	--text-2xs: min(calc(10rem / 17), 15px);
-	--text-xs: min(calc(11rem / 17), 16.5px);
-	--text-sm: min(calc(12rem / 17), 18px);
-	--text-md: min(calc(13rem / 17), 19.5px);
-	--text-lg: min(calc(15rem / 17), 22.5px);
-}
-:root[data-platform='ipad'] body {
-	font: 400 var(--text-sm) / 1.4 var(--font-ui);
-}
 /* Labels set in a fixed column (a lookup's KJV, Origin, Compare) widen with the text. */
-:root[data-platform='ipad'] .lookup-facts {
+:root[data-scale='touch'] .lookup-facts {
 	grid-template-columns: minmax(56px, max-content) 1fr;
 }
 
@@ -31,44 +16,17 @@
 		min-height: var(--touch-target);
 		padding-block: var(--space-3);
 	}
-}
-
-/* Shapes are laid out in canvas units with the Mac's sizes (tokens.css), whatever the text-size
-   setting; their controls grow by hit area instead. */
-.tl-shape {
-	--text-2xs: 10px;
-	--text-xs: 11px;
-	--text-sm: 12px;
-	--text-md: 13px;
-	--text-lg: 15px;
-	--control-h-sm: 22px;
-	--control-h: 26px;
-	--row-h: 28px;
-}
-
-/* A fingertip needs 44pt (Apple HIG). Rows and fields grow to it, and with the text after that;
-   icons keep their size, only the box around them grows. */
-@media (pointer: coarse) {
-	:root {
-		--touch-target: 44px;
-		--control-h-sm: clamp(var(--touch-target), calc(44rem / 17), 66px);
-		--control-h: var(--control-h-sm);
-		--row-h: var(--control-h-sm);
-	}
 	/* An invisible 44pt square centred on a control smaller than that, leaving its layout alone. */
 	.passage-header button,
 	.note-options-trigger,
 	.color-choices button,
 	.slider-thumb,
-	.text-button,
-	.segmented > button,
 	.margin-popover .lookup-ref {
 		position: relative;
 	}
 	.note-options-trigger::before,
 	.color-choices button::before,
 	.slider-thumb::before,
-	.text-button::before,
 	.margin-popover .lookup-ref::before {
 		content: '';
 		position: absolute;
@@ -82,16 +40,6 @@
 	}
 	.margin-popover .translation-control > .translation-change {
 		min-height: var(--touch-target);
-	}
-	/* Segments meet edge to edge; each one reaches over the track's inset to the full height.
-	   (They never shrink below their label, so nothing needs clipping.) */
-	.segmented > button {
-		overflow: visible;
-	}
-	.segmented > button::before {
-		content: '';
-		position: absolute;
-		inset: min(0px, calc(50% - var(--touch-target) / 2)) 0;
 	}
 	/* The 18px dots keep their look; the spacing makes room for a 44pt target around each, and the
 	   first dot still lines up with the label above. */
@@ -119,11 +67,6 @@
 		padding: calc((var(--touch-target) - 18px) / 2) var(--space-4);
 		margin-inline: 0;
 	}
-	/* The search field fills its bar, not just its line of text. */
-	[cmdk-input] {
-		align-self: stretch;
-	}
-	.check-row,
 	.margin-popover label:has(input[type='checkbox']) {
 		min-height: var(--touch-target);
 	}
@@ -184,16 +127,11 @@
 	.library-study-row .row-button {
 		padding-right: calc(2 * var(--control-h-sm) + var(--space-1) + var(--space-3));
 	}
-	.row-icon-button:not(:disabled):active,
-	.icon-button:not(:disabled):active,
-	.menu-button:not(:disabled):active,
 	.passage-header button:active,
 	.note-options-trigger:active,
 	:where(.margin-popover button):not(:disabled):active,
 	.margin-menu-item:not([data-disabled]):active,
-	.segmented > button:not(:disabled):active,
-	.insert-candidates button:active,
-	[cmdk-item]:active {
+	.insert-candidates button:active {
 		background: var(--pressed);
 	}
 }
