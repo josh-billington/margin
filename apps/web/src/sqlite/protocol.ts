@@ -1,6 +1,6 @@
 import type { Corpus } from '@margin/services/ports'
 
-export type CorpusManifest = Record<Corpus, { url: string; bytes: number; gzipBytes: number }>
+export type CorpusManifest = Record<Corpus, { url: string; bytes: number; encodedBytes: number }>
 
 export type WorkerRequest = { id: number } & (
 	| { type: 'open'; corpus: Corpus }
@@ -17,7 +17,7 @@ export interface OpenReport {
 	corpus: Corpus
 	storage: 'opfs-sahpool' | 'memory'
 	downloaded: boolean
-	gzipBytes: number
+	encodedBytes: number
 	bytes: number
 	ms: number
 }

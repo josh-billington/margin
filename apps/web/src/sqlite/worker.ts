@@ -5,7 +5,7 @@ import type { Corpus } from '@margin/services/ports'
 import type { CorpusManifest, OpenReport, WorkerRequest, WorkerResponse } from './protocol'
 
 /**
- * Both corpora, opened read-only in this one worker. Each is fetched gzipped once and kept: in the
+ * Both corpora, opened read-only in this one worker. Each is fetched once and kept: in the
  * opfs-sahpool VFS when this tab can take the pool (file-backed, little memory), otherwise as bytes
  * in the Cache API, deserialized into memory. The pool is exclusive, so a second tab falls back.
  */
@@ -42,11 +42,11 @@ const getPool = () =>
 		}
 	}))
 
-/** A stream of the decompressed corpus from the network. */
+/** A stream of the corpus from the network; the browser decodes its brotli `Content-Encoding`. */
 async function download(url: string) {
 	const response = await fetch(url)
 	if (!response.ok || !response.body) throw new Error(`Corpus download: HTTP ${response.status}`)
-	return response.body.pipeThrough(new DecompressionStream('gzip'))
+	return response.body
 }
 
 async function openInPool({
@@ -119,7 +119,7 @@ async function open(corpus: Corpus): Promise<{ handle: number; report: OpenRepor
 	const started = performance.now()
 	const [sqlite, entries] = await Promise.all([init(), getManifest()])
 	const entry = entries[corpus]
-	const digestName = entry.url.split('/').pop()!.replace(/\.gz$/, '')
+	const digestName = entry.url.split('/').pop()!
 	const util = await getPool()
 	const { db, downloaded } = util
 		? await openInPool({ util, corpus, digestName, url: entry.url })
@@ -133,7 +133,7 @@ async function open(corpus: Corpus): Promise<{ handle: number; report: OpenRepor
 			corpus,
 			storage: util ? 'opfs-sahpool' : 'memory',
 			downloaded,
-			gzipBytes: entry.gzipBytes,
+			encodedBytes: entry.encodedBytes,
 			bytes: entry.bytes,
 			ms: Math.round(performance.now() - started),
 		},
