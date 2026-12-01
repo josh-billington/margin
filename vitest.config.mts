@@ -1,7 +1,10 @@
 import { defineConfig } from 'vitest/config'
 import { resolve } from 'node:path'
+import { vanillaExtractPlugin } from '@vanilla-extract/vite-plugin'
 
 export default defineConfig({
+	// Tests that import `.css.ts` files (the tokens, and @margin/ui through its entry).
+	plugins: [vanillaExtractPlugin()],
 	resolve: {
 		alias: {
 			'@shared': resolve(import.meta.dirname, 'packages/contract/src'),

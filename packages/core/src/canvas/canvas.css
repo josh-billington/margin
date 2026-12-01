@@ -1,6 +1,7 @@
-/* Shapes are laid out in canvas units with the regular scale's sizes (tokens.css), whatever the
-   scale and text-size setting, so a study lays out the same on every device; their controls grow by
-   hit area instead (touch.css). shapeScale.test.ts keeps these equal to the regular tokens. */
+/* Shapes are laid out in canvas units with the regular scale's sizes (@margin/ui's tokens.ts),
+   whatever the scale and text-size setting, so a study lays out the same on every device; their
+   controls grow by hit area instead (touch.css). shapeScale.test.ts keeps these equal to the
+   regular tokens. */
 :root[data-scale='touch'] .tl-shape {
 	--text-2xs: 10px;
 	--text-xs: 11px;

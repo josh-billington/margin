@@ -54,7 +54,10 @@ const overlayUtils = [
 	ShapeIndicatorOverlayUtil.configure({ lineWidth: 1, hintedLineWidth: 1.5 }),
 	SelectionForegroundOverlayUtil.configure({ lineWidth: 1 }),
 ]
-/** tldraw's canvas paints from its theme, not CSS, so these mirror tokens.css (--canvas-bg, --pen, --accent). */
+/**
+ * tldraw's canvas paints from its theme, not CSS, so these mirror @margin/ui's tokens.ts
+ * (--canvas-bg, --pen, --accent).
+ */
 const canvasColors = {
 	dark: {
 		background: '#141115',
