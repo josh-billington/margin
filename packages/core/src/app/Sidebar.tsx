@@ -1,9 +1,8 @@
-import { Icon, IconButton } from '@margin/ui'
+import { Button, ConfirmDialog, Icon, IconButton } from '@margin/ui'
 import './library.css'
 import type { Editor } from 'tldraw'
 import { TagsSection } from './TagsSection'
 import { PassageList } from './PassageList'
-import * as AlertDialog from '@radix-ui/react-alert-dialog'
 import { useStudySession, deleteStudy, chooseLibrary } from '../study/session'
 import { RenameStudy } from './RenameStudy'
 import { shortcutFor, titleFor } from './commands'
@@ -42,8 +41,8 @@ export function Sidebar({
 								disabled={readOnly}
 								current={currentId === study.id}
 							>
-								<AlertDialog.Root>
-									<AlertDialog.Trigger asChild>
+								<ConfirmDialog
+									trigger={
 										<IconButton
 											row
 											disabled={readOnly}
@@ -52,30 +51,13 @@ export function Sidebar({
 										>
 											<Icon name="x" size="sm" aria-hidden="true" />
 										</IconButton>
-									</AlertDialog.Trigger>
-									<AlertDialog.Portal>
-										<AlertDialog.Overlay className="dialog-overlay" />
-										<AlertDialog.Content className="dialog-panel">
-											<AlertDialog.Title>Delete “{study.title}”?</AlertDialog.Title>
-											<AlertDialog.Description>
-												Margin will delete the study file and keep a recovery copy.
-											</AlertDialog.Description>
-											<div className="dialog-actions">
-												<AlertDialog.Cancel asChild>
-													<button className="button">Cancel</button>
-												</AlertDialog.Cancel>
-												<AlertDialog.Action asChild>
-													<button
-														className="button button-danger"
-														onClick={() => void deleteStudy(study.id)}
-													>
-														Delete study
-													</button>
-												</AlertDialog.Action>
-											</div>
-										</AlertDialog.Content>
-									</AlertDialog.Portal>
-								</AlertDialog.Root>
+									}
+									title={<>Delete “{study.title}”?</>}
+									description="Margin will delete the study file and keep a recovery copy."
+									confirmLabel="Delete study"
+									danger
+									onConfirm={() => void deleteStudy(study.id)}
+								/>
 							</RenameStudy>
 						</li>
 					))}
@@ -85,10 +67,10 @@ export function Sidebar({
 			<TagsSection editor={editor} />
 			{platform.libraryFolderPicker && (
 				<div className="sidebar-library">
-					<button className="row-button" onClick={() => void chooseLibrary()}>
+					<Button variant="row" onClick={() => void chooseLibrary()}>
 						<Icon name="folder" size="md" aria-hidden="true" />
 						Library folder…{readOnly && setup === 'done' ? ' (read-only)' : ''}
-					</button>
+					</Button>
 				</div>
 			)}
 		</aside>

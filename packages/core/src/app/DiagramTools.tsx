@@ -1,7 +1,6 @@
-import { ColorChoices, Icon, IconButton } from '@margin/ui'
+import { ColorChoices, Icon, IconButton, Popover, PopoverContent, PopoverTrigger } from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
 import type { IconName } from '@margin/ui'
-import * as Popover from '@radix-ui/react-popover'
 import { useEffect, useRef, useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
@@ -50,8 +49,8 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 	}
 	const { icon, label } = choices[active ?? last]
 	return (
-		<Popover.Root open={open} onOpenChange={setOpen}>
-			<Popover.Trigger asChild>
+		<Popover open={open} onOpenChange={setOpen}>
+			<PopoverTrigger asChild>
 				<IconButton
 					label="Shapes"
 					tip={`Shapes · ${label}`}
@@ -60,61 +59,59 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 				>
 					<Icon name={icon} size="sm" />
 				</IconButton>
-			</Popover.Trigger>
-			<Popover.Portal>
-				<Popover.Content
-					aria-label="Shapes"
-					className="margin-popover diagram-popover"
-					side="top"
-					sideOffset={14}
-					onInteractOutside={() => {
-						returnToCanvas.current = false
-					}}
-					onCloseAutoFocus={(event) => {
-						if (!returnToCanvas.current) return
-						returnToCanvas.current = false
-						event.preventDefault()
-						editor?.focus()
-					}}
-				>
-					<div className="diagram-choices" role="group" aria-label="Diagram tools">
-						{tools.map((tool) => {
-							const { label, shortcut, icon } = choices[tool]
-							return (
-								<button
-									key={tool}
-									type="button"
-									aria-pressed={tool === (active ?? last)}
-									aria-keyshortcuts={shortcut}
-									onClick={() => {
-										if (!editor) return
-										chooseDiagramTool({ editor, tool })
-										setLast(tool)
-										returnToCanvas.current = true
-										setOpen(false)
-									}}
-								>
-									<Icon name={icon} size="sm" />
-									{label}
-									<kbd aria-hidden="true">{shortcut}</kbd>
-								</button>
-							)
-						})}
+			</PopoverTrigger>
+			<PopoverContent
+				aria-label="Shapes"
+				className="diagram-popover"
+				side="top"
+				sideOffset={14}
+				onInteractOutside={() => {
+					returnToCanvas.current = false
+				}}
+				onCloseAutoFocus={(event) => {
+					if (!returnToCanvas.current) return
+					returnToCanvas.current = false
+					event.preventDefault()
+					editor?.focus()
+				}}
+			>
+				<div className="diagram-choices" role="group" aria-label="Diagram tools">
+					{tools.map((tool) => {
+						const { label, shortcut, icon } = choices[tool]
+						return (
+							<button
+								key={tool}
+								type="button"
+								aria-pressed={tool === (active ?? last)}
+								aria-keyshortcuts={shortcut}
+								onClick={() => {
+									if (!editor) return
+									chooseDiagramTool({ editor, tool })
+									setLast(tool)
+									returnToCanvas.current = true
+									setOpen(false)
+								}}
+							>
+								<Icon name={icon} size="sm" />
+								{label}
+								<kbd aria-hidden="true">{shortcut}</kbd>
+							</button>
+						)
+					})}
+				</div>
+				{!!selection?.length && (
+					<div className="diagram-colour">
+						<span>Colour</span>
+						<ColorChoices
+							colors={paletteColorSchema.options}
+							label="Shape colour"
+							value={colour === 'ink' ? null : colour}
+							onChange={recolour}
+							ink={{ pressed: colour === 'ink', onClick: () => recolour('ink') }}
+						/>
 					</div>
-					{!!selection?.length && (
-						<div className="diagram-colour">
-							<span>Colour</span>
-							<ColorChoices
-								colors={paletteColorSchema.options}
-								label="Shape colour"
-								value={colour === 'ink' ? null : colour}
-								onChange={recolour}
-								ink={{ pressed: colour === 'ink', onClick: () => recolour('ink') }}
-							/>
-						</div>
-					)}
-				</Popover.Content>
-			</Popover.Portal>
-		</Popover.Root>
+				)}
+			</PopoverContent>
+		</Popover>
 	)
 }

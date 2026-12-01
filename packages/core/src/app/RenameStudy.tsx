@@ -1,4 +1,4 @@
-import { Icon, IconButton } from '@margin/ui'
+import { Button, Icon, IconButton, TextField } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { openStudy, renameStudy, useStudySession } from '../study/session'
@@ -50,9 +50,9 @@ export function RenameStudy({
 	)
 	return (
 		<>
-			<button
+			<Button
 				ref={titleButton}
-				className="row-button"
+				variant="row"
 				hidden={editing}
 				aria-current={current ? 'page' : undefined}
 				onClick={() => void openStudy(id)}
@@ -66,12 +66,12 @@ export function RenameStudy({
 				}}
 			>
 				{title}
-			</button>
+			</Button>
 			{editing && (
-				<input
+				<TextField
 					ref={titleInput}
 					autoFocus
-					className="field study-title-input"
+					className="study-title-input"
 					aria-label="New study title"
 					value={value}
 					disabled={disabled}
