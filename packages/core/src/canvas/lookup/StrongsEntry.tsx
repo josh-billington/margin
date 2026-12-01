@@ -1,7 +1,8 @@
-import { Button } from '@margin/ui'
+import { Button, cx } from '@margin/ui'
 import { useState } from 'react'
 import type { DictionaryBodyProps } from './dictionaries'
 import { tidy, withReferences } from './references'
+import { lookupCollapsed, lookupDefinition, lookupFacts } from './LookupPopover.css'
 
 /** Renderings longer than this collapse to two lines with a "Show all" toggle. */
 const RENDERINGS_FIT = 90
@@ -20,18 +21,18 @@ export function StrongsEntry({ entry, follow }: DictionaryBodyProps) {
 	const long = !!parts && parts.renderings.length > RENDERINGS_FIT
 	return (
 		<>
-			<p className="lookup-definition">
+			<p className={lookupDefinition}>
 				{entry.definition
 					? withReferences(tidy(entry.definition), follow)
 					: 'This dictionary has no definition for this word.'}
 			</p>
 			{(parts?.renderings || entry.derivation || parts?.related) && (
-				<dl className="lookup-facts">
+				<dl className={cx(lookupFacts, 'lookup-facts')}>
 					{parts?.renderings && (
 						<>
 							<dt>KJV</dt>
 							<dd>
-								<span className={long && !expanded ? 'lookup-collapsed' : undefined}>
+								<span className={long && !expanded ? lookupCollapsed : undefined}>
 									{parts.renderings}
 								</span>
 								{long && (

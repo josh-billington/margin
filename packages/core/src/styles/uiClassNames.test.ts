@@ -156,6 +156,14 @@ function selectors(css: string) {
 	return found
 }
 
+/** The selectors of a `.css.ts` file: its string literals (`${…}` holes kept), split at commas. Only
+ * those naming a ui class are kept, so values and import paths drop out. */
+function styleSelectors(code: string) {
+	return [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)]
+		.flatMap(([, , body]) => splitList(body!))
+		.map((selector) => selector.replace(/\s+/g, ' ').trim())
+}
+
 const classesIn = (selector: string) =>
 	[...selector.matchAll(/\.([a-zA-Z][\w-]*)/g)].map(([, name]) => name!)
 
@@ -220,59 +228,60 @@ describe('core and ui class names', () => {
 	})
 
 	it('lists every core selector that reaches a ui class name', () => {
-		const reaching = files(src, (name) => name.endsWith('.css')).flatMap((file) =>
-			selectors(readFileSync(file, 'utf8'))
+		const reaching = files(src, (name) => /\.css(\.ts)?$/.test(name)).flatMap((file) => {
+			const code = readFileSync(file, 'utf8')
+			return (file.endsWith('.ts') ? styleSelectors(code) : selectors(code))
 				.filter((selector) => classesIn(selector).some((name) => uiClasses.has(name)))
-				.map((selector) => `${relative(src, file)}: ${selector}`),
-		)
+				.map((selector) => `${relative(src, file)}: ${selector}`)
+		})
 		// Each wins against ui's rules by specificity, or by loading after them on a tie.
 		expect(reaching).toMatchInlineSnapshot(`
 			[
-			  "app/diagram-tools.css: .margin-popover.diagram-popover",
-			  "app/library.css: .library-study-row .row-button",
-			  "app/library.css: .library-study-row:is(:hover, :focus-within) .row-button",
-			  "app/library.css: .library-lock-notice .text-button",
-			  "app/library.css: .passage-list-row > .row-icon-button",
-			  "app/library.css: .passage-list-row:is(:hover, :focus-within) > .row-icon-button",
-			  "app/library.css: .passage-list-row > .row-icon-button[data-state$='open']",
-			  "app/library.css: .passage-list-row .row-button",
-			  "app/tags.css: .tag-row > .row-icon-button",
-			  "app/tags.css: .tag-row:is(:hover, :focus-within, [aria-current='true']) > .row-icon-button",
-			  "app/tags.css: .tag-row > .row-icon-button[data-state='open']",
-			  "canvas/canvas.css: .margin-popover > div[role='group']:not(.translation-control)",
-			  "canvas/canvas.css: .margin-popover strong",
-			  "canvas/canvas.css: .margin-popover.tag-popover",
-			  "canvas/canvas.css: .margin-popover.tag-popover > div.color-choices",
-			  "canvas/canvas.css: .margin-popover.tag-popover > div.popover-tags",
-			  "canvas/canvas.css: .margin-popover.tag-popover > hr",
-			  "canvas/canvas.css: .tag-popover .popover-row .tag-name",
-			  "canvas/canvas.css: .tag-popover .color-choices",
-			  "canvas/canvas.css: .new-tag-name .field",
-			  "canvas/canvas.css: .margin-popover hr",
-			  "canvas/canvas.css: .margin-popover .translation-control",
-			  "canvas/canvas.css: .margin-popover .translation-control > .translation-change",
-			  "canvas/canvas.css: .margin-popover :is(.translation-change, .text-button, .lookup-ref):not(:disabled):is(:hover, :active)",
-			  "canvas/canvas.css: .margin-popover :is(.translation-change, .lookup-ref):not(:disabled):active",
-			  "canvas/canvas.css: .margin-popover:focus",
-			  "canvas/canvas.css: .margin-popover.lookup-popover",
-			  "canvas/canvas.css: .lookup-facts .text-button",
-			  "canvas/canvas.css: .margin-popover .lookup-ref",
-			  "canvas/canvas.css: .margin-popover .lookup-actions .icon-button",
-			  "canvas/canvas.css: .margin-popover .lookup-actions .icon-button:hover",
-			  "canvas/canvas.css: .lookup-manual .popover-action",
-			  "canvas/canvas.css: .lookup-headword > .spinner",
-			  "insertion/insert.css: .search-end .text-button",
-			  "styles/shell.css: .tooltip",
-			  "styles/shell.css: .dialog-panel",
-			  "styles/shell.css: .command-dialog",
-			  "styles/shell.css: .margin-popover:not(.lookup-popover)",
-			  "styles/shell.css: .margin-menu",
-			  "styles/shell.css: :is(.dialog-panel, .command-dialog, .margin-popover) :is(input, textarea)",
-			  "styles/shell.css: .title-bar .icon-button",
-			  "styles/shell.css: .canvas-toolbar .icon-button",
-			  "styles/shell.css: .canvas-toolbar[data-lens] .icon-button",
-			  "styles/shell.css: .setup-folder-control > .button",
-			  "styles/shell.css: .setup-panel > .dialog-actions",
+			  "app/AppShell.css.ts: .tooltip",
+			  "app/AppShell.css.ts: .dialog-panel",
+			  "app/AppShell.css.ts: .command-dialog",
+			  "app/AppShell.css.ts: .margin-popover:not(\${lookupPopover})",
+			  "app/AppShell.css.ts: .margin-menu",
+			  "app/AppShell.css.ts: :is(.dialog-panel, .command-dialog, .margin-popover) :is(input, textarea)",
+			  "app/DiagramTools.css.ts: .margin-popover\${diagramPopover}",
+			  "app/LibraryLockNotice.css.ts: \${libraryLockNotice} .text-button",
+			  "app/NewTagForm.css.ts: \${newTagName} .field",
+			  "app/PassageList.css.ts: \${passageListRow} > .row-icon-button",
+			  "app/PassageList.css.ts: \${passageListRow}:is(:hover, :focus-within) > .row-icon-button",
+			  "app/PassageList.css.ts: \${passageListRow} > .row-icon-button[data-state$='open']",
+			  "app/PassageList.css.ts: \${passageListRow} .row-button",
+			  "app/SetupDialog.css.ts: \${setupFolderControl} > .button",
+			  "app/SetupDialog.css.ts: \${setupPanel} > .dialog-actions",
+			  "app/Sidebar.css.ts: \${libraryStudyRow} .row-button",
+			  "app/Sidebar.css.ts: \${libraryStudyRow}:is(:hover, :focus-within) .row-button",
+			  "app/TagsSection.css.ts: \${tagRow} > .row-icon-button",
+			  "app/TagsSection.css.ts: \${tagRow}:is(:hover, :focus-within, [aria-current='true']) > .row-icon-button",
+			  "app/TagsSection.css.ts: \${tagRow} > .row-icon-button[data-state='open']",
+			  "app/TitleBar.css.ts: \${titleBar} .icon-button",
+			  "app/Toolbar.css.ts: \${canvasToolbar} .icon-button",
+			  "app/Toolbar.css.ts: \${canvasToolbar}[data-lens] .icon-button",
+			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover}",
+			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover} > div.color-choices",
+			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover} > div\${popoverTags}",
+			  "canvas/highlights/TagPopover.css.ts: .margin-popover\${tagPopover} > hr",
+			  "canvas/highlights/TagPopover.css.ts: \${tagPopover} .popover-row \${tagName}",
+			  "canvas/highlights/TagPopover.css.ts: \${tagPopover} .color-choices",
+			  "canvas/lookup/LookupPopover.css.ts: .margin-popover\${lookupPopover}",
+			  "canvas/lookup/LookupPopover.css.ts: \${lookupFacts} .text-button",
+			  "canvas/lookup/LookupPopover.css.ts: .margin-popover \${lookupRef}",
+			  "canvas/lookup/LookupPopover.css.ts: .margin-popover \${lookupActions} .icon-button",
+			  "canvas/lookup/LookupPopover.css.ts: .margin-popover \${lookupActions} .icon-button:hover",
+			  "canvas/lookup/LookupPopover.css.ts: \${lookupManual} .popover-action",
+			  "canvas/lookup/LookupPopover.css.ts: \${lookupHeadword} > .spinner",
+			  "canvas/popoverContent.css.ts: .margin-popover > div[role='group']:not(\${translationControl}, .color-choices, \${popoverTags})",
+			  "canvas/popoverContent.css.ts: .margin-popover strong",
+			  "canvas/popoverContent.css.ts: .margin-popover hr",
+			  "canvas/popoverContent.css.ts: .margin-popover :is(\${translationChange}, .text-button, \${lookupRef}):not(:disabled):is(:hover, :active)",
+			  "canvas/popoverContent.css.ts: .margin-popover :is(\${translationChange}, \${lookupRef}):not(:disabled):active",
+			  "canvas/popoverContent.css.ts: .margin-popover:focus",
+			  "canvas/shapes/passage/TranslationControl.css.ts: .margin-popover \${translationControl}",
+			  "canvas/shapes/passage/TranslationControl.css.ts: .margin-popover \${translationControl} > \${translationChange}",
+			  "insertion/InsertPassageDialog.css.ts: \${searchEnd} .text-button",
 			  "styles/touch.css: .margin-popover .lookup-ref",
 			  "styles/touch.css: .margin-popover .lookup-ref::before",
 			  "styles/touch.css: .margin-popover .translation-control > .translation-change",

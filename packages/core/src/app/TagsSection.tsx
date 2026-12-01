@@ -2,6 +2,7 @@ import {
 	Button,
 	ColorChoices,
 	ConfirmDialog,
+	cx,
 	Icon,
 	IconButton,
 	Popover,
@@ -12,7 +13,6 @@ import {
 	TextField,
 } from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
-import './tags.css'
 import { useEffect, useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
@@ -35,6 +35,8 @@ import {
 	useTagFocus,
 } from '../canvas/tags/tagFocus'
 import { NewTagForm } from './NewTagForm'
+import { sectionHeading } from './Sidebar.css'
+import { tagCount, tagList, tagName, tagNav, tagPick, tagRow } from './TagsSection.css'
 
 function EditTag({
 	editor,
@@ -177,7 +179,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 	const readOnly = editor.getIsReadonly()
 	return (
 		<section aria-labelledby="tags-heading">
-			<div className="section-heading">
+			<div className={sectionHeading}>
 				<h2 id="tags-heading">Tags</h2>
 				{!readOnly && (
 					<Popover open={creating} onOpenChange={setCreating}>
@@ -199,12 +201,12 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 					</Popover>
 				)}
 			</div>
-			<ul className="tag-list">
+			<ul className={tagList}>
 				{tags.map((tag) => (
-					<li key={tag.id} className="tag-row" aria-current={selected === tag.id}>
+					<li key={tag.id} className={cx(tagRow, 'tag-row')} aria-current={selected === tag.id}>
 						<Button
 							variant="row"
-							className="tag-pick"
+							className={tagPick}
 							aria-pressed={selected === tag.id}
 							aria-label={`${tag.name}. Show ${counts[tag.id] ?? 0} ${counts[tag.id] === 1 ? 'highlight' : 'highlights'}`}
 							onClick={() => {
@@ -213,9 +215,9 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 							}}
 						>
 							<Swatch color={tag.color} />
-							<span className="tag-name">{tag.name}</span>
+							<span className={tagName}>{tag.name}</span>
 							{/* A column of zeros is noise; the count appears once the tag is used. */}
-							{!!counts[tag.id] && <span className="tag-count">{counts[tag.id]}</span>}
+							{!!counts[tag.id] && <span className={tagCount}>{counts[tag.id]}</span>}
 						</Button>
 						{!readOnly && (
 							<EditTag
@@ -232,7 +234,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 				))}
 			</ul>
 			{selected && (
-				<div className="tag-nav" role="group" aria-label="Tag matches">
+				<div className={tagNav} role="group" aria-label="Tag matches">
 					<Button
 						variant="row-icon"
 						aria-label="Previous match"

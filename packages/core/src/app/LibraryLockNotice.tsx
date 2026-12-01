@@ -1,7 +1,7 @@
 import { Button, ConfirmDialog, Icon } from '@margin/ui'
-import './library.css'
 import type { LockNotice } from '@shared/ipc/contract'
 import { takeOverLibrary } from '../study/session'
+import { libraryLockNotice } from './LibraryLockNotice.css'
 
 const sinceFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -15,7 +15,7 @@ export function formatSince(since: string | null) {
 /** Read-only notice for a library locked by another computer. Takeover replaces that lock. */
 export function LibraryLockNotice({ lock }: { lock: LockNotice }) {
 	return (
-		<div className="library-lock-notice" role="status">
+		<div className={libraryLockNotice} role="status">
 			<Icon name="lock" size="md" aria-hidden="true" />
 			<p>
 				Margin can’t save changes here. {lock.host} has this library open

@@ -1,4 +1,4 @@
-import { Button, Select } from '@margin/ui'
+import { Button, cx, Select } from '@margin/ui'
 import { useRef, useState } from 'react'
 import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
@@ -13,6 +13,13 @@ import {
 } from '../../../insertion/labels'
 import type { PassageShape } from '../types'
 import { wordInkBindings } from '../../bindings/words'
+import {
+	translationChange,
+	translationControl,
+	translationCurrent,
+	translationValue,
+} from './TranslationControl.css'
+import { insertHint } from '../../../insertion/InsertPassageDialog.css'
 
 /** Unannotated blocks change translation only through the versification map, never by guessing. */
 export function TranslationControl({
@@ -80,10 +87,14 @@ export function TranslationControl({
 	}
 
 	return (
-		<div className="translation-control" role="group" aria-label="Translation">
-			<div className="translation-current">
+		<div
+			className={cx(translationControl, 'translation-control')}
+			role="group"
+			aria-label="Translation"
+		>
+			<div className={translationCurrent}>
 				<span>Translation</span>
-				<span className="translation-value">{translationNames[current].short}</span>
+				<span className={translationValue}>{translationNames[current].short}</span>
 			</div>
 			<Select
 				aria-label="Change translation to"
@@ -104,7 +115,7 @@ export function TranslationControl({
 			</Select>
 			<Button
 				variant="bare"
-				className="translation-change"
+				className={cx(translationChange, 'translation-change')}
 				disabled={!!lockReason || busy}
 				aria-describedby={lockReason ? 'translation-lock' : undefined}
 				onClick={() => void change()}
@@ -112,7 +123,7 @@ export function TranslationControl({
 				{busy ? 'Changing…' : `Change to ${translationNames[target].short}`}
 			</Button>
 			{lockReason && (
-				<small id="translation-lock" className="insert-hint">
+				<small id="translation-lock" className={cx(insertHint, 'insert-hint')}>
 					{lockReason}
 				</small>
 			)}

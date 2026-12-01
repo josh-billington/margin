@@ -1,9 +1,10 @@
-import { Icon, IconButton, TextField } from '@margin/ui'
+import { cx, Icon, IconButton, TextField } from '@margin/ui'
 import { useState } from 'react'
 import { SaveIndicator } from './SaveIndicator'
 import type { SaveState } from './SaveIndicator'
 import { runCommand, shortcutFor, titleFor } from './commands'
 import { useUiStore } from './uiStore'
+import { titleActions, titleBar, titleInput, titleLeading } from './TitleBar.css'
 
 interface TitleBarProps {
 	onRename?: (title: string) => void
@@ -19,7 +20,7 @@ function TitleField({ title, onRename }: { title: string; onRename?: (title: str
 	return (
 		<TextField
 			bare
-			className="title-input"
+			className={cx(titleInput, 'title-input')}
 			aria-label="Study title"
 			disabled={!onRename}
 			value={value}
@@ -45,8 +46,8 @@ function TitleField({ title, onRename }: { title: string; onRename?: (title: str
 export function TitleBar({ title, onRename, onRetry, onSaveCopy, saveState }: TitleBarProps) {
 	const sidebarOpen = useUiStore((state) => state.sidebarOpen)
 	return (
-		<header className="title-bar">
-			<div className="title-leading">
+		<header className={cx(titleBar, 'title-bar')}>
+			<div className={titleLeading}>
 				<IconButton
 					label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
 					shortcut={shortcutFor('sidebar.toggle')}
@@ -60,7 +61,7 @@ export function TitleBar({ title, onRename, onRetry, onSaveCopy, saveState }: Ti
 			<h1>
 				<TitleField key={title} title={title} onRename={onRename} />
 			</h1>
-			<div className="title-actions">
+			<div className={titleActions}>
 				{saveState && <SaveIndicator state={saveState} onRetry={onRetry} onSaveCopy={onSaveCopy} />}
 				<IconButton
 					label={titleFor('bible.search')}

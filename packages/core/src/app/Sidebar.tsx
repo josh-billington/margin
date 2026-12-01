@@ -1,5 +1,4 @@
-import { Button, ConfirmDialog, Icon, IconButton } from '@margin/ui'
-import './library.css'
+import { Button, ConfirmDialog, cx, Icon, IconButton } from '@margin/ui'
 import type { Editor } from 'tldraw'
 import { TagsSection } from './TagsSection'
 import { PassageList } from './PassageList'
@@ -7,6 +6,14 @@ import { useStudySession, deleteStudy, chooseLibrary } from '../study/session'
 import { RenameStudy } from './RenameStudy'
 import { shortcutFor, titleFor } from './commands'
 import { platform } from '../lib/platform'
+import {
+	libraryStudyList,
+	libraryStudyRow,
+	sectionHeading,
+	sidebar,
+	sidebarHint,
+	sidebarLibrary,
+} from './Sidebar.css'
 
 export function Sidebar({
 	onCreateStudy,
@@ -18,9 +25,9 @@ export function Sidebar({
 	const { studies, currentId, readOnly: libraryReadOnly, closing, setup } = useStudySession()
 	const readOnly = libraryReadOnly || closing
 	return (
-		<aside id="sidebar" className="sidebar" aria-label="Library">
+		<aside id="sidebar" className={sidebar} aria-label="Library">
 			<section aria-labelledby="studies-heading">
-				<div className="section-heading">
+				<div className={sectionHeading}>
 					<h2 id="studies-heading">Studies</h2>
 					<IconButton
 						label={titleFor('study.new')}
@@ -31,10 +38,10 @@ export function Sidebar({
 						<Icon name="plus" size="md" aria-hidden="true" />
 					</IconButton>
 				</div>
-				{studies.length === 0 && <p className="sidebar-hint">Your studies appear here.</p>}
-				<ul className="library-study-list">
+				{studies.length === 0 && <p className={sidebarHint}>Your studies appear here.</p>}
+				<ul className={libraryStudyList}>
 					{studies.map((study) => (
-						<li key={study.id} className="library-study-row">
+						<li key={study.id} className={cx(libraryStudyRow, 'library-study-row')}>
 							<RenameStudy
 								id={study.id}
 								title={study.title}
@@ -66,7 +73,7 @@ export function Sidebar({
 			<PassageList editor={editor} />
 			<TagsSection editor={editor} />
 			{platform.libraryFolderPicker && (
-				<div className="sidebar-library">
+				<div className={sidebarLibrary}>
 					<Button variant="row" onClick={() => void chooseLibrary()}>
 						<Icon name="folder" size="md" aria-hidden="true" />
 						Library folder…{readOnly && setup === 'done' ? ' (read-only)' : ''}

@@ -1,10 +1,21 @@
-import { Button, Dialog, DialogActions, DialogDescription, Select } from '@margin/ui'
+import { Button, cx, Dialog, DialogActions, DialogDescription, Select } from '@margin/ui'
 import { useRef, useState } from 'react'
 import { translationIdSchema } from '@shared/bible/types'
 import { translationNames, wholeBibleTranslations } from '../insertion/labels'
 import { usePrefs } from '../lib/preferences'
 import { chooseLibrary, completeSetup, useStudySession } from '../study/session'
 import { report } from '../study/state'
+import {
+	setupFolder,
+	setupFolderControl,
+	setupFolderName,
+	setupFolderText,
+	setupFootnote,
+	setupGroup,
+	setupLocation,
+	setupPanel,
+	setupRow,
+} from './SetupDialog.css'
 
 export function SetupDialog() {
 	const path = useStudySession((state) => state.libraryPath)
@@ -31,7 +42,7 @@ export function SetupDialog() {
 			onOpenChange={(open) => !open && finish()}
 			ref={panel}
 			tabIndex={-1}
-			className="setup-panel"
+			className={setupPanel}
 			aria-describedby="setup-description"
 			title="Set up Margin"
 			onOpenAutoFocus={(event) => {
@@ -49,16 +60,20 @@ export function SetupDialog() {
 				}
 			}}
 		>
-			<div className="setup-group">
-				<div className="setup-row">
+			<div className={setupGroup}>
+				<div className={setupRow}>
 					<span id="setup-folder-label">Library folder</span>
-					<div className="setup-folder-control">
-						<div className="setup-folder" title={path} aria-labelledby="setup-folder-label">
+					<div className={setupFolderControl}>
+						<div
+							className={cx(setupFolder, 'setup-folder')}
+							title={path}
+							aria-labelledby="setup-folder-label"
+						>
 							<FolderGlyph />
-							<div className="setup-folder-text">
-								<span className="setup-folder-name">{folder?.name}</span>
+							<div className={setupFolderText}>
+								<span className={setupFolderName}>{folder?.name}</span>
 								{folder?.location && (
-									<span className="setup-location">
+									<span className={setupLocation}>
 										<bdi dir="ltr">{folder.location}</bdi>
 									</span>
 								)}
@@ -69,7 +84,7 @@ export function SetupDialog() {
 						</Button>
 					</div>
 				</div>
-				<div className="setup-row">
+				<div className={setupRow}>
 					<label htmlFor="setup-translation">Default translation</label>
 					<Select
 						id="setup-translation"
@@ -94,7 +109,7 @@ export function SetupDialog() {
 					</Select>
 				</div>
 			</div>
-			<DialogDescription id="setup-description" className="setup-footnote">
+			<DialogDescription id="setup-description" className={setupFootnote}>
 				Margin saves each study as a file in this folder. To use your studies on more than one Mac,
 				choose a folder in iCloud Drive.
 			</DialogDescription>

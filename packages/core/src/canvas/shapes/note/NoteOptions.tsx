@@ -1,6 +1,7 @@
 import {
 	Button,
 	ColorChoices,
+	cx,
 	Icon,
 	Popover,
 	PopoverContent,
@@ -19,6 +20,7 @@ import { verseKey } from '../../highlights/ranges'
 import { pagePassages } from '../../tags/tagOps'
 import type { NoteShape } from '../types'
 import type { noteSizes } from './NoteShapeUtil'
+import { noteOptionsTrigger } from './NoteOptions.css'
 
 const degrees = (radians: number) => Math.round(((radians * 180) / Math.PI) * 2) / 2
 const sizeLabels = {
@@ -53,7 +55,7 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 		<Popover onOpenChange={(open) => open && setRotation(degrees(shape.rotation))}>
 			<PopoverTrigger
 				aria-label="Note options"
-				className="note-options-trigger"
+				className={cx(noteOptionsTrigger, 'note-options-trigger')}
 				onPointerDown={(e) => e.stopPropagation()}
 			>
 				<Icon name="ellipsis" size="lg" aria-hidden="true" />

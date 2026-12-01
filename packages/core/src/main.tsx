@@ -1,8 +1,10 @@
 // The tokens (a vanilla-extract theme) before every stylesheet that reads them, then the control
-// styles, which core's CSS overrides by coming after them.
+// styles, which core's CSS overrides by coming after them: the plain stylesheets (the reset,
+// tldraw's, @margin/ui's element defaults), then core's own `.css.ts` files.
 import '@margin/ui/styles/theme.css.ts'
 import '@margin/ui/styles/components.ts'
 import './styles/index.css'
+import './styles/components'
 import touchStyles from './styles/touch.css?inline'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

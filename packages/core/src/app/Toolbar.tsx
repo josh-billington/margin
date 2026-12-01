@@ -1,4 +1,4 @@
-import { Icon, IconButton } from '@margin/ui'
+import { cx, Icon, IconButton } from '@margin/ui'
 import { EASINGS, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { runCommand, shortcutFor, titleFor } from './commands'
@@ -9,6 +9,7 @@ import { platform } from '../lib/platform'
 import { DrawTool } from '../canvas/ink/tools'
 import { DiagramTools } from './DiagramTools'
 import { useToolbarGlass } from './toolbarGlass'
+import { canvasToolbar, toolbarDivider, zoomButton } from './Toolbar.css'
 
 // Clicks animate so the reader keeps their place; ⌘+ / ⌘− stay instant.
 const zoomMotion = () =>
@@ -29,7 +30,7 @@ export function Toolbar({ editor }: ToolbarProps) {
 	return (
 		<div
 			ref={glass.ref}
-			className="canvas-toolbar"
+			className={cx(canvasToolbar, 'canvas-toolbar')}
 			role="toolbar"
 			aria-label="Canvas tools"
 			{...glass.props}
@@ -97,11 +98,11 @@ export function Toolbar({ editor }: ToolbarProps) {
 			>
 				<Icon name="tag" size="lg" />
 			</IconButton>
-			<span className="toolbar-divider" aria-hidden="true" />
+			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
 			<IconButton label={titleFor('passage.add')} onClick={() => runCommand('passage.add')}>
 				<Icon name="book-open" size="lg" />
 			</IconButton>
-			<span className="toolbar-divider" aria-hidden="true" />
+			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
 			{menuCommands && (
 				<>
 					<IconButton
@@ -118,7 +119,7 @@ export function Toolbar({ editor }: ToolbarProps) {
 					>
 						<Icon name="redo-2" size="lg" />
 					</IconButton>
-					<span className="toolbar-divider" aria-hidden="true" />
+					<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
 				</>
 			)}
 			<IconButton
@@ -132,7 +133,7 @@ export function Toolbar({ editor }: ToolbarProps) {
 			<IconButton
 				label={titleFor('view.actualSize')}
 				shortcut={shortcutFor('view.actualSize')}
-				className="zoom-button"
+				className={cx(zoomButton, 'zoom-button')}
 				onClick={() => editor?.resetZoom(undefined, zoomMotion())}
 			>
 				{zoom}%

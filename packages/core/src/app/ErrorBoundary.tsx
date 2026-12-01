@@ -1,6 +1,7 @@
-import { Button } from '@margin/ui'
+import { Button, cx } from '@margin/ui'
 import { Component } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
+import { renderError } from './ErrorBoundary.css'
 
 export class ErrorBoundary extends Component<
 	{ children: ReactNode; message: string; className?: string },
@@ -16,7 +17,7 @@ export class ErrorBoundary extends Component<
 	render() {
 		if (!this.state.failed) return this.props.children
 		return (
-			<div className={`render-error ${this.props.className ?? ''}`} role="alert">
+			<div className={cx(renderError, this.props.className)} role="alert">
 				<p>{this.props.message}</p>
 				<Button onClick={() => this.setState({ failed: false })}>Try again</Button>
 			</div>

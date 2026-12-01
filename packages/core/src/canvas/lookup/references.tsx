@@ -1,5 +1,6 @@
-import { Button } from '@margin/ui'
+import { Button, cx } from '@margin/ui'
 import type { ReactNode } from 'react'
+import { lookupRef } from './LookupPopover.css'
 
 /** A Strong's reference in dictionary text, with its optional lemma: "H3050 (יָהּ)". */
 const REFERENCE = /\b([HG])0*([1-9]\d*)(?:\s*\(([^)]+)\))?/g
@@ -16,7 +17,12 @@ export function withReferences(text: string, open: (id: string) => void): ReactN
 		const id = letter + digits
 		if (match.index > last) parts.push(text.slice(last, match.index))
 		parts.push(
-			<Button key={match.index} variant="bare" className="lookup-ref" onClick={() => open(id)}>
+			<Button
+				key={match.index}
+				variant="bare"
+				className={cx(lookupRef, 'lookup-ref')}
+				onClick={() => open(id)}
+			>
 				{id}
 				{lemma && (
 					<span lang={letter === 'H' ? 'he' : 'grc'} dir="auto">

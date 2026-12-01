@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties } from 'react'
 import type { Platform } from '@shared/ipc/contract'
 import { LENS_SHIFT, lensField } from './lensField'
+import { cx } from '@margin/ui'
+import { toolbarLensDefs } from './Toolbar.css'
 
 /*
  * Experiment, on by default: the floating canvas toolbar as refractive glass. An SVG lens
@@ -109,7 +111,12 @@ export function useToolbarGlass() {
 		: {}
 	const defs =
 		on && lens ? (
-			<svg className="toolbar-lens-defs" aria-hidden="true" width="0" height="0">
+			<svg
+				className={cx(toolbarLensDefs, 'toolbar-lens-defs')}
+				aria-hidden="true"
+				width="0"
+				height="0"
+			>
 				<filter
 					id={lens.id}
 					x="0"

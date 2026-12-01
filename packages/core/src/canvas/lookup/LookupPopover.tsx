@@ -1,5 +1,6 @@
 import {
 	Button,
+	cx,
 	Icon,
 	Popover,
 	PopoverAnchor,
@@ -26,6 +27,26 @@ import { useBdb } from './useBdb'
 import type { TagRequest } from '../highlights/tagging'
 import type { PassageShape } from '../shapes/types'
 import { wordKey } from '../highlights/ranges'
+import { lookupError } from '../../app/ErrorBoundary.css'
+import {
+	lookupActions,
+	lookupBack,
+	lookupBody,
+	lookupChoices,
+	lookupDictionaries,
+	lookupEnglish,
+	lookupHeader,
+	lookupHeadword,
+	lookupId,
+	lookupLoading,
+	lookupMuted,
+	lookupPopover,
+	lookupSource,
+	lookupSubtitle,
+	lookupSupplied,
+	lookupTarget,
+	lookupTransliteration,
+} from './LookupPopover.css'
 
 function wordElement(editor: Editor, passageId: string, target: WordTarget) {
 	return [...editor.getContainer().querySelectorAll<HTMLElement>('[data-word]')].find(
@@ -39,7 +60,7 @@ function wordElement(editor: Editor, passageId: string, target: WordTarget) {
 
 export function LookupOverlay() {
 	return (
-		<ErrorBoundary message="Margin couldn’t display the word lookup." className="lookup-error">
+		<ErrorBoundary message="Margin couldn’t display the word lookup." className={lookupError}>
 			<LookupContent />
 		</ErrorBoundary>
 	)
@@ -113,8 +134,8 @@ function LookupPopover({
 		const check = () => {
 			const element = wordElement(editor, shape.id, currentTarget.current)
 			if (element !== marked) {
-				marked?.classList.remove('lookup-target')
-				element?.classList.add('lookup-target')
+				marked?.classList.remove(lookupTarget)
+				element?.classList.add(lookupTarget)
 				marked = element ?? null
 			}
 			const rect = element?.getBoundingClientRect()
@@ -133,7 +154,7 @@ function LookupPopover({
 		frame = requestAnimationFrame(check)
 		return () => {
 			cancelAnimationFrame(frame)
-			marked?.classList.remove('lookup-target')
+			marked?.classList.remove(lookupTarget)
 		}
 	}, [editor, shape.id, collisionPadding])
 	const lookup = async (id: string, from?: LexiconEntry) => {
@@ -245,7 +266,7 @@ function LookupPopover({
 		>
 			<PopoverAnchor virtualRef={anchor} />
 			<PopoverContent
-				className="lookup-popover"
+				className={lookupPopover}
 				side="bottom"
 				align="start"
 				sideOffset={8}
@@ -262,11 +283,11 @@ function LookupPopover({
 					closeRef.current()
 				}}
 			>
-				<header className="lookup-header">
+				<header className={lookupHeader}>
 					{entry ? (
 						<>
 							{(previous || canGoBack) && (
-								<Button variant="bare" className="lookup-back" onClick={back}>
+								<Button variant="bare" className={lookupBack} onClick={back}>
 									<Icon name="chevron-left" size="sm" />
 									{previous ? (
 										<span lang={previous.id.startsWith('H') ? 'he' : 'grc'} dir="auto">
@@ -277,24 +298,22 @@ function LookupPopover({
 									)}
 								</Button>
 							)}
-							<div className="lookup-headword">
+							<div className={lookupHeadword}>
 								<span lang={hebrew ? 'he' : 'grc'} dir={hebrew ? 'rtl' : 'ltr'}>
 									{entry.lemma}
 								</span>
 								{busy ? (
 									<Spinner label="Looking up word" />
 								) : (
-									<span className="lookup-id">{entry.id}</span>
+									<span className={lookupId}>{entry.id}</span>
 								)}
 							</div>
-							<div className="lookup-subtitle">
-								<span className="lookup-transliteration">{entry.transliteration}</span>
+							<div className={lookupSubtitle}>
+								<span className={lookupTransliteration}>{entry.transliteration}</span>
 								{english && !previous && (
-									<span className="lookup-muted">
+									<span className={lookupMuted}>
 										{' · translated '}
-										<span
-											className={supplied ? 'lookup-english lookup-supplied' : 'lookup-english'}
-										>
+										<span className={supplied ? cx(lookupEnglish, lookupSupplied) : lookupEnglish}>
 											{english}
 										</span>
 									</span>
@@ -307,7 +326,7 @@ function LookupPopover({
 				</header>
 				{hebrew && (
 					<Segmented
-						className="lookup-dictionaries"
+						className={cx(lookupDictionaries, 'lookup-dictionaries')}
 						label="Dictionary"
 						options={dictionaries.map(({ id, label }) => ({ value: id, label }))}
 						value={dictionary}
@@ -317,9 +336,9 @@ function LookupPopover({
 						}}
 					/>
 				)}
-				<div ref={body} className="lookup-body" aria-busy={busy || (dictionary === 'bdb' && !bdb)}>
+				<div ref={body} className={lookupBody} aria-busy={busy || (dictionary === 'bdb' && !bdb)}>
 					{busy && !entry && (
-						<div className="lookup-loading">
+						<div className={lookupLoading}>
 							<Spinner label="Looking up word" />
 						</div>
 					)}
@@ -328,7 +347,7 @@ function LookupPopover({
 						dictionary === 'strongs' ? (
 							<StrongsEntry key={entry.id} entry={entry} follow={follow} />
 						) : !bdb ? (
-							<div className="lookup-loading">
+							<div className={lookupLoading}>
 								<Spinner label="Loading BDB" />
 							</div>
 						) : bdb.kind === 'error' ? (
@@ -347,7 +366,7 @@ function LookupPopover({
 						!busy && (
 							<>
 								{choices.length ? (
-									<div className="lookup-choices" aria-label="Source words">
+									<div className={lookupChoices} aria-label="Source words">
 										{choices.map(({ span, id }, index) => (
 											<Button
 												variant="bare"
@@ -358,7 +377,7 @@ function LookupPopover({
 												}}
 											>
 												<span>{span.text}</span>
-												<span className="lookup-muted">{id} · Strong’s</span>
+												<span className={lookupMuted}>{id} · Strong’s</span>
 											</Button>
 										))}
 									</div>
@@ -376,8 +395,8 @@ function LookupPopover({
 					)}
 				</div>
 				{entry && (
-					<footer className="lookup-actions">
-						<span className="lookup-source">
+					<footer className={lookupActions}>
+						<span className={lookupSource}>
 							{dictionary === 'bdb' ? bdbName : dictionaryName(entry)}
 						</span>
 						<Button

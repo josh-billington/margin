@@ -1,4 +1,4 @@
-import { Button, Spinner } from '@margin/ui'
+import { Button, cx, Spinner } from '@margin/ui'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, RefObject } from 'react'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
@@ -8,6 +8,17 @@ import type { BibleSearchHit } from '@shared/bible/search'
 import type { BookId, TranslationId } from '@shared/bible/types'
 import { formatRange, translationNames } from './labels'
 import type { SearchList } from './useBibleSearch'
+import {
+	searchEnd,
+	searchGroupHeading,
+	searchHit,
+	searchHitRef,
+	searchHitText,
+	searchResults,
+	searchRow,
+	searchRows,
+	searchSection,
+} from './InsertPassageDialog.css'
 
 function VerseSnippet({ text, matches }: BibleSearchHit) {
 	let offset = 0
@@ -167,7 +178,7 @@ const HitRow = memo(function HitRow({
 			aria-setsize={setSize}
 			aria-posinset={index + 1}
 			data-active={active}
-			className="search-row search-hit"
+			className={cx(searchRow, 'search-row', searchHit, 'search-hit')}
 			style={{ transform: `translateY(${start}px)` }}
 			onMouseDown={(event) => event.preventDefault()}
 			onClick={(event) =>
@@ -178,11 +189,11 @@ const HitRow = memo(function HitRow({
 			}
 			onDoubleClick={() => onPick({ index, kind: 'add' })}
 		>
-			<span className="search-hit-ref">
+			<span className={cx(searchHitRef, 'search-hit-ref')}>
 				{formatRange({ start: hit.ref, end: hit.ref })}
 				{translation && <span> · {translation}</span>}
 			</span>{' '}
-			<span className="search-hit-text">
+			<span className={cx(searchHitText, 'search-hit-text')}>
 				<VerseSnippet {...hit} />
 			</span>
 		</div>
@@ -366,7 +377,7 @@ function SearchRows({
 	}
 
 	return (
-		<div className="search-rows" style={{ height: virtualizer.getTotalSize() }}>
+		<div className={searchRows} style={{ height: virtualizer.getTotalSize() }}>
 			{items.map((item) => {
 				const row = rows[item.index]
 				if (row?.kind === 'hit') {
@@ -398,7 +409,7 @@ function SearchRows({
 							key={item.key}
 							ref={virtualizer.measureElement}
 							data-index={item.index}
-							className="search-row search-group-heading"
+							className={cx(searchRow, 'search-row', searchGroupHeading, 'search-group-heading')}
 							data-placeholder=""
 							role="presentation"
 							aria-hidden="true"
@@ -412,7 +423,7 @@ function SearchRows({
 						key={item.key}
 						ref={virtualizer.measureElement}
 						data-index={item.index}
-						className="search-row search-end"
+						className={cx(searchRow, 'search-row', searchEnd)}
 						role="none"
 						style={{ transform: `translateY(${item.start}px)` }}
 					>
@@ -442,11 +453,14 @@ function SearchRows({
 				return (
 					<div
 						key={`section:${row.book}`}
-						className="search-section"
+						className={searchSection}
 						aria-hidden="true"
 						style={{ top: top.start, height: bottom.end - top.start }}
 					>
-						<div className="search-group-heading" onMouseDown={(event) => event.preventDefault()}>
+						<div
+							className={cx(searchGroupHeading, 'search-group-heading')}
+							onMouseDown={(event) => event.preventDefault()}
+						>
 							<Heading book={row.book} total={row.total} />
 						</div>
 					</div>
@@ -496,7 +510,7 @@ export function BibleSearchResults({
 			aria-busy={busy}
 			aria-activedescendant={open ? searchOptionId(active) : undefined}
 			tabIndex={open ? 0 : -1}
-			className="search-results"
+			className={searchResults}
 			data-open={open}
 			onKeyDown={onKeyDown}
 		>

@@ -2,6 +2,7 @@ import { Button, ColorChoices, TextField } from '@margin/ui'
 import { paletteColorSchema } from '@shared/study/types'
 import { useState } from 'react'
 import type { PaletteColor } from '@shared/study/types'
+import { newTagCompact, newTagName } from './NewTagForm.css'
 
 /**
  * The one form for making a tag: a name field, the colour swatches, and a primary button.
@@ -36,7 +37,7 @@ export function NewTagForm({
 	)
 	return (
 		<form
-			className={`new-tag-form new-tag-${layout}`}
+			className={layout === 'compact' ? newTagCompact : undefined}
 			onSubmit={(event) => {
 				event.preventDefault()
 				if (!name.trim()) return
@@ -45,7 +46,7 @@ export function NewTagForm({
 			}}
 		>
 			{layout === 'compact' ? (
-				<div className="new-tag-name">
+				<div className={newTagName}>
 					{field}
 					{submit}
 				</div>

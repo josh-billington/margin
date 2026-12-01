@@ -5,6 +5,7 @@ import { shortcutsSuppressed } from '../shortcutContext'
 import { moveCamera } from '../focus/actions'
 import { fitZoom, minReadableZoom } from '../focus/camera'
 import { setArrival } from '../shapes/passage/arrival'
+import { wordAnchorPreview } from '../shapes/passage/PassageComponent.css'
 import { installShortcuts, shortcutContext } from './shortcuts'
 import { noteFromSelection } from './noteFromSelection'
 import { chooseDiagramTool, diagramToolForKey, isDiagramShape } from '../diagrams/tools'
@@ -161,7 +162,7 @@ const TOOLBAR_CLEARANCE = 72
 export function installCanvasCommands(editor: Editor) {
 	let preview: HTMLElement | undefined
 	const clearPreview = () => {
-		preview?.classList.remove('word-anchor-preview')
+		preview?.classList.remove(wordAnchorPreview, 'word-anchor-preview')
 		preview = undefined
 	}
 	const onPointerMove = (event: PointerEvent) => {
@@ -173,7 +174,7 @@ export function installCanvasCommands(editor: Editor) {
 				.find((e) => e && editor.getContainer().contains(e))
 			if (word) {
 				preview = word
-				preview.classList.add('word-anchor-preview')
+				preview.classList.add(wordAnchorPreview, 'word-anchor-preview')
 			}
 		}
 	}
@@ -252,6 +253,6 @@ export function installCanvasCommands(editor: Editor) {
 		window.removeEventListener('pointerup', clearPreview, true)
 		window.removeEventListener('pointercancel', clearPreview, true)
 		stopToolWatch()
-		preview?.classList.remove('word-anchor-preview')
+		preview?.classList.remove(wordAnchorPreview, 'word-anchor-preview')
 	}
 }

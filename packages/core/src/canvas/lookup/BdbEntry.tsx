@@ -8,13 +8,34 @@ import {
 	type BdbSense,
 } from '@shared/lexicon/bdb'
 import { withReferences } from './references'
+import {
+	lookupBdbDef,
+	lookupBdbHeading,
+	lookupBdbHebrew,
+	lookupBdbMeta,
+	lookupBdbRef,
+	lookupBdbSection,
+	lookupBdbText,
+	lookupSenseInline,
+	lookupSenseLabel,
+	lookupSenseNumber,
+	lookupSenses,
+	lookupSenseStem,
+} from './LookupPopover.css'
+
+const segmentClass = {
+	def: lookupBdbDef,
+	hebrew: lookupBdbHebrew,
+	ref: lookupBdbRef,
+	text: lookupBdbText,
+} satisfies Record<BdbSegment['kind'], string>
 
 function Segments({ text, follow }: { text: BdbSegment[]; follow: (id: string) => void }) {
 	return text.map((segment, index) => (
 		<span key={index}>
 			{bdbSegmentSeparator({ previous: text[index - 1], segment })}
 			<span
-				className={`lookup-bdb-${segment.kind}`}
+				className={segmentClass[segment.kind]}
 				lang={segment.kind === 'hebrew' ? 'he' : undefined}
 				dir={segment.kind === 'hebrew' ? 'auto' : undefined}
 			>
@@ -27,10 +48,10 @@ function Segments({ text, follow }: { text: BdbSegment[]; follow: (id: string) =
 }
 function InlineSenses({ senses, follow }: { senses: BdbSense[]; follow: (id: string) => void }) {
 	return senses.map((sense, index) => (
-		<span key={index} className="lookup-sense-inline">
+		<span key={index} className={lookupSenseInline}>
 			{index > 0 && '; '}
-			<span className="lookup-sense-number">{bdbMarker({ sense, index })}.</span>{' '}
-			{sense.label && <span className="lookup-sense-label">{sense.label} </span>}
+			<span className={lookupSenseNumber}>{bdbMarker({ sense, index })}.</span>{' '}
+			{sense.label && <span className={lookupSenseLabel}>{sense.label} </span>}
 			<Segments text={sense.text} follow={follow} />
 			{sense.senses.length > 0 && (
 				<>
@@ -52,15 +73,15 @@ function Senses({
 	depth?: number
 }) {
 	return (
-		<ol className="lookup-senses" role="list">
+		<ol className={lookupSenses} role="list">
 			{senses.map((sense, index) => {
 				const stem = depth === 0 && !!sense.label
 				const inline = depth >= 2 && sense.senses.length > 0
 				return (
-					<li key={index} className={stem ? 'lookup-sense-stem' : undefined}>
-						{!stem && <span className="lookup-sense-number">{bdbMarker({ sense, index })}.</span>}
+					<li key={index} className={stem ? lookupSenseStem : undefined}>
+						{!stem && <span className={lookupSenseNumber}>{bdbMarker({ sense, index })}.</span>}
 						<div>
-							{sense.label && <div className="lookup-sense-label">{sense.label}</div>}
+							{sense.label && <div className={lookupSenseLabel}>{sense.label}</div>}
 							{(sense.text.length > 0 || inline) && (
 								<div>
 									<Segments text={sense.text} follow={follow} />
@@ -93,10 +114,10 @@ export function BdbDefinition({
 	return entries.map((entry) => {
 		const metadata = bdbMetadata(entry)
 		return (
-			<section className="lookup-bdb-section" key={entry.id}>
-				<h3 className="lookup-bdb-heading">
+			<section className={lookupBdbSection} key={entry.id}>
+				<h3 className={lookupBdbHeading}>
 					{entry.gloss || entry.lemma}
-					{metadata && <span className="lookup-bdb-meta"> {metadata}</span>}
+					{metadata && <span className={lookupBdbMeta}> {metadata}</span>}
 				</h3>
 				<Senses senses={bdbDisplaySenses(entry)} follow={follow} />
 			</section>
