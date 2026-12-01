@@ -1,3 +1,4 @@
+import { Select } from '@margin/ui'
 import { useRef, useState } from 'react'
 import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
@@ -84,8 +85,7 @@ export function TranslationControl({
 				<span>Translation</span>
 				<span className="translation-value">{translationNames[current].short}</span>
 			</div>
-			<select
-				className="field"
+			<Select
 				aria-label="Change translation to"
 				value={target}
 				disabled={!!lockReason || busy}
@@ -101,7 +101,7 @@ export function TranslationControl({
 							{translationNames[id].short}
 						</option>
 					))}
-			</select>
+			</Select>
 			<button
 				type="button"
 				className="translation-change"

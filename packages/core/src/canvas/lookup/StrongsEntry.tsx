@@ -1,3 +1,4 @@
+import { Button } from '@margin/ui'
 import { useState } from 'react'
 import type { DictionaryBodyProps } from './dictionaries'
 import { tidy, withReferences } from './references'
@@ -34,13 +35,13 @@ export function StrongsEntry({ entry, follow }: DictionaryBodyProps) {
 									{parts.renderings}
 								</span>
 								{long && (
-									<button
-										className="text-button"
+									<Button
+										variant="text"
 										aria-expanded={expanded}
 										onClick={() => setExpanded(!expanded)}
 									>
 										{expanded ? 'Show less' : 'Show all'}
-									</button>
+									</Button>
 								)}
 							</dd>
 						</>

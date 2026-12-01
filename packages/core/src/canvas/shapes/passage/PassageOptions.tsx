@@ -1,5 +1,4 @@
-import { Slider } from '@margin/ui'
-import * as Popover from '@radix-ui/react-popover'
+import { Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useValue } from 'tldraw'
@@ -46,75 +45,71 @@ export function PassageOptions({
 		[editor, shape.id, shape.props.highlights],
 	)
 	return (
-		<Popover.Root open={open} onOpenChange={onOpenChange}>
-			<Popover.Anchor asChild>
+		<Popover open={open} onOpenChange={onOpenChange}>
+			<PopoverAnchor asChild>
 				<span className="passage-header-actions">{children}</span>
-			</Popover.Anchor>
-			<Popover.Portal>
-				<Popover.Content
-					className="margin-popover"
-					aria-label={`Options for ${title}`}
-					align="end"
-					sideOffset={4}
-					tabIndex={-1}
-					// Focus the panel itself so no control wears a focus ring it did not ask for.
-					onOpenAutoFocus={(e) => {
-						e.preventDefault()
-						;(e.currentTarget as HTMLElement | null)?.focus()
-					}}
-					onPointerDown={(e) => e.stopPropagation()}
-				>
-					<TranslationControl editor={editor} shape={shape} lockReason={lockReason} />
-					<label>
-						Layout
-						<select
-							className="field"
-							value={shape.props.layout}
-							onChange={(e) =>
-								update({ layout: e.target.value === 'flow' ? 'flow' : 'verse-per-line' })
-							}
-						>
-							<option value="flow">Paragraphs</option>
-							<option value="verse-per-line">One verse per line</option>
-						</select>
-					</label>
-					<label>
-						<input
-							type="checkbox"
-							checked={shape.props.showVerseNumbers}
-							onChange={(e) => update({ showVerseNumbers: e.target.checked })}
-						/>
-						Verse numbers
-					</label>
-					<label>
-						<input
-							type="checkbox"
-							checked={shape.props.showSuppliedWordItalics}
-							onChange={(e) => update({ showSuppliedWordItalics: e.target.checked })}
-						/>
-						Italicize words added in translation
-					</label>
-					<Slider
-						label="Text size"
-						value={shape.props.fontScale}
-						format={(scale) => `${Math.round(scale * 100)}%`}
-						min={0.6}
-						max={2}
-						step={0.1}
-						onChange={(fontScale) => {
-							if (!sizing.current) editor.markHistoryStoppingPoint('text size')
-							sizing.current = true
-							editor.updateShape({ id: shape.id, type: 'passage', props: { fontScale } })
-						}}
-						onCommit={() => {
-							sizing.current = false
-						}}
+			</PopoverAnchor>
+			<PopoverContent
+				aria-label={`Options for ${title}`}
+				align="end"
+				sideOffset={4}
+				tabIndex={-1}
+				// Focus the panel itself so no control wears a focus ring it did not ask for.
+				onOpenAutoFocus={(e) => {
+					e.preventDefault()
+					;(e.currentTarget as HTMLElement | null)?.focus()
+				}}
+				onPointerDown={(e) => e.stopPropagation()}
+			>
+				<TranslationControl editor={editor} shape={shape} lockReason={lockReason} />
+				<label>
+					Layout
+					<Select
+						value={shape.props.layout}
+						onChange={(e) =>
+							update({ layout: e.target.value === 'flow' ? 'flow' : 'verse-per-line' })
+						}
+					>
+						<option value="flow">Paragraphs</option>
+						<option value="verse-per-line">One verse per line</option>
+					</Select>
+				</label>
+				<label>
+					<input
+						type="checkbox"
+						checked={shape.props.showVerseNumbers}
+						onChange={(e) => update({ showVerseNumbers: e.target.checked })}
 					/>
-					<button className="popover-action" onClick={tagSelection}>
-						Tag selected words
-					</button>
-				</Popover.Content>
-			</Popover.Portal>
-		</Popover.Root>
+					Verse numbers
+				</label>
+				<label>
+					<input
+						type="checkbox"
+						checked={shape.props.showSuppliedWordItalics}
+						onChange={(e) => update({ showSuppliedWordItalics: e.target.checked })}
+					/>
+					Italicize words added in translation
+				</label>
+				<Slider
+					label="Text size"
+					value={shape.props.fontScale}
+					format={(scale) => `${Math.round(scale * 100)}%`}
+					min={0.6}
+					max={2}
+					step={0.1}
+					onChange={(fontScale) => {
+						if (!sizing.current) editor.markHistoryStoppingPoint('text size')
+						sizing.current = true
+						editor.updateShape({ id: shape.id, type: 'passage', props: { fontScale } })
+					}}
+					onCommit={() => {
+						sizing.current = false
+					}}
+				/>
+				<button className="popover-action" onClick={tagSelection}>
+					Tag selected words
+				</button>
+			</PopoverContent>
+		</Popover>
 	)
 }

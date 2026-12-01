@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import * as Popover from '@radix-ui/react-popover'
 import { ulid } from 'ulid'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
@@ -12,7 +11,14 @@ import type { Paint } from './ranges'
 import { paintRange } from './applyHighlight'
 import { setHighlightColor } from './highlightColor'
 import { NewTagForm } from '../../app/NewTagForm'
-import { ColorChoices, Icon, usePopoverMotion } from '@margin/ui'
+import {
+	ColorChoices,
+	Icon,
+	Popover,
+	PopoverAnchor,
+	PopoverContent,
+	usePopoverMotion,
+} from '@margin/ui'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
@@ -126,87 +132,85 @@ export function TagPopover({
 		apply({ color })
 	}
 	return (
-		<Popover.Root
+		<Popover
 			open
 			onOpenChange={(open) => {
 				if (!open) motion.requestClose()
 			}}
 		>
 			{/* A virtual anchor: a fixed element inside the transformed shape would be offset by the camera. */}
-			<Popover.Anchor virtualRef={anchor} />
-			<Popover.Portal>
-				<Popover.Content
-					{...motion.contentProps}
-					className="margin-popover tag-popover"
-					side="bottom"
-					align="start"
-					sideOffset={8}
-					collisionPadding={collisionPadding}
-					onPointerDown={(e) => e.stopPropagation()}
-					onKeyDown={stepRows}
-					onOpenAutoFocus={(e) => {
-						e.preventDefault()
-						;(firstRow.current ?? newTagRow.current)?.focus()
-					}}
-					// Escape first folds the name field back into its row; the next one closes.
-					onEscapeKeyDown={(e) => {
-						if (!creating) return
-						e.preventDefault()
-						collapsedByKey.current = true
-						setCreating(false)
-					}}
-					aria-label={existing ? 'Highlight' : 'Tag selected words'}
-				>
-					<ColorChoices
-						colors={paletteColorSchema.options}
-						label="Highlight colour"
-						value={existing?.color ?? null}
-						onChange={recolour}
-					/>
-					<hr />
-					{tags.length > 0 && (
-						<div className="popover-tags" role="group" aria-label="Tags">
-							{tags.map((tag) => (
-								<button
-									key={tag.id}
-									ref={tag.id === focusTagId ? firstRow : undefined}
-									className="popover-row"
-									aria-pressed={tag.id === existing?.tagId}
-									onClick={() => apply({ tagId: tag.id })}
-								>
-									<span
-										className="tag-swatch"
-										style={{ background: `var(--${tag.color})` }}
-										aria-hidden="true"
-									/>
-									<span className="tag-name">{tag.name}</span>
-									{tag.id === existing?.tagId && <Icon name="check" size="sm" aria-hidden="true" />}
-								</button>
-							))}
-						</div>
-					)}
-					{creating ? (
-						<NewTagForm
-							layout="compact"
-							submitLabel="Add"
-							onCreate={(name, color) => apply({ tagId: newId }, { id: newId, name, color })}
-						/>
-					) : (
-						<button ref={newTagRow} className="popover-row" onClick={() => setCreating(true)}>
-							<Icon name="plus" size="md" aria-hidden="true" />
-							New tag…
-						</button>
-					)}
-					{existing && (
-						<>
-							<hr />
-							<button className="popover-row popover-row-danger" onClick={() => apply(null)}>
-								Remove highlight
+			<PopoverAnchor virtualRef={anchor} />
+			<PopoverContent
+				motion={motion}
+				className="tag-popover"
+				side="bottom"
+				align="start"
+				sideOffset={8}
+				collisionPadding={collisionPadding}
+				onPointerDown={(e) => e.stopPropagation()}
+				onKeyDown={stepRows}
+				onOpenAutoFocus={(e) => {
+					e.preventDefault()
+					;(firstRow.current ?? newTagRow.current)?.focus()
+				}}
+				// Escape first folds the name field back into its row; the next one closes.
+				onEscapeKeyDown={(e) => {
+					if (!creating) return
+					e.preventDefault()
+					collapsedByKey.current = true
+					setCreating(false)
+				}}
+				aria-label={existing ? 'Highlight' : 'Tag selected words'}
+			>
+				<ColorChoices
+					colors={paletteColorSchema.options}
+					label="Highlight colour"
+					value={existing?.color ?? null}
+					onChange={recolour}
+				/>
+				<hr />
+				{tags.length > 0 && (
+					<div className="popover-tags" role="group" aria-label="Tags">
+						{tags.map((tag) => (
+							<button
+								key={tag.id}
+								ref={tag.id === focusTagId ? firstRow : undefined}
+								className="popover-row"
+								aria-pressed={tag.id === existing?.tagId}
+								onClick={() => apply({ tagId: tag.id })}
+							>
+								<span
+									className="tag-swatch"
+									style={{ background: `var(--${tag.color})` }}
+									aria-hidden="true"
+								/>
+								<span className="tag-name">{tag.name}</span>
+								{tag.id === existing?.tagId && <Icon name="check" size="sm" aria-hidden="true" />}
 							</button>
-						</>
-					)}
-				</Popover.Content>
-			</Popover.Portal>
-		</Popover.Root>
+						))}
+					</div>
+				)}
+				{creating ? (
+					<NewTagForm
+						layout="compact"
+						submitLabel="Add"
+						onCreate={(name, color) => apply({ tagId: newId }, { id: newId, name, color })}
+					/>
+				) : (
+					<button ref={newTagRow} className="popover-row" onClick={() => setCreating(true)}>
+						<Icon name="plus" size="md" aria-hidden="true" />
+						New tag…
+					</button>
+				)}
+				{existing && (
+					<>
+						<hr />
+						<button className="popover-row popover-row-danger" onClick={() => apply(null)}>
+							Remove highlight
+						</button>
+					</>
+				)}
+			</PopoverContent>
+		</Popover>
 	)
 }

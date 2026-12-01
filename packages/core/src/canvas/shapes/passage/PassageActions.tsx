@@ -1,5 +1,14 @@
-import { Icon } from '@margin/ui'
-import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+import {
+	Icon,
+	Menu,
+	MenuContent,
+	MenuItem,
+	MenuSeparator,
+	MenuSub,
+	MenuSubContent,
+	MenuSubTrigger,
+	MenuTrigger,
+} from '@margin/ui'
 import { useRef } from 'react'
 import type { Editor } from 'tldraw'
 import { captureTextSelection } from '../../highlights/tagging'
@@ -29,17 +38,13 @@ export function PassageActions({
 	const openOptions = useRef(false)
 	const verseItems = (run: (verse: (typeof verses)[number]['ref']) => void) =>
 		verses.map((verse) => (
-			<DropdownMenu.Item
-				key={verseKey(verse.ref)}
-				className="margin-menu-item"
-				onSelect={() => run(verse.ref)}
-			>
+			<MenuItem key={verseKey(verse.ref)} onSelect={() => run(verse.ref)}>
 				Verse {verse.ref.verse}
-			</DropdownMenu.Item>
+			</MenuItem>
 		))
 	return (
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger
+		<Menu>
+			<MenuTrigger
 				className="passage-menu-trigger"
 				aria-label={`Actions for ${title}`}
 				onPointerDown={(e) => {
@@ -49,71 +54,59 @@ export function PassageActions({
 				}}
 			>
 				<Icon name="ellipsis" size="lg" aria-hidden="true" />
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Portal>
-				<DropdownMenu.Content
-					className="margin-menu"
-					aria-label={`Actions for ${title}`}
-					align="end"
-					onPointerDown={(e) => e.stopPropagation()}
-					onCloseAutoFocus={(e) => {
-						e.preventDefault()
-						if (!openOptions.current) return
-						openOptions.current = false
-						onOptions()
-					}}
-				>
-					<DropdownMenu.Item
-						className="margin-menu-item"
-						onSelect={() => focusPassage(editor, shape.id)}
-					>
-						Focus {noun} <kbd>F</kbd>
-					</DropdownMenu.Item>
-					<DropdownMenu.Sub>
-						<DropdownMenu.SubTrigger className="margin-menu-item">
-							Focus verse
-							<Icon name="chevron-right" size="sm" aria-hidden="true" />
-						</DropdownMenu.SubTrigger>
-						<DropdownMenu.Portal>
-							<DropdownMenu.SubContent className="margin-menu margin-menu-scroll">
-								{verseItems((verse) => focusVerse(editor, shape.id, verse))}
-							</DropdownMenu.SubContent>
-						</DropdownMenu.Portal>
-					</DropdownMenu.Sub>
-					<DropdownMenu.Sub>
-						<DropdownMenu.SubTrigger className="margin-menu-item" disabled={readOnly}>
-							Pull out verse
-							<Icon name="chevron-right" size="sm" aria-hidden="true" />
-						</DropdownMenu.SubTrigger>
-						<DropdownMenu.Portal>
-							<DropdownMenu.SubContent className="margin-menu margin-menu-scroll">
-								{verseItems((verse) => pullOutVerse(editor, shape.id, verse))}
-							</DropdownMenu.SubContent>
-						</DropdownMenu.Portal>
-					</DropdownMenu.Sub>
-					{activeVerse(editor, shape.id) && (
-						<DropdownMenu.Item
-							className="margin-menu-item"
-							disabled={readOnly}
-							onSelect={() => {
-								const verse = activeVerse(editor, shape.id)
-								if (verse) pullOutVerse(editor, shape.id, verse)
-							}}
-						>
-							Pull out active verse <kbd>⇧F</kbd>
-						</DropdownMenu.Item>
-					)}
-					<DropdownMenu.Separator className="margin-menu-separator" />
-					<DropdownMenu.Item
-						className="margin-menu-item"
+			</MenuTrigger>
+			<MenuContent
+				aria-label={`Actions for ${title}`}
+				align="end"
+				onPointerDown={(e) => e.stopPropagation()}
+				onCloseAutoFocus={(e) => {
+					e.preventDefault()
+					if (!openOptions.current) return
+					openOptions.current = false
+					onOptions()
+				}}
+			>
+				<MenuItem onSelect={() => focusPassage(editor, shape.id)}>
+					Focus {noun} <kbd>F</kbd>
+				</MenuItem>
+				<MenuSub>
+					<MenuSubTrigger>
+						Focus verse
+						<Icon name="chevron-right" size="sm" aria-hidden="true" />
+					</MenuSubTrigger>
+					<MenuSubContent scroll>
+						{verseItems((verse) => focusVerse(editor, shape.id, verse))}
+					</MenuSubContent>
+				</MenuSub>
+				<MenuSub>
+					<MenuSubTrigger disabled={readOnly}>
+						Pull out verse
+						<Icon name="chevron-right" size="sm" aria-hidden="true" />
+					</MenuSubTrigger>
+					<MenuSubContent scroll>
+						{verseItems((verse) => pullOutVerse(editor, shape.id, verse))}
+					</MenuSubContent>
+				</MenuSub>
+				{activeVerse(editor, shape.id) && (
+					<MenuItem
+						disabled={readOnly}
 						onSelect={() => {
-							openOptions.current = true
+							const verse = activeVerse(editor, shape.id)
+							if (verse) pullOutVerse(editor, shape.id, verse)
 						}}
 					>
-						Options…
-					</DropdownMenu.Item>
-				</DropdownMenu.Content>
-			</DropdownMenu.Portal>
-		</DropdownMenu.Root>
+						Pull out active verse <kbd>⇧F</kbd>
+					</MenuItem>
+				)}
+				<MenuSeparator />
+				<MenuItem
+					onSelect={() => {
+						openOptions.current = true
+					}}
+				>
+					Options…
+				</MenuItem>
+			</MenuContent>
+		</Menu>
 	)
 }
