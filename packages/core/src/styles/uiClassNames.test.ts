@@ -313,7 +313,8 @@ describe('core and ui class names', () => {
 	})
 
 	it('loads ui styles before core styles', () => {
-		const imports = [...readFileSync(join(src, 'main.tsx'), 'utf8').matchAll(/^import .*$/gm)].map(
+		// boot.tsx holds the stylesheet imports every host's entry (main.tsx, the web app) goes through.
+		const imports = [...readFileSync(join(src, 'boot.tsx'), 'utf8').matchAll(/^import .*$/gm)].map(
 			([line]) => line,
 		)
 		expect(imports.slice(0, 3)).toEqual([

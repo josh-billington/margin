@@ -8,3 +8,5 @@ site
 docs
 video
 .audit
+apps/web/dist
+**/.wrangler

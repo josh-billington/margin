@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { createGzip } from 'node:zlib'
 import { defineConfig, loadEnv } from 'vite'
-import type { Plugin } from 'vite'
+import type { Connect, Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { appCss, vanillaExtract } from '../../packages/ui/vite'
 
@@ -38,7 +38,9 @@ function corpusPath(corpus: (typeof corpora)[number]) {
  */
 function corpusPlugin(): Plugin {
 	const cache = resolve(app, 'node_modules/.cache/margin-corpus')
-	let prepared: Promise<Record<string, { file: string; url: string; bytes: number; gzipBytes: number }>>
+	let prepared: Promise<
+		Record<string, { file: string; url: string; bytes: number; gzipBytes: number }>
+	>
 	const prepare = async () => {
 		await mkdir(cache, { recursive: true })
 		const entries = await Promise.all(
@@ -51,7 +53,11 @@ function corpusPlugin(): Plugin {
 				const name = `margin-${corpus}.${digest}.sqlite.gz`
 				const file = resolve(cache, name)
 				if (!existsSync(file)) {
-					await pipeline(createReadStream(source), createGzip({ level: 9 }), createWriteStream(`${file}.tmp`))
+					await pipeline(
+						createReadStream(source),
+						createGzip({ level: 9 }),
+						createWriteStream(`${file}.tmp`),
+					)
 					await rename(`${file}.tmp`, file)
 				}
 				return [
@@ -62,39 +68,45 @@ function corpusPlugin(): Plugin {
 		)
 		return Object.fromEntries(entries)
 	}
+	const handler: Connect.NextHandleFunction = async (request, response, next) => {
+		if (!request.url?.startsWith('/corpus/')) return next()
+		try {
+			const manifest = await prepared
+			if (request.url === '/corpus/manifest.json') {
+				response.setHeader('Content-Type', 'application/json')
+				response.setHeader('Cache-Control', 'no-cache')
+				response.end(
+					JSON.stringify(
+						Object.fromEntries(
+							Object.entries(manifest).map(([corpus, { url, bytes, gzipBytes }]) => [
+								corpus,
+								{ url, bytes, gzipBytes },
+							]),
+						),
+					),
+				)
+				return
+			}
+			const entry = Object.values(manifest).find(({ url }) => url === request.url)
+			if (!entry) return next()
+			response.setHeader('Content-Type', 'application/gzip')
+			response.setHeader('Content-Length', String(entry.gzipBytes))
+			response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+			response.end(await readFile(entry.file))
+		} catch (error) {
+			next(error)
+		}
+	}
 	return {
 		name: 'margin-corpus',
 		configureServer(server) {
-			prepared = prepare()
-			server.middlewares.use(async (request, response, next) => {
-				if (!request.url?.startsWith('/corpus/')) return next()
-				try {
-					const manifest = await prepared
-					if (request.url === '/corpus/manifest.json') {
-						response.setHeader('Content-Type', 'application/json')
-						response.setHeader('Cache-Control', 'no-cache')
-						response.end(
-							JSON.stringify(
-								Object.fromEntries(
-									Object.entries(manifest).map(([corpus, { url, bytes, gzipBytes }]) => [
-										corpus,
-										{ url, bytes, gzipBytes },
-									]),
-								),
-							),
-						)
-						return
-					}
-					const entry = Object.values(manifest).find(({ url }) => url === request.url)
-					if (!entry) return next()
-					response.setHeader('Content-Type', 'application/gzip')
-					response.setHeader('Content-Length', String(entry.gzipBytes))
-					response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-					response.end(await readFile(entry.file))
-				} catch (error) {
-					next(error)
-				}
-			})
+			prepared ??= prepare()
+			server.middlewares.use(handler)
+		},
+		// `vite preview` serves the production build the same way, for measuring it.
+		configurePreviewServer(server) {
+			prepared ??= prepare()
+			server.middlewares.use(handler)
 		},
 	}
 }
@@ -126,6 +138,11 @@ export default defineConfig(({ mode }) => {
 			port: 5180,
 			strictPort: true,
 			// Rooms live in the Worker (`pnpm dev:worker`); same origin keeps CSP and cookies simple.
+			proxy: { '/api': { target: 'http://127.0.0.1:8787', ws: true } },
+		},
+		preview: {
+			port: 5181,
+			strictPort: true,
 			proxy: { '/api': { target: 'http://127.0.0.1:8787', ws: true } },
 		},
 		worker: { format: 'es' },

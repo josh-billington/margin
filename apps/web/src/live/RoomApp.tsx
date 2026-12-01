@@ -6,7 +6,12 @@ import {
 	setUserPreferences,
 	useValue,
 } from 'tldraw'
-import type { Editor, TLAnyBindingUtilConstructor, TLAnyShapeUtilConstructor, TLAssetStore } from 'tldraw'
+import type {
+	Editor,
+	TLAnyBindingUtilConstructor,
+	TLAnyShapeUtilConstructor,
+	TLAssetStore,
+} from 'tldraw'
 import { useSync } from '@tldraw/sync'
 import { Button, cx } from '@margin/ui'
 import { AppProviders } from '@renderer/app/AppProviders'
@@ -28,7 +33,10 @@ function withDefaults<U extends { type: string }>(defaults: readonly U[], custom
 	return [...defaults.filter((util) => !types.has(util.type)), ...custom]
 }
 const syncShapeUtils = withDefaults<TLAnyShapeUtilConstructor>(defaultShapeUtils, shapeUtils)
-const syncBindingUtils = withDefaults<TLAnyBindingUtilConstructor>(defaultBindingUtils, bindingUtils)
+const syncBindingUtils = withDefaults<TLAnyBindingUtilConstructor>(
+	defaultBindingUtils,
+	bindingUtils,
+)
 
 /** No uploads in the prototype: pasted images and video are refused rather than stored. */
 const assets: TLAssetStore = {
@@ -50,7 +58,10 @@ export function RoomApp({ roomId }: { roomId: string }) {
 	useEffect(() => void loadPreferences(), [])
 	const [title, setTitle] = useState<string | null | undefined>(undefined)
 	useEffect(() => {
-		void roomInfo(roomId).then((info) => setTitle(info ? info.title : null), () => setTitle(null))
+		void roomInfo(roomId).then(
+			(info) => setTitle(info ? info.title : null),
+			() => setTitle(null),
+		)
 	}, [roomId])
 	const store = useSync({
 		uri: roomSocketUrl(roomId),

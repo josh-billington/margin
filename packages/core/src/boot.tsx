@@ -20,8 +20,7 @@ export function boot(content: ReactNode) {
 	document.documentElement.dataset.platform = platform.kind
 	// The touch scale (@margin/ui's theme.css.ts) sizes the chrome for a finger and the iPad's text
 	// size. A browser with a mouse keeps the regular scale.
-	const touch =
-		platform.kind === 'ipad' || matchMedia('(pointer: coarse), (hover: none)').matches
+	const touch = platform.kind === 'ipad' || matchMedia('(pointer: coarse), (hover: none)').matches
 	document.documentElement.dataset.scale = touch ? 'touch' : 'regular'
 	// Touch styles load only on touch hosts. Their `:has()` rules, even unmatched, make Chromium
 	// recalculate styles across a heavy study on every zoom frame on the Mac.

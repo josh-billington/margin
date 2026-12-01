@@ -8,7 +8,10 @@ type Distribute<T> = T extends unknown ? Omit<T, 'id'> : never
 export function createOpenDatabase(): OpenDatabase {
 	let worker: Worker | undefined
 	let nextId = 1
-	const pending = new Map<number, { resolve: (value: unknown) => void; reject: (error: Error) => void }>()
+	const pending = new Map<
+		number,
+		{ resolve: (value: unknown) => void; reject: (error: Error) => void }
+	>()
 	const call = (request: Distribute<WorkerRequest>) => {
 		worker ??= (() => {
 			const created = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })

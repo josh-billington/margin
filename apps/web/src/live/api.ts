@@ -13,7 +13,13 @@ export const roomSocketUrl = (roomId: string) => {
 }
 
 /** Seed a new room with a study's document; the room keeps its own copy from then on. */
-export async function createRoom({ title, snapshot }: { title: string; snapshot: TLStoreSnapshot }) {
+export async function createRoom({
+	title,
+	snapshot,
+}: {
+	title: string
+	snapshot: TLStoreSnapshot
+}) {
 	const response = await fetch('/api/rooms', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

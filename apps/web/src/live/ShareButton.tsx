@@ -22,9 +22,7 @@ export function ShareButton() {
 	const start = async () => {
 		setBusy(true)
 		try {
-			setRoomId(
-				await createRoom({ title, snapshot: getSnapshot(editor.store).document }),
-			)
+			setRoomId(await createRoom({ title, snapshot: getSnapshot(editor.store).document }))
 		} catch (error) {
 			toast.error(error instanceof Error ? error.message : String(error))
 		} finally {

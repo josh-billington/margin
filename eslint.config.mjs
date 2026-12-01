@@ -15,6 +15,8 @@ export default tseslint.config(
 			'**/storybook-static/**',
 			'**/node_modules/**',
 			'apps/ipad/www/**',
+			'apps/web/dist/**',
+			'**/.wrangler/**',
 			'apps/ipad/ios/**',
 			'site/**',
 			'docs/**',

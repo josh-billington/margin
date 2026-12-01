@@ -1,9 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
-import {
-	DurableObjectSqliteSyncWrapper,
-	SQLiteSyncStorage,
-	TLSocketRoom,
-} from '@tldraw/sync-core'
+import { DurableObjectSqliteSyncWrapper, SQLiteSyncStorage, TLSocketRoom } from '@tldraw/sync-core'
 import type { TLStoreSnapshot } from '@tldraw/tlschema'
 import { schema } from './schema'
 
@@ -46,7 +42,8 @@ export class LiveRoom extends DurableObject<Env> {
 		if (SQLiteSyncStorage.hasBeenInitialized(this.sql)) throw new Error('Room exists')
 		const migrated = schema.migrateStoreSnapshot(snapshot)
 		if (migrated.type === 'error') throw new Error(`Snapshot does not migrate: ${migrated.reason}`)
-		for (const record of Object.values(migrated.value)) schema.validateRecord(null as never, record, 'initialize', null)
+		for (const record of Object.values(migrated.value))
+			schema.validateRecord(null as never, record, 'initialize', null)
 		new SQLiteSyncStorage({ sql: this.sql, snapshot })
 		await this.ctx.storage.put('title', title)
 		await this.ctx.storage.setAlarm(Date.now() + IDLE_MS)

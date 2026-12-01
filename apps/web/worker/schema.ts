@@ -1,5 +1,8 @@
 import { createTLSchema, defaultBindingSchemas, defaultShapeSchemas } from '@tldraw/tlschema'
-import { inkBindingPropsSchema, inkShapePropsSchema } from '../../../packages/contract/src/study/types'
+import {
+	inkBindingPropsSchema,
+	inkShapePropsSchema,
+} from '../../../packages/contract/src/study/types'
 import {
 	noteMigrations,
 	noteValidators,

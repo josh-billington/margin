@@ -10,8 +10,7 @@ export type WorkerRequest = { id: number } & (
 )
 
 export type WorkerResponse =
-	| { id: number; ok: true; value: unknown }
-	| { id: number; ok: false; message: string }
+	{ id: number; ok: true; value: unknown } | { id: number; ok: false; message: string }
 
 /** What opening a corpus took, for the console and the prototype's measurements. */
 export interface OpenReport {
