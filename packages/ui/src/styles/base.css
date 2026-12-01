@@ -47,6 +47,19 @@ kbd {
 	color: var(--text-muted);
 }
 
+/* Read out, never drawn (VisuallyHidden). */
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	/* Zero, not a token 1 ms: every element transitions `all` by default, so 1 ms turned each style
 	   change anywhere (a search row moving, the canvas camera) into a transition. Nothing here

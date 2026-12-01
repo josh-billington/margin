@@ -154,18 +154,6 @@ body {
 .save-indicator[data-state='saving'] svg {
 	animation: spin 1s linear infinite;
 }
-.spinner {
-	display: inline-flex;
-	color: var(--text-muted);
-}
-.spinner > svg {
-	animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-	to {
-		transform: rotate(360deg);
-	}
-}
 .workspace {
 	display: flex;
 	flex: 1;
