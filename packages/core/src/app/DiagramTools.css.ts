@@ -25,9 +25,10 @@ globalStyle(`${diagramChoices} button`, {
 	whiteSpace: 'nowrap',
 })
 /* Menu rows: a wash on hover and press, the selection wash for the keyboard row instead of a ring,
-   and the current tool marked as the toolbar marks it. vanilla-extract emits a file's media rules
-   after its other rules, so the hover steps aside for those states itself rather than by coming
-   first, with no change of specificity. */
+   and the current tool on the sky tint, its icon in the accent as the toolbar marks it. Its label
+   and shortcut stay ink: accent text on the tint misses 4.5:1, even solid (glass.test.ts).
+   vanilla-extract emits a file's media rules after its other rules, so the hover steps aside for
+   those states itself rather than by coming first, with no change of specificity. */
 globalStyle(
 	`${diagramChoices} button:hover:where(:not(:focus-visible, :active, [aria-pressed='true']))`,
 	{
@@ -47,13 +48,15 @@ globalStyle(`${diagramChoices} button:active`, {
 	background: vars.pressed,
 })
 globalStyle(`${diagramChoices} button[aria-pressed='true']`, {
-	color: vars.accent,
+	color: vars.ink,
 	background: vars.skyTint,
 })
+globalStyle(`${diagramChoices} button[aria-pressed='true'] svg`, { color: vars.accent })
 globalStyle(`${diagramChoices} kbd`, {
 	marginInlineStart: 'auto',
 	color: vars.textMuted,
 })
+globalStyle(`${diagramChoices} button[aria-pressed='true'] kbd`, { color: 'inherit' })
 export const diagramColour = style({
 	display: 'grid',
 	justifyItems: 'start',

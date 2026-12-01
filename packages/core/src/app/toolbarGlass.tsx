@@ -1,55 +1,23 @@
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
-import type { Platform } from '@shared/ipc/contract'
 import { LENS_SHIFT, lensField } from './lensField'
-import { cx } from '@margin/ui'
+import { cx, glassMediaQuery } from '@margin/ui'
 import { toolbarLensDefs } from './Toolbar.css'
 
 /*
- * Experiment, on by default: the floating canvas toolbar as refractive glass. An SVG lens
- * (feDisplacementMap through `backdrop-filter: url()`, which only Chromium renders) bends the
- * canvas at the toolbar's rim and leaves its middle undistorted; frost and a tint keep the
- * buttons readable. Mac only; the iPad's WebKit can't filter a backdrop through SVG.
- *
- * "Toggle glass toolbar" in the command palette flips it and remembers the choice in
- * localStorage. MARGIN_TOOLBAR_GLASS=1 or 0 sets it at launch, for captures and tests.
+ * The floating canvas toolbar's refraction, on the Mac: an SVG lens (feDisplacementMap through
+ * `backdrop-filter: url()`, which only Chromium renders) bends the canvas at the toolbar's rim and
+ * leaves its middle undistorted, ahead of the glass frost (Toolbar.css.ts). The iPad's WebKit can't
+ * filter a backdrop through SVG. Where glass is off the filter is defined but not used.
  */
 
-const STORAGE_KEY = 'margin.toolbarGlass'
-// Read when first needed, not on import, so modules that list commands load without a host.
-const launchValue = () => window.margin.toolbarGlass
 const supported = () => window.margin.platform.kind === 'mac'
-
-let enabled: boolean | undefined
-const isEnabled = () =>
-	(enabled ??=
-		supported() &&
-		(launchValue() === undefined
-			? localStorage.getItem(STORAGE_KEY) !== '0'
-			: launchValue() !== '0'))
-const listeners = new Set<() => void>()
-const subscribe = (listener: () => void) => {
-	listeners.add(listener)
-	return () => listeners.delete(listener)
-}
-
-/** Listed in the palette in development, or when a launch set the flag, so merging adds no row. */
-export const toolbarGlassListed = (host: Platform) =>
-	host.kind === 'mac' && (import.meta.env.DEV || launchValue() !== undefined)
-
-export function toggleToolbarGlass() {
-	if (!supported()) return
-	enabled = !isEnabled()
-	localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0')
-	for (const listener of listeners) listener()
-}
-
-const useToolbarGlassEnabled = () => useSyncExternalStore(subscribe, isEnabled)
 
 interface Lens {
 	id: string
 	width: number
 	height: number
+	radius: number
 	map: string
 }
 
@@ -69,11 +37,11 @@ function lensMap(width: number, height: number, radius: number) {
 let lensVersion = 0
 
 /**
- * Wires the experiment into the toolbar: returns the props for its root and the SVG filter to
- * render inside it, or nothing while the flag is off. The map follows the toolbar's size.
+ * Wires the lens into the toolbar: returns the props for its root and the SVG filter to render
+ * inside it, or nothing off the Mac. The map follows the toolbar's size.
  */
 export function useToolbarGlass() {
-	const on = useToolbarGlassEnabled()
+	const [on] = useState(supported)
 	const ref = useRef<HTMLDivElement>(null)
 	const [lens, setLens] = useState<Lens | null>(null)
 
@@ -87,12 +55,16 @@ export function useToolbarGlass() {
 			const { width, height } = element.getBoundingClientRect()
 			const radius = Number.parseFloat(getComputedStyle(element).borderTopLeftRadius) || 0
 			setLens((previous) =>
-				previous && previous.width === width && previous.height === height
+				previous &&
+				previous.width === width &&
+				previous.height === height &&
+				previous.radius === radius
 					? previous
 					: {
 							id: `toolbar-lens-${++lensVersion}`,
 							width,
 							height,
+							radius,
 							map: lensMap(width, height, radius),
 						},
 			)
@@ -100,15 +72,26 @@ export function useToolbarGlass() {
 		measure()
 		const observer = new ResizeObserver(measure)
 		observer.observe(element)
-		return () => observer.disconnect()
+		// Glass turning on or off reshapes the toolbar (a capsule or a rounded rectangle) at one size:
+		// the window's material changing, or Reduce Transparency or Increase Contrast. Measure a frame
+		// later, once <html data-glass> (glass.ts, another listener) and the styles have followed.
+		let frame = 0
+		const remeasure = () => {
+			cancelAnimationFrame(frame)
+			frame = requestAnimationFrame(measure)
+		}
+		const unsubscribe = window.margin.glass.onChange(remeasure)
+		const media = window.matchMedia(glassMediaQuery)
+		media.addEventListener('change', remeasure)
+		return () => {
+			observer.disconnect()
+			unsubscribe()
+			media.removeEventListener('change', remeasure)
+			cancelAnimationFrame(frame)
+		}
 	}, [on])
 
-	const props = on
-		? {
-				'data-lens': '',
-				style: lens ? ({ '--toolbar-lens': `url(#${lens.id})` } as CSSProperties) : undefined,
-			}
-		: {}
+	const props = lens ? { style: { '--toolbar-lens': `url(#${lens.id})` } as CSSProperties } : {}
 	const defs =
 		on && lens ? (
 			<svg

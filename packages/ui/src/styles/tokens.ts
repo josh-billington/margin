@@ -1,7 +1,8 @@
 /*
- * Margin's design tokens as typed values, in two independent layers (docs/plans/design-system.md,
- * "Scale, not platform"): the colour theme (`dark`, with `light` overriding it) and the size scale
- * (`regular`, with `touch` overriding it), plus the tokens neither layer changes. theme.css.ts emits
+ * Margin's design tokens as typed values, in three independent layers (docs/plans/design-system.md,
+ * "Scale, not platform" and "Glass"): the colour theme (`dark`, with `light` overriding it), the
+ * size scale (`regular`, with `touch` overriding it) and the glass opacity (`glass`), plus the
+ * tokens no layer changes. theme.css.ts emits
  * them as the same CSS custom properties as before (`canvasBg` is `--canvas-bg`), so plain CSS keeps
  * reading `var(--canvas-bg)` and `.css.ts` files read `vars` from @margin/ui.
  */
@@ -55,9 +56,24 @@ export const dark = {
 	inkWashFlash: 'rgba(250, 250, 250, 0.5)',
 	/* Pen: handwritten notes and arrows. Same as --ink in dark. */
 	pen: '#fafafa',
-	/* Dark tint laid over native glass / vibrancy so chrome stays dark on any wallpaper. */
-	glassScrim: 'rgba(20, 17, 21, 0.58)',
+	/* Muted text on glass (chrome and the floating surfaces): lighter than --text-muted, so it keeps
+	   4.5:1 over whatever shows through. */
 	textMutedOnGlass: '#a8a3ad',
+
+	/* Glass surfaces (styles/glass.css.ts). Each fill is its solid colour at an alpha from its floor
+	   (at --glass-opacity 0) to 1, over the backdrop blurred, saturated and dimmed by
+	   --glass-brightness. A floor is the lowest alpha at which every text on that surface keeps
+	   4.5:1 over a white or black backdrop (glass.test.ts). Dark glass dims what shows through, as
+	   the system's dark materials do. */
+	glassBrightness: '0.7',
+	glassFloorPopover: '0.9',
+	glassFloorMenu: '0.85',
+	glassFloorToast: '0.82',
+	glassFloorToolbar: '0.52',
+	glassFloorDialog: '0.95',
+	/* The toolbar capsule's rim: light catching the edge from above, as on the system's glass. */
+	glassRim:
+		'inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0.5px rgba(255, 255, 255, 0.22), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.1)',
 	/* The Finder folder: one artwork in both appearances, like macOS. */
 	folderBack: '#3ba4ea',
 	folderFront: '#6cc2f6',
@@ -116,9 +132,15 @@ export const light = {
 	inkWashFlash: 'rgba(28, 25, 29, 0.4)',
 	/* Warm graphite rather than near-black, so pen marks sit under the scripture instead of over it. */
 	pen: '#3a3540',
-	/* Pale tint over native glass / vibrancy so chrome stays light on any wallpaper. */
-	glassScrim: 'rgba(247, 244, 240, 0.62)',
 	textMutedOnGlass: '#5a555f',
+	glassBrightness: '1.05',
+	glassFloorPopover: '0.94',
+	glassFloorMenu: '0.82',
+	glassFloorToast: '0.82',
+	glassFloorToolbar: '0.58',
+	glassFloorDialog: '0.96',
+	glassRim:
+		'inset 0 0 0 0.5px rgba(40, 30, 20, 0.12), inset 0 1px 0.5px rgba(255, 255, 255, 0.9), inset 0 -0.5px 0.5px rgba(255, 255, 255, 0.6)',
 
 	/* Paper needs layered shadows: a tight contact edge plus a wide, faint ambient. (The line breaks
 	   are part of the custom property's value, so they stay as the CSS had them.) */
@@ -194,7 +216,15 @@ export const touch = {
 	rowH: 'var(--control-h-sm)',
 } satisfies Partial<Scale>
 
-/** Tokens neither layer changes. */
+/* The glass layer: how solid the glass surfaces are, 0 (each at its floor) to 1 (solid). One value
+   drives every surface and the window chrome; core sets it on <html> from the launch value or a
+   `?glass=` flag, and `data-glass='none'` (glass off, Reduce Transparency) replaces glass with the
+   solid look. The default matches GLASS_OPACITY_DEFAULT in @margin/contract. */
+export const glass = {
+	glassOpacity: '0.15',
+}
+
+/** Tokens no layer changes. */
 export const constant = {
 	/* Type: Apple system font everywhere; Gochi Hand only for handwritten notes. */
 	fontUi: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif",
@@ -207,10 +237,30 @@ export const constant = {
 	durationBase: '150ms',
 	durationSlow: '180ms',
 	easeOut: 'cubic-bezier(0.23, 1, 0.32, 1)',
+
+	/* Glass: the frost behind every glass surface, heavier on panels than on the toolbar, whose lens
+	   shows the canvas bending at its rim. */
+	glassBlur: '24px',
+	glassBlurToolbar: '6px',
+	glassSaturate: '1.8',
+	/* The window chrome: with Liquid Glass ('native') the native tint and this scrim over it each run
+	   from the floor to 1 with --glass-opacity (GLASS_CHROME_FLOOR in @margin/contract), in the canvas
+	   colour, so chrome text stays at 4.5:1 on any wallpaper through the two layers together. Vibrancy
+	   has no tint, so it raises the floor (`vibrancy` below). */
+	glassFloorChrome: '0.6',
+	glassScrim:
+		'color-mix(in srgb, var(--canvas-bg) calc((var(--glass-floor-chrome) + (1 - var(--glass-floor-chrome)) * var(--glass-opacity)) * 100%), transparent)',
 }
 
+/* Vibrancy (macOS before 26) has no native tint layer, so the scrim is the only thing behind the
+   title bar and sidebar: its floor alone keeps chrome text at 4.5:1 on any wallpaper. theme.css.ts
+   applies this under `:root[data-glass='vibrancy']`. */
+export const vibrancy = {
+	glassFloorChrome: '0.85',
+} satisfies Partial<typeof constant>
+
 /** Every token's default value: what `:root` declares. */
-export const tokens = { ...dark, ...regular, ...constant }
+export const tokens = { ...dark, ...regular, ...glass, ...constant }
 
 export type Token = keyof typeof tokens
 

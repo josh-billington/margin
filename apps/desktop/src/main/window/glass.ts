@@ -2,7 +2,7 @@ import { nativeTheme } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { release } from 'node:os'
 import type liquidGlassDefault from 'electron-liquid-glass'
-import { GLASS_CHANNEL } from '@shared/ipc/contract'
+import { GLASS_CHANNEL, GLASS_OPACITY_DEFAULT, parseGlassOpacity } from '@shared/ipc/contract'
 import type { GlassMode } from '@shared/ipc/contract'
 import { glassTint, resolvedAppearance } from './appearance'
 
@@ -11,11 +11,24 @@ const supportsLiquidGlass = () =>
 	process.platform === 'darwin' && Number.parseInt(release(), 10) >= 25
 
 /**
- * The window material to start with. `enabled` is the persisted preference; MARGIN_GLASS=0 always wins.
- * With 'none' the window is opaque and the chrome is solid.
+ * How solid the glass is, read once at launch: MARGIN_GLASS_OPACITY (0 to 1) for captures and
+ * tests, otherwise the default. (A preference will take its place.)
  */
-export function resolveGlassMode(enabled: boolean | undefined): GlassMode {
-	if (process.platform !== 'darwin' || process.env.MARGIN_GLASS === '0' || enabled === false)
+export const resolveGlassOpacity = () =>
+	parseGlassOpacity(process.env.MARGIN_GLASS_OPACITY) ?? GLASS_OPACITY_DEFAULT
+
+/**
+ * The window material to start with. `enabled` is the persisted preference; MARGIN_GLASS=0 always wins.
+ * With 'none' the window is opaque and the chrome is solid. So it is at opacity 1: a fully opaque
+ * tint would hide the material anyway.
+ */
+export function resolveGlassMode(enabled: boolean | undefined, opacity: number): GlassMode {
+	if (
+		process.platform !== 'darwin' ||
+		process.env.MARGIN_GLASS === '0' ||
+		enabled === false ||
+		opacity >= 1
+	)
 		return 'none'
 	if (nativeTheme.prefersReducedTransparency) return 'none'
 	return supportsLiquidGlass() ? 'native' : 'vibrancy'
@@ -28,7 +41,7 @@ type LiquidGlass = typeof liquidGlassDefault
  * before that. The glass view fills the whole window; only the transparent chrome in the renderer
  * lets it show, while the canvas stays opaque. Any failure degrades to solid chrome.
  */
-export function attachGlass(window: BrowserWindow, initial: GlassMode): void {
+export function attachGlass(window: BrowserWindow, initial: GlassMode, opacity: number): void {
 	if (initial === 'none') return
 	/** The material that actually works; Reduce Transparency hides it without removing it. */
 	let material: GlassMode = initial
@@ -41,7 +54,7 @@ export function attachGlass(window: BrowserWindow, initial: GlassMode): void {
 	const addGlass = (glass: LiquidGlass) =>
 		glass.addView(window.getNativeWindowHandle(), {
 			cornerRadius: 0,
-			tintColor: glassTint(),
+			tintColor: glassTint(opacity),
 			opaque: false,
 		})
 	const applyVibrancy = () => {

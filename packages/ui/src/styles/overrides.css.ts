@@ -1,4 +1,5 @@
 import { globalStyle } from '@vanilla-extract/css'
+import { glassSurface } from './glass'
 import { vars } from './theme.css'
 
 /*
@@ -6,8 +7,9 @@ import { vars } from './theme.css'
  * attributes rather than our classes. (tldraw's overrides live with the canvas in core.)
  */
 
-/* Sonner: toasts are solid app surfaces like dialogs, not its black and white defaults. The
-   selectors out-rank Sonner's per-theme rules ([data-sonner-theme=…] … [data-styled=true]). */
+/* Sonner: toasts are app surfaces like dialogs (glass, like the popovers), not its black and white
+   defaults. The selectors out-rank Sonner's per-theme rules ([data-sonner-theme=…] …
+   [data-styled=true]). */
 
 globalStyle('[data-sonner-toaster]', { fontFamily: vars.fontUi })
 
@@ -34,6 +36,7 @@ globalStyle(styled, {
 	gap: vars.space5,
 	boxShadow: `${vars.shadowPopover}, ${vars.edgeHighlight}`,
 })
+glassSurface('[data-sonner-toaster][data-sonner-theme] [data-sonner-toast][data-styled]', 'toast')
 globalStyle(`${toast}[data-type='error'] [data-icon]`, { color: vars.coral })
 globalStyle(`${styled} [data-description]`, { color: vars.textMuted })
 globalStyle(`${styled} :is([data-button], [data-cancel])`, {

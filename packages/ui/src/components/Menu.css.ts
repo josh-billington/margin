@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css'
+import { glassSurface } from '../styles/glass'
 import { popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
@@ -25,6 +26,8 @@ export const menu = style({
 		},
 	},
 })
+
+glassSurface(menu, 'menu')
 
 /** A long list (translations) scrolls within half the window. */
 export const menuScroll = style({

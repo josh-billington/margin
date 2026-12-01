@@ -50,7 +50,7 @@ describe.each(Object.entries(themes))('%s tokens', (_name, tokens) => {
 describe('light overrides', () => {
 	it('defines every dark token that is themed', () => {
 		const overrides: Record<string, string> = lightOverrides
-		for (const token of ['canvasBg', 'ink', 'glassScrim', 'focusDim', 'hairline'])
+		for (const token of ['canvasBg', 'ink', 'textMutedOnGlass', 'focusDim', 'hairline'])
 			expect(overrides[token], token).toBeDefined()
 		for (const tag of tags) {
 			expect(overrides[tag], tag).toBeDefined()

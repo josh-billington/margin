@@ -6,10 +6,11 @@ import {
 	resolvedAppearanceSchema,
 	GLASS_ARGUMENT,
 	GLASS_CHANNEL,
+	GLASS_OPACITY_ARGUMENT,
 	glassModeSchema,
 	ipcContract,
+	parseGlassOpacity,
 	PLATFORM_ARGUMENT,
-	TOOLBAR_GLASS_ARGUMENT,
 } from '@shared/ipc/contract'
 import { appCommandSchema, COMMAND_CHANNEL, SIDEBAR_CHANNEL } from '@shared/ipc/commands'
 import type { AppCommandId } from '@shared/ipc/commands'
@@ -53,9 +54,6 @@ const api = {
 				freehandInk: true,
 				libraryFolderPicker: true,
 			},
-	toolbarGlass: process.argv
-		.find((arg) => arg.startsWith(TOOLBAR_GLASS_ARGUMENT))
-		?.slice(TOOLBAR_GLASS_ARGUMENT.length),
 	appearance: {
 		mode: initialAppearance,
 		onChange: (listener: (mode: ResolvedAppearance) => void) => {
@@ -71,6 +69,11 @@ const api = {
 	},
 	glass: {
 		mode: initialGlass,
+		opacity: parseGlassOpacity(
+			process.argv
+				.find((arg) => arg.startsWith(GLASS_OPACITY_ARGUMENT))
+				?.slice(GLASS_OPACITY_ARGUMENT.length),
+		),
 		onChange: (listener: (mode: GlassMode) => void) => {
 			const handler = (_event: Electron.IpcRendererEvent, payload: unknown) => {
 				const parsed = glassModeSchema.safeParse(payload)

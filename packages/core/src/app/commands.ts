@@ -16,7 +16,6 @@ import { getActiveEditor } from './editorStore'
 import { updatePreferences } from '../lib/preferences'
 import { useUiStore } from './uiStore'
 import { toggleFluidPopoverMotion } from '@margin/ui'
-import { toggleToolbarGlass, toolbarGlassListed } from './toolbarGlass'
 
 export type CommandId =
 	| AppCommandId
@@ -24,7 +23,6 @@ export type CommandId =
 	| 'selection.duplicate'
 	| 'selection.delete'
 	| 'dev.fluidPopoverMotion'
-	| 'dev.toolbarGlass'
 
 export interface AppCommand {
 	id: CommandId
@@ -237,14 +235,6 @@ export const commands: AppCommand[] = [
 		title: 'Use dark appearance',
 		group: 'View',
 		run: () => void updatePreferences({ appearance: 'dark' }),
-	},
-	// Experiment, on by default; listed only in development or when a launch set the flag.
-	{
-		id: 'dev.toolbarGlass',
-		title: 'Toggle glass toolbar',
-		group: 'View',
-		palette: toolbarGlassListed,
-		run: toggleToolbarGlass,
 	},
 	// Temporary, development builds only: compares the prototype popover motion with the current one.
 	{

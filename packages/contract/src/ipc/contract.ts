@@ -250,10 +250,31 @@ export const APPEARANCE_CHANNEL = 'margin:appearance'
 export const APPEARANCE_ARGUMENT = '--margin-appearance='
 export const GLASS_CHANNEL = 'margin:glass'
 export const GLASS_ARGUMENT = '--margin-glass='
+/**
+ * How solid the glass surfaces are, 0 (clearest allowed) to 1 (solid; the window then has no glass
+ * at all). Main resolves it at launch and passes it with this argument; @margin/ui's `glassOpacity`
+ * token holds the same default for hosts that pass nothing.
+ */
+export const GLASS_OPACITY_ARGUMENT = '--margin-glass-opacity='
+export const GLASS_OPACITY_DEFAULT = 0.15
+/**
+ * The window chrome's floor with Liquid Glass: the native glass tint and the title bar and sidebar
+ * scrim each start at this alpha at opacity 0 and reach 1 at opacity 1, so together they keep chrome
+ * text, muted text included, at 4.5:1 over any desktop at the minimum (@margin/ui's
+ * `glassFloorChrome`; vibrancy, with no tint, raises the scrim's own floor in the CSS).
+ */
+export const GLASS_CHROME_FLOOR = 0.6
+/** A glass opacity from text (a launch argument, an environment variable, a URL flag), or nothing. */
+export function parseGlassOpacity(text: string | null | undefined): number | undefined {
+	if (text == null || text.trim() === '') return undefined
+	const value = Number(text)
+	return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : undefined
+}
+/** The alpha a chrome layer (native tint or scrim) takes at `opacity`. */
+export const chromeGlassAlpha = (opacity: number) =>
+	GLASS_CHROME_FLOOR + (1 - GLASS_CHROME_FLOOR) * opacity
 /** Development only: `MARGIN_PLATFORM=ipad` on an unpackaged build runs the iPad renderer paths. */
 export const PLATFORM_ARGUMENT = '--margin-platform=ipad'
-/** Experiment: MARGIN_TOOLBAR_GLASS at launch (`1` or `0`). See core app/toolbarGlass. */
-export const TOOLBAR_GLASS_ARGUMENT = '--margin-toolbar-glass='
 export const platformSchema = z.discriminatedUnion('kind', [
 	z.object({
 		kind: z.literal('mac'),
@@ -274,15 +295,20 @@ export const platformSchema = z.discriminatedUnion('kind', [
 export type Platform = z.infer<typeof platformSchema>
 export type MarginApi = ContractApi<typeof ipcContract> & {
 	platform: Platform
-	/** Experiment: MARGIN_TOOLBAR_GLASS as the window opened; absent when unset. */
-	toolbarGlass?: string
-	/** Window material behind the title bar and sidebar: the mode at launch, and later changes. */
 	/** The appearance in effect (preference resolved against the system): at launch, and later changes. */
 	appearance: {
 		mode: ResolvedAppearance
 		onChange: (listener: (mode: ResolvedAppearance) => void) => () => void
 	}
-	glass: { mode: GlassMode; onChange: (listener: (mode: GlassMode) => void) => () => void }
+	/**
+	 * Window material behind the title bar and sidebar: the mode at launch, and later changes; and
+	 * the glass opacity main resolved at launch (absent on a host that leaves it to the default).
+	 */
+	glass: {
+		mode: GlassMode
+		opacity?: number
+		onChange: (listener: (mode: GlassMode) => void) => () => void
+	}
 	menu: { setSidebarShown: (shown: boolean) => void }
 	events: {
 		onLibrary: (listener: (event: LibraryEvent) => void) => () => void

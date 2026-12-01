@@ -6,12 +6,14 @@
  * themselves in their own `.css.ts` files, which `@margin/ui/styles/components.ts` gathers in
  * cascade order with the Sonner and cmdk overrides; an app imports both first. The rest is plain
  * CSS, imported together as `@margin/ui/styles/index.css` (the touch scale and element defaults).
- * The entry also exports the touch scale's overrides (`touch`), the class-name joiner `cx`, the
- * dialog and popover motion helpers and the input-modality tracker. Toasts are a separate entry,
+ * The entry also exports the touch scale's overrides (`touch`), the toolbar glass class (the
+ * canvas toolbar is core's) and the media query glass needs, the class-name joiner `cx`, the dialog and popover motion
+ * helpers and the input-modality tracker. Toasts are a separate entry,
  * `@margin/ui/toast`.
  */
 export { vars } from './styles/theme.css'
 export { tokens, touch, type Token } from './styles/tokens'
+export { glassMediaQuery, glassToolbar } from './styles/glass.css'
 export { cx } from './components/cx'
 export { handOff, useDialogMotion, type DialogMotion } from './motion/dialogMotion'
 export { trackInputModality } from './motion/inputModality'

@@ -32,7 +32,6 @@ const icons: Record<Exclude<CommandId, 'palette.toggle'>, IconName> = {
 	'appearance.light': 'sun',
 	'appearance.dark': 'moon',
 	'dev.fluidPopoverMotion': 'spline',
-	'dev.toolbarGlass': 'droplet',
 }
 const paletteCommands = commands.filter(
 	(command) =>

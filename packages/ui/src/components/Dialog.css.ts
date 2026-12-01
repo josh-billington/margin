@@ -1,8 +1,10 @@
 import { globalStyle, style } from '@vanilla-extract/css'
+import { glassSurface } from '../styles/glass'
 import { fadeIn, fadeOut, popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
-/* Dialogs (Dialog and ConfirmDialog): solid panels, centred, scaled in from the middle. */
+/* Dialogs (Dialog and ConfirmDialog): panels centred and scaled in from the middle, glass with a
+   high floor, so they barely let the dimmed canvas through. */
 
 /* The palette and insert dialog are used constantly: no motion from the keyboard, and none when
    the palette hands over to a dialog (dialogMotion.ts). Each surface lists it after its open and
@@ -45,6 +47,8 @@ const surface = style({
 		[instant]: { animation: 'none' },
 	},
 })
+
+glassSurface(surface, 'dialog')
 
 export const dialogPanel = style([
 	surface,

@@ -5,10 +5,10 @@ import {
 	APPEARANCE_ARGUMENT,
 	APPEARANCE_CHANNEL,
 	GLASS_ARGUMENT,
+	GLASS_OPACITY_ARGUMENT,
 	PLATFORM_ARGUMENT,
-	TOOLBAR_GLASS_ARGUMENT,
 } from '@shared/ipc/contract'
-import { attachGlass, resolveGlassMode } from './glass'
+import { attachGlass, resolveGlassMode, resolveGlassOpacity } from './glass'
 import { resolvedAppearance, windowBackground } from './appearance'
 
 /** If the renderer never reports ready-to-show, show anyway rather than leaving a hidden window. */
@@ -21,7 +21,8 @@ export function createMainWindow(
 	onClosed: () => void,
 	options: MainWindowOptions = {},
 ): BrowserWindow {
-	const glass = resolveGlassMode(options.liquidGlass)
+	const glassOpacity = resolveGlassOpacity()
+	const glass = resolveGlassMode(options.liquidGlass, glassOpacity)
 	const isMac = process.platform === 'darwin'
 	// Open filling the screen's usable area (below the menu bar, beside the Dock), like a zoomed
 	// window rather than native full screen, so the canvas gets the room while chrome stays reachable.
@@ -44,11 +45,9 @@ export function createMainWindow(
 			sandbox: true,
 			additionalArguments: [
 				`${GLASS_ARGUMENT}${glass}`,
+				`${GLASS_OPACITY_ARGUMENT}${glassOpacity}`,
 				`${APPEARANCE_ARGUMENT}${resolvedAppearance()}`,
 				...(!app.isPackaged && process.env.MARGIN_PLATFORM === 'ipad' ? [PLATFORM_ARGUMENT] : []),
-				...(process.env.MARGIN_TOOLBAR_GLASS
-					? [`${TOOLBAR_GLASS_ARGUMENT}${process.env.MARGIN_TOOLBAR_GLASS}`]
-					: []),
 			],
 		},
 	})
@@ -75,7 +74,7 @@ export function createMainWindow(
 	nativeTheme.on('updated', syncBackground)
 	window.on('closed', () => nativeTheme.removeListener('updated', syncBackground))
 	hardenWebContents(window)
-	attachGlass(window, glass)
+	attachGlass(window, glass, glassOpacity)
 	if (!app.isPackaged && process.env.ELECTRON_RENDERER_URL) {
 		void window.loadURL(process.env.ELECTRON_RENDERER_URL)
 	} else {
