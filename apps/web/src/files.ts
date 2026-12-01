@@ -65,12 +65,19 @@ export function createFileStore({ root }: { root: string }): FileStore {
 		if (entry?.kind !== 'file') throw new FileError('missing', path)
 		return entry
 	}
-	const requireParent = async (store: IDBObjectStore, path: string) => {
-		const parent = parentOf(key(path))
-		if (!parent) return
-		const entry = (await done(store.get(parent))) as Entry | undefined
-		if (entry?.kind !== 'dir') throw new FileError('missing', path)
+	/** Creates `dir` and its ancestors as needed, as `mkdir -p` (and the iPad's recursive write) do. */
+	const ensureDirs = async (store: IDBObjectStore, dir: string, path: string) => {
+		const parts = dir.split('/').filter(Boolean)
+		for (let index = 1; index <= parts.length; index++) {
+			const ancestor = parts.slice(0, index).join('/')
+			const entry = (await done(store.get(ancestor))) as Entry | undefined
+			if (entry?.kind === 'file') throw new FileError('exists', path)
+			if (!entry)
+				await done(store.put({ kind: 'dir', mtime: Date.now() } satisfies Entry, ancestor))
+		}
 	}
+	const ensureParent = (store: IDBObjectStore, path: string) =>
+		ensureDirs(store, parentOf(key(path)), path)
 	const put = (store: IDBObjectStore, path: string, content: string) =>
 		done(store.put({ kind: 'file', content, mtime: Date.now() } satisfies Entry, key(path)))
 	const quota = (error: unknown, path: string) =>
@@ -87,7 +94,7 @@ export function createFileStore({ root }: { root: string }): FileStore {
 					if (entry?.kind !== 'dir') throw new FileError('missing', dir)
 				}
 				const keys = (await done(
-					store.getAllKeys(IDBKeyRange.bound(prefix, `${prefix}￿`)),
+					store.getAllKeys(IDBKeyRange.bound(prefix, `${prefix}\uffff`)),
 				)) as string[]
 				return keys
 					.map((candidate) => candidate.slice(prefix.length))
@@ -97,7 +104,7 @@ export function createFileStore({ root }: { root: string }): FileStore {
 			await beforeReplace?.()
 			try {
 				await transact('readwrite', async (store) => {
-					await requireParent(store, path)
+					await ensureParent(store, path)
 					await put(store, path, content)
 				})
 			} catch (error) {
@@ -107,7 +114,7 @@ export function createFileStore({ root }: { root: string }): FileStore {
 		createExclusive: ({ path, content }) =>
 			transact('readwrite', async (store) => {
 				if (await get(store, path)) return false
-				await requireParent(store, path)
+				await ensureParent(store, path)
 				await put(store, path, content)
 				return true
 			}),
@@ -118,13 +125,7 @@ export function createFileStore({ root }: { root: string }): FileStore {
 			}),
 		makeDir: (path) =>
 			transact('readwrite', async (store) => {
-				const parts = key(path).split('/').filter(Boolean)
-				for (let index = 1; index <= parts.length; index++) {
-					const dir = parts.slice(0, index).join('/')
-					const entry = (await done(store.get(dir))) as Entry | undefined
-					if (entry?.kind === 'file') throw new FileError('exists', path)
-					if (!entry) await done(store.put({ kind: 'dir', mtime: Date.now() } satisfies Entry, dir))
-				}
+				await ensureDirs(store, key(path), path)
 			}),
 		modifiedAt: (path) =>
 			transact('readonly', async (store) => {
@@ -135,7 +136,7 @@ export function createFileStore({ root }: { root: string }): FileStore {
 		move: ({ from, to }) =>
 			transact('readwrite', async (store) => {
 				const entry = await file(store, from)
-				await requireParent(store, to)
+				await ensureParent(store, to)
 				await done(store.put({ ...entry, mtime: Date.now() } satisfies Entry, key(to)))
 				await done(store.delete(key(from)))
 			}),

@@ -114,7 +114,7 @@ export default defineConfig(({ mode }) => {
 		optimizeDeps: {
 			exclude: ['@tldraw/assets', '@sqlite.org/sqlite-wasm'],
 			// Found late otherwise, which reloads the page on first visit.
-			include: ['@vanilla-extract/recipes/createRuntimeFn'],
+			include: ['@margin/ui > @vanilla-extract/recipes/createRuntimeFn'],
 		},
 		resolve: {
 			alias: {
