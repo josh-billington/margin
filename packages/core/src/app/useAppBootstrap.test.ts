@@ -2,10 +2,10 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import { useAppBootstrap } from './useAppBootstrap'
 import { useStudySession } from '../study/state'
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
+vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
 vi.mock('./commands', () => ({ runCommand: vi.fn() }))
 vi.mock('../study/session', async () => ({
 	useStudySession: (await import('../study/state')).useStudySession,

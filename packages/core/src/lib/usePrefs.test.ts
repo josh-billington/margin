@@ -2,8 +2,8 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
-import { toast } from 'sonner'
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
+import { toast } from '@margin/ui/toast'
+vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
 afterEach(() => {
 	vi.unstubAllGlobals()
 	vi.clearAllMocks()

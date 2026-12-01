@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import type { AppCommandId } from '@shared/ipc/commands'
 import type { Platform } from '@shared/ipc/contract'
 import { captureLookupSelection, requestWordLookup } from '../canvas/lookup/store'

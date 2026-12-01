@@ -16,7 +16,10 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 	variant?: ButtonVariant
 }
 
-/** A push button. Heights come from the scale's control tokens. */
+/**
+ * A push button. Heights come from the scale's control tokens. It is `type="button"` unless told
+ * otherwise, so a form's submit button must pass `type="submit"` (Enter in a field relies on it).
+ */
 export function Button({ variant = 'plain', className, type = 'button', ...props }: ButtonProps) {
 	return (
 		<button

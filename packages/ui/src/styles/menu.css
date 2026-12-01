@@ -1,0 +1,73 @@
+/* Menu: the dropdown surface, its rows and separators (`margin-menu`). */
+
+.margin-menu {
+	display: grid;
+	gap: var(--space-1);
+	min-width: 180px;
+	z-index: 1000;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--hairline);
+	/* Rows nest in the corners as in the palette: radius = row radius + inset + border. */
+	border-radius: var(--radius-lg);
+	padding: calc(var(--radius-lg) - var(--radius-sm) - var(--stroke-hairline));
+	/* Menu text matches the palette's rows and native menus. */
+	font: 400 var(--text-md) / 1.4 var(--font-ui);
+	box-shadow: var(--shadow-popover), var(--edge-highlight);
+	transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+.margin-menu[data-state='open'] {
+	animation: pop-in var(--duration-base) var(--ease-out);
+}
+.margin-menu[data-state='closed'] {
+	animation: pop-out var(--duration-fast) var(--ease-out) forwards;
+}
+.margin-menu-scroll {
+	max-height: 50vh;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.margin-menu-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--space-6);
+	height: var(--control-h);
+	padding: 0 var(--space-4);
+	border-radius: var(--radius-sm);
+	cursor: default;
+	outline: none;
+}
+/* The accent highlight is the keyboard indicator; no ring on top of it. */
+.margin-menu-item:focus-visible {
+	outline: none;
+}
+.margin-menu-item[data-highlighted],
+.margin-menu-item[data-state='open'] {
+	/* Native menu highlight: solid accent with white text. */
+	background: var(--accent-fill);
+	color: var(--on-accent);
+}
+.margin-menu-item[data-highlighted] kbd {
+	color: color-mix(in srgb, var(--on-accent) 80%, transparent);
+}
+.margin-menu-item[data-disabled] {
+	opacity: var(--disabled-opacity);
+}
+.margin-menu-item > svg {
+	color: var(--text-muted);
+}
+.margin-menu-item[data-highlighted] > svg,
+.margin-menu-item[data-state='open'] > svg {
+	color: var(--on-accent);
+}
+.margin-menu-item kbd {
+	color: var(--text-muted);
+	font: inherit;
+}
+/* Separators inside floating surfaces are one hairline, as in the lookup and shapes popovers. */
+.margin-menu-separator {
+	height: 1px;
+	margin: var(--space-2) var(--space-3);
+	background: var(--hairline);
+}

@@ -1,12 +1,12 @@
 import type * as ReactModule from 'react'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { ReactElement } from 'react'
 import type { Editor } from 'tldraw'
 import { TranslationControl } from './TranslationControl'
 import { amosFixture } from '../../fixtures/passages'
 import type { PassageShape } from '../types'
-vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
+vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
 vi.mock('react', async (original) => ({
 	...(await original<typeof ReactModule>()),
 	useState: (initial: unknown) => [initial, vi.fn()],

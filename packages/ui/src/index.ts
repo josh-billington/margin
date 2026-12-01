@@ -3,7 +3,7 @@
  * (docs/plans/design-system.md). Components are controlled through props and read no app state.
  * The styles are CSS, imported together as `@margin/ui/styles/index.css` (tokens, the touch scale
  * and the control styles). The entry also exports the dialog and popover motion helpers and the
- * input-modality tracker.
+ * input-modality tracker. Toasts are a separate entry, `@margin/ui/toast`.
  */
 export { handOff, useDialogMotion, type DialogMotion } from './motion/dialogMotion'
 export { trackInputModality } from './motion/inputModality'
@@ -22,3 +22,33 @@ export { Spinner, type SpinnerProps } from './components/Spinner'
 export { Swatch } from './components/Swatch'
 export { TextField } from './components/TextField'
 export { VisuallyHidden } from './components/VisuallyHidden'
+export { Command } from './components/Command'
+export { ConfirmDialog, type ConfirmDialogProps } from './components/ConfirmDialog'
+export {
+	Dialog,
+	DialogActions,
+	DialogClose,
+	DialogDescription,
+	type DialogProps,
+} from './components/Dialog'
+export {
+	Menu,
+	MenuContent,
+	MenuItem,
+	MenuSeparator,
+	MenuSub,
+	MenuSubContent,
+	MenuSubTrigger,
+	MenuTrigger,
+	type MenuContentProps,
+	type MenuSubContentProps,
+} from './components/Menu'
+export {
+	Popover,
+	PopoverAnchor,
+	PopoverClose,
+	PopoverContent,
+	PopoverTrigger,
+	type PopoverContentProps,
+} from './components/Popover'
+export { Tooltip, type TooltipProps } from './components/Tooltip'

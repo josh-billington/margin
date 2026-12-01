@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { TooltipProvider } from '@margin/ui'
-import { Toaster } from 'sonner'
+import { Toaster } from '@margin/ui/toast'
 import { useAppearance } from './glass'
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -8,14 +8,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 	return (
 		<TooltipProvider>
 			{children}
-			<Toaster
-				theme={appearance}
-				position="bottom-right"
-				offset={{ bottom: 72, right: 16 }}
-				toastOptions={{
-					classNames: { actionButton: 'button button-primary', cancelButton: 'button' },
-				}}
-			/>
+			<Toaster theme={appearance} />
 		</TooltipProvider>
 	)
 }

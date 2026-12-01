@@ -129,82 +129,10 @@
 	text-decoration-color: var(--accent);
 	text-underline-offset: 5px;
 }
-.margin-popover {
-	display: grid;
-	gap: var(--space-5);
-	min-width: 240px;
-	max-width: 300px;
-	max-height: 70vh;
-	overflow: auto;
-	/* Scrolling past either end stays in the popover instead of bouncing the app on iPad. */
-	overscroll-behavior: contain;
-	z-index: 1000;
-	background: var(--surface);
-	color: var(--ink);
-	border: 1px solid var(--hairline);
-	border-radius: var(--radius-float);
-	padding: var(--space-6);
-	font: 400 var(--text-sm) / 1.4 var(--font-ui);
-	box-shadow: var(--shadow-popover), var(--edge-highlight);
-	transform-origin: var(--radix-popover-content-transform-origin);
-}
-.margin-popover[data-state='open'] {
-	animation: pop-in var(--duration-base) var(--ease-out);
-}
-.margin-popover[data-state='closed'] {
-	animation: pop-out var(--duration-fast) var(--ease-out) forwards;
-}
-/* Prototype fluid motion (@margin/ui motion/popoverMotion.ts) runs through the Web Animations API instead. */
-.margin-popover[data-fluid] {
-	animation: none;
-}
-.margin-popover form,
-.margin-popover label {
-	display: grid;
-	gap: var(--space-4);
-}
-/* Bare text inputs in popovers read as fields; selects already share the global field look. */
-.margin-popover input:not([type='checkbox'], [type='radio']) {
-	color: var(--ink);
-	background: var(--chrome-bg);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	height: var(--control-h);
-	padding: 0 var(--space-4);
-}
-/* Zero specificity: a base for bare buttons that never overrides a component class (swatches, .button-primary). */
-:where(.margin-popover button) {
-	height: var(--control-h);
-	padding: 0 var(--space-4);
-	border: 0;
-	background: transparent;
-	color: inherit;
-	text-align: left;
-	border-radius: var(--radius-sm);
-	transition:
-		background-color var(--duration-fast) ease,
-		transform var(--duration-fast) var(--ease-out);
-}
-:where(.margin-popover button):not(:disabled):active {
-	transform: scale(0.97);
-}
-@media (hover: hover) and (pointer: fine) {
-	:where(.margin-popover button):not(:disabled):hover {
-		background: var(--hover);
-	}
-}
 /* A labelled control group (Size, Font, Colour): label above, control below, like a field. */
 .margin-popover > div[role='group']:not(.translation-control) {
 	display: grid;
 	gap: var(--space-4);
-}
-.margin-popover label:has(input[type='checkbox']) {
-	display: flex;
-	align-items: center;
-	gap: var(--space-3);
-}
-:where(.margin-popover button):disabled {
-	opacity: var(--disabled-opacity);
 }
 .margin-note {
 	white-space: pre-wrap;
@@ -304,71 +232,6 @@
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
-.margin-menu {
-	display: grid;
-	gap: var(--space-1);
-	min-width: 180px;
-	z-index: 1000;
-	background: var(--surface);
-	color: var(--ink);
-	border: 1px solid var(--hairline);
-	/* Rows nest in the corners as in the palette: radius = row radius + inset + border. */
-	border-radius: var(--radius-lg);
-	padding: calc(var(--radius-lg) - var(--radius-sm) - var(--stroke-hairline));
-	/* Menu text matches the palette's rows and native menus. */
-	font: 400 var(--text-md) / 1.4 var(--font-ui);
-	box-shadow: var(--shadow-popover), var(--edge-highlight);
-	transform-origin: var(--radix-dropdown-menu-content-transform-origin);
-}
-.margin-menu[data-state='open'] {
-	animation: pop-in var(--duration-base) var(--ease-out);
-}
-.margin-menu[data-state='closed'] {
-	animation: pop-out var(--duration-fast) var(--ease-out) forwards;
-}
-.margin-menu-scroll {
-	max-height: 50vh;
-	overflow: auto;
-	overscroll-behavior: contain;
-}
-.margin-menu-item {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: var(--space-6);
-	height: var(--control-h);
-	padding: 0 var(--space-4);
-	border-radius: var(--radius-sm);
-	cursor: default;
-	outline: none;
-}
-/* The accent highlight is the keyboard indicator; no ring on top of it. */
-.margin-menu-item:focus-visible {
-	outline: none;
-}
-.margin-menu-item[data-highlighted],
-.margin-menu-item[data-state='open'] {
-	/* Native menu highlight: solid accent with white text. */
-	background: var(--accent-fill);
-	color: var(--on-accent);
-}
-.margin-menu-item[data-highlighted] kbd {
-	color: color-mix(in srgb, var(--on-accent) 80%, transparent);
-}
-.margin-menu-item[data-disabled] {
-	opacity: var(--disabled-opacity);
-}
-.margin-menu-item > svg {
-	color: var(--text-muted);
-}
-.margin-menu-item[data-highlighted] > svg,
-.margin-menu-item[data-state='open'] > svg {
-	color: var(--on-accent);
-}
-.margin-menu-item kbd {
-	color: var(--text-muted);
-	font: inherit;
-}
 .verse-number-focusable {
 	cursor: pointer;
 }
@@ -380,12 +243,6 @@
 .passage-header button[data-state='open'] {
 	background: var(--pressed);
 	color: var(--ink);
-}
-/* Separators inside floating surfaces are one hairline, as in the lookup and shapes popovers. */
-.margin-menu-separator {
-	height: 1px;
-	margin: var(--space-2) var(--space-3);
-	background: var(--hairline);
 }
 /* The same borderless 22px trigger as the verse block header; only its place differs. */
 .note-options-trigger {

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
 import type { TagRequest } from '../highlights/tagging'
 import { readTextSelection, useTagging, wordFor } from '../highlights/tagging'

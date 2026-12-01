@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import type { Preferences } from '@shared/ipc/contract'
 
 type Notes = Pick<Preferences, 'defaultNoteFont' | 'displayNotesInPlainFont' | 'highlightColor'>

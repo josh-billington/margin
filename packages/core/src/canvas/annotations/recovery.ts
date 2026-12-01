@@ -1,4 +1,4 @@
-import { toast } from 'sonner'
+import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
 import { validateHighlights, isValidWordTarget } from '@shared/study/annotationValidation'
 import { marginPageMetadataSchema, wordBindingMetadataSchema } from '@shared/study/types'
