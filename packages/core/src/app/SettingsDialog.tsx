@@ -1,12 +1,12 @@
 import { useRef, useSyncExternalStore } from 'react'
 import {
+	NOTE_DEFAULTS,
 	noteFontChoice,
 	noteFontPreferences,
-	setPreferences,
 	usePreferences,
+	usePrefs,
 } from '../lib/preferences'
 import type { NoteFontChoice } from '../lib/preferences'
-import { usePrefs } from '../lib/usePrefs'
 import { platform } from '../lib/platform'
 import { Button, CheckRow, Dialog, DialogActions, DialogClose, Select } from '@margin/ui'
 import { translationNames, translationOrder, wholeBibleTranslations } from '../insertion/labels'
@@ -26,7 +26,7 @@ export function SettingsDialog({
 	open: boolean
 	onOpenChange: (open: boolean) => void
 }) {
-	const noteFont = usePreferences(noteFontChoice)
+	const noteFont = usePreferences((state) => noteFontChoice(state.prefs ?? NOTE_DEFAULTS))
 	const { prefs, update } = usePrefs()
 	const panel = useRef<HTMLDivElement>(null)
 	// With Reduce Transparency on, macOS shows solid chrome whatever this setting says.
@@ -98,9 +98,8 @@ export function SettingsDialog({
 				<span>Note font</span>
 				<Select
 					value={noteFont}
-					onChange={(e) =>
-						void setPreferences(noteFontPreferences(e.target.value as NoteFontChoice))
-					}
+					disabled={!prefs}
+					onChange={(e) => void update(noteFontPreferences(e.target.value as NoteFontChoice))}
 				>
 					<option value="handwritten">Handwritten</option>
 					<option value="system-new">System for new notes</option>

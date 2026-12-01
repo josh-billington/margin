@@ -6,7 +6,7 @@ import type { NoteShape } from '../types'
 import { noteSizes } from './NoteShapeUtil'
 import { NoteOptions } from './NoteOptions'
 import { parseEmphasis, stripEmphasis } from './emphasis'
-import { usePreferences } from '../../../lib/preferences'
+import { NOTE_DEFAULTS, usePreferences } from '../../../lib/preferences'
 import { revealShape } from '../../focus/actions'
 import { NOTE_INK_HEIGHT, NOTE_INK_INSET, NOTE_INK_WIDTH, noteInkHeight } from '../../ink/notePad'
 import { strokePath } from '../../ink/stroke'
@@ -91,7 +91,9 @@ export function NoteComponent({ shape, editor }: NoteComponentProps) {
 		}
 	}, [shape, draft, editing, editor, showPad])
 	const commit = () => editor.setEditingShape(null)
-	const plainDisplay = usePreferences((state) => state.displayNotesInPlainFont)
+	const plainDisplay = usePreferences(
+		(state) => state.prefs?.displayNotesInPlainFont ?? NOTE_DEFAULTS.displayNotesInPlainFont,
+	)
 	const text = editing ? draft : stripEmphasis(shape.props.text)
 	return (
 		<HTMLContainer style={{ width: shape.props.w, height: shape.props.h, pointerEvents: 'all' }}>

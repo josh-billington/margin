@@ -13,7 +13,7 @@ import { caretRequest, useLookup } from '../canvas/lookup/store'
 import { duplicateSelection, requestDeleteSelection } from '../canvas/annotations/editorOps'
 import { KEYBOARD_ZOOM, fitAll, zoomTo100 } from '../canvas/focus/shortcuts'
 import { getActiveEditor } from './editorStore'
-import { updatePrefs } from '../lib/usePrefs'
+import { updatePreferences } from '../lib/preferences'
 import { useUiStore } from './uiStore'
 import { toggleFluidPopoverMotion } from '@margin/ui'
 import { toggleToolbarGlass, toolbarGlassListed } from './toolbarGlass'
@@ -224,19 +224,19 @@ export const commands: AppCommand[] = [
 		id: 'appearance.system',
 		title: 'Use system appearance',
 		group: 'View',
-		run: () => void updatePrefs({ appearance: 'system' }),
+		run: () => void updatePreferences({ appearance: 'system' }),
 	},
 	{
 		id: 'appearance.light',
 		title: 'Use light appearance',
 		group: 'View',
-		run: () => void updatePrefs({ appearance: 'light' }),
+		run: () => void updatePreferences({ appearance: 'light' }),
 	},
 	{
 		id: 'appearance.dark',
 		title: 'Use dark appearance',
 		group: 'View',
-		run: () => void updatePrefs({ appearance: 'dark' }),
+		run: () => void updatePreferences({ appearance: 'dark' }),
 	},
 	// Experiment, on by default; listed only in development or when a launch set the flag.
 	{
