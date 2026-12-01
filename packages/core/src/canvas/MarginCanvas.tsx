@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 import { SelectionForegroundOverlayUtil, ShapeIndicatorOverlayUtil, Tldraw } from 'tldraw'
-import type { Editor, TLContent, TLUiOverrides } from 'tldraw'
+import type { Editor, TLContent, TLStoreWithStatus, TLUiOverrides } from 'tldraw'
 import { getAssetUrlsByImport } from '@tldraw/assets/imports.vite'
 
 import { PassageShapeUtil } from './shapes/passage/PassageShapeUtil'
@@ -27,14 +27,15 @@ import { DrawTool, installInkTools } from './ink/tools'
 import { diagramShapeUtils } from './diagrams/shapeUtils'
 import { marginCanvas } from './MarginCanvas.css'
 
-const shapeUtils = [
+/** Margin's shape and binding utils, beside tldraw's defaults; a synced store needs them too. */
+export const shapeUtils = [
 	PassageShapeUtil,
 	NoteShapeUtil,
 	MarginArrowShapeUtil,
 	InkShapeUtil,
 	...diagramShapeUtils,
 ]
-const bindingUtils = [InkBindingUtil]
+export const bindingUtils = [InkBindingUtil]
 const tools = [NoteTool, HighlightTool, ...(platform.freehandInk ? [DrawTool] : [])]
 const components = {
 	// tldraw's stock menu (Move to page, Export as, Reorder…) survives hideUi and does not fit the
@@ -95,7 +96,14 @@ const overrides: TLUiOverrides = {
 }
 const assetUrls = getAssetUrlsByImport((url) => new URL(url, document.baseURI).href)
 
-export function MarginCanvas({ onMount }: { onMount: (editor: Editor) => void }) {
+export function MarginCanvas({
+	onMount,
+	store,
+}: {
+	onMount: (editor: Editor) => void
+	/** A store from elsewhere (a live room); without one, tldraw makes a local store. */
+	store?: TLStoreWithStatus
+}) {
 	// Tldraw remounts its editor when the onMount identity changes, so keep it stable.
 	const latest = useRef(onMount)
 	latest.current = onMount
@@ -116,6 +124,7 @@ export function MarginCanvas({ onMount }: { onMount: (editor: Editor) => void })
 				overrides={overrides}
 				colorScheme={appearance}
 				assetUrls={assetUrls}
+				{...(store && { store })}
 				licenseKey={import.meta.env.VITE_TLDRAW_LICENSE_KEY || undefined}
 				onMount={handleMount}
 			/>

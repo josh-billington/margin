@@ -324,6 +324,14 @@ export const platformSchema = z.discriminatedUnion('kind', [
 		/** The library lives in the app's Documents folder; there is no folder to choose. */
 		libraryFolderPicker: z.literal(false),
 	}),
+	z.object({
+		kind: z.literal('web'),
+		nativeMenu: z.literal(false),
+		nativeContextMenu: z.literal(false),
+		freehandInk: z.literal(true),
+		/** The library lives in the browser's storage; there is no folder to choose. */
+		libraryFolderPicker: z.literal(false),
+	}),
 ])
 export type Platform = z.infer<typeof platformSchema>
 export type MarginApi = ContractApi<typeof ipcContract> & {

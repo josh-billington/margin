@@ -72,7 +72,7 @@ export function Toolbar({ editor }: ToolbarProps) {
 					<Icon name="pencil-line" size="lg" />
 				</IconButton>
 			)}
-			{platform.kind === 'mac' && (
+			{platform.kind !== 'ipad' && (
 				<IconButton
 					label="Arrow"
 					shortcut="A"

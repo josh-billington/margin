@@ -6,3 +6,4 @@ allowBuilds:
   electron-winstaller: false
   esbuild: true
   nx: true
+  workerd: true
