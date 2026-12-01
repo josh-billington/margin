@@ -2,8 +2,7 @@ import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { defineConfig } from 'electron-vite'
 import react from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
-import { vanillaExtract } from '../../packages/ui/vite'
+import { appCss, vanillaExtract } from '../../packages/ui/vite'
 
 const alias = {
 	'@shared': resolve('../../packages/contract/src'),
@@ -20,7 +19,11 @@ export default defineConfig({
 	renderer: {
 		root: resolve('../../packages/core'),
 		envDir: resolve('../..'),
+		css: appCss.css,
 		build: {
+			...appCss.build,
+			// electron-vite leaves the renderer unminified, and its CSS stays that way.
+			cssMinify: false,
 			outDir: resolve('out/renderer'),
 			rollupOptions: { input: resolve('../../packages/core/index.html') },
 		},
@@ -28,7 +31,6 @@ export default defineConfig({
 		resolve: { alias },
 		plugins: [
 			react(),
-			tailwindcss(),
 			vanillaExtract(),
 			{
 				name: 'margin-csp-script-hashes',

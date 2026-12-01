@@ -19,8 +19,6 @@
 	"devDependencies": {
 		"@eslint/js": "9.39.5",
 		"@floating-ui/dom": "1.8.0",
-		"@tailwindcss/node": "4.3.4",
-		"@tailwindcss/vite": "4.3.4",
 		"@types/node": "25.9.9",
 		"@types/react": "19.3.0",
 		"@types/react-dom": "19.3.0",
@@ -28,6 +26,7 @@
 		"@vitejs/plugin-react": "5.2.0",
 		"eslint": "9.39.5",
 		"happy-dom": "21.0.4",
+		"lightningcss": "1.33.0",
 		"nx": "24.0.6",
 		"prettier": "3.9.10",
 		"react": "19.3.1",

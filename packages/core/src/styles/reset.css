@@ -1,0 +1,104 @@
+/*
+ * The element reset: the parts of Tailwind's preflight that the app's own elements, tldraw's and
+ * the libraries' rely on, and no more. It sits in `@layer base`, as preflight did, so any
+ * unlayered rule beats it whatever its specificity; @margin/ui's zero-specificity
+ * `:where(${popover} button)` base (Popover.css.ts) depends on that. Element fonts, focus rings and disabled
+ * looks are @margin/ui's base.css.
+ */
+@layer base {
+	*,
+	::before,
+	::after {
+		box-sizing: border-box;
+		/* `solid`, so a rule that sets only a border width draws a line (the hr below). */
+		border: 0 solid;
+		margin: 0;
+		padding: 0;
+	}
+	html {
+		/* WebKit on the iPad otherwise enlarges text when the device rotates. */
+		-webkit-text-size-adjust: 100%;
+		tab-size: 4;
+		/* No grey flash over whatever a finger taps. */
+		-webkit-tap-highlight-color: transparent;
+	}
+	hr {
+		height: 0;
+		color: inherit;
+		border-top-width: 1px;
+	}
+	h1,
+	h2,
+	h3,
+	h4,
+	h5,
+	h6 {
+		font-size: inherit;
+		font-weight: inherit;
+	}
+	strong {
+		font-weight: bolder;
+	}
+	small {
+		font-size: 80%;
+	}
+	/* Verse numbers: raised without opening up the line they sit on. */
+	sup {
+		position: relative;
+		top: -0.5em;
+		vertical-align: baseline;
+		font-size: 75%;
+		line-height: 0;
+	}
+	ol,
+	ul {
+		list-style: none;
+	}
+	/* Lucide icons, tldraw's canvases and its bookmark, video, embed and image shapes lay out as
+	   boxes, not as text on a baseline. */
+	img,
+	svg,
+	video,
+	canvas,
+	audio,
+	iframe,
+	embed,
+	object {
+		display: block;
+		vertical-align: middle;
+	}
+	img,
+	video {
+		max-width: 100%;
+		height: auto;
+	}
+	a {
+		color: inherit;
+		-webkit-text-decoration: inherit;
+		text-decoration: inherit;
+	}
+	/* WebKit gives controls a grey fill and rounded corners of its own; none here unless a rule
+	   draws one. */
+	button,
+	input,
+	select,
+	textarea {
+		color: inherit;
+		background-color: transparent;
+		border-radius: 0;
+	}
+	button {
+		appearance: button;
+	}
+	/* Half the field's text colour. Safari before 17 crashes on `color-mix()` with currentcolor in a
+	   placeholder, so it only goes where that's safe (tailwindcss#17194). */
+	@supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
+		::placeholder {
+			color: color-mix(in oklab, currentcolor 50%, transparent);
+		}
+	}
+	/* Beats any `display` a class gives the element, unlike the browser's own `[hidden]` rule. */
+	[hidden]:where(:not([hidden='until-found'])) {
+		display: none !important;
+	}
+}

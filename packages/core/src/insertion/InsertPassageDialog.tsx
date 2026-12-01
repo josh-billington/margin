@@ -14,7 +14,7 @@ import type { SearchPick } from './BibleSearchResults'
 import { blockNoun, formatRanges, translationNames, translationOrder } from './labels'
 import { usePreview } from './usePreview'
 import type { PreviewState } from './usePreview'
-import { Button, Dialog, Icon, Select, Spinner, TextField } from '@margin/ui'
+import { Button, Dialog, Icon, Select, Spinner, TextField, VisuallyHidden } from '@margin/ui'
 import { useLingering } from '../lib/useLingering'
 import { useBibleSearch } from './useBibleSearch'
 import type { SearchList, SearchState } from './useBibleSearch'
@@ -445,7 +445,8 @@ export function InsertPassageDialog({
 			title="Add verses"
 			titleProps={{ className: 'insert-title' }}
 			description="Enter a Bible reference, or words to search for. Check the verses before adding them."
-			descriptionProps={{ id: 'insert-description', className: 'sr-only' }}
+			descriptionHidden
+			descriptionProps={{ id: 'insert-description' }}
 		>
 			<form
 				onSubmit={(event) => {
@@ -480,7 +481,7 @@ export function InsertPassageDialog({
 						spellCheck={false}
 					/>
 					<label className="plain-popup insert-translation">
-						<span className="sr-only">Translation</span>
+						<VisuallyHidden>Translation</VisuallyHidden>
 						<Select
 							bare
 							value={chosen ?? resolved?.translation ?? translation}
@@ -511,7 +512,7 @@ export function InsertPassageDialog({
 								})}
 							</p>
 							<label className="plain-popup">
-								<span className="sr-only">Search in</span>
+								<VisuallyHidden>Search in</VisuallyHidden>
 								<Select bare value={scope} onChange={(event) => setScope(event.target.value)}>
 									<option value="all">Whole Bible</option>
 									<option value="old">Old Testament</option>

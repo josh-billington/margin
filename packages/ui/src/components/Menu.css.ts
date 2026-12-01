@@ -53,8 +53,7 @@ export const menuItem = style({
 	},
 })
 
-/* The fallback is what Tailwind's build gives `color-mix()` in plain CSS, for WebKit before iPadOS
-   16.2, which can't mix. */
+/* The fallback is for WebKit before iPadOS 16.2, which can't mix (as base.css's focus ring). */
 globalStyle(`${menuItem}[data-highlighted] kbd`, {
 	color: vars.onAccent,
 	'@supports': {
