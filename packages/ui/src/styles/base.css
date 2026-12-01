@@ -1,5 +1,6 @@
-/* Element defaults for controls: fonts, focus rings, disabled, checkboxes, selects. (The `kbd`
-   default is in Kbd.css.ts; the component styles are each component's `.css.ts`.) */
+/* Element defaults for controls: fonts, focus rings, disabled, checkboxes, selects, and Reduce
+   Motion. (The `kbd` default is in Kbd.css.ts; the component styles are each component's
+   `.css.ts`.) */
 
 ::selection {
 	background: var(--text-selection);
@@ -79,5 +80,17 @@ select {
 	   tldraw shapes use transforms for position and also match :active.) */
 	button:active {
 		transform: none !important;
+	}
+	/* Dialogs, popovers and menus (keyframes.css.ts) keep the opacity fade and drop the scale.
+	   Keyframes can't go in a media query in vanilla-extract; these come after, so they win. */
+	@keyframes pop-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes pop-out {
+		to {
+			opacity: 0;
+		}
 	}
 }

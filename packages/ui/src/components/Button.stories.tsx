@@ -9,19 +9,7 @@ const meta = {
 	argTypes: {
 		variant: {
 			control: 'inline-radio',
-			options: [
-				'plain',
-				'primary',
-				'danger',
-				'text',
-				'row',
-				'popover-row',
-				'popover-action',
-				'menu',
-				'bare',
-				'icon',
-				'row-icon',
-			],
+			options: ['plain', 'primary', 'danger', 'text', 'row', 'menu', 'bare', 'icon', 'row-icon'],
 		},
 	},
 } satisfies Meta<typeof Button>
@@ -62,23 +50,8 @@ export const Actions: Story = {
 	),
 }
 
-/** Rows in a popover's list, as in the tag picker; a destructive one adds `popover-row-danger`. */
-export const PopoverRows: Story = {
-	render: () => (
-		<div style={{ width: 220, display: 'grid' }}>
-			<Button variant="popover-row">
-				<Icon name="plus" size="sm" />
-				New tag…
-			</Button>
-			<Button variant="popover-row" className="popover-row-danger">
-				Remove tag
-			</Button>
-		</div>
-	),
-}
-
-/** A popover's footer action. */
-export const PopoverAction: Story = { args: { variant: 'popover-action', children: 'Look up' } }
+/* `popover-row` and `popover-action` sit on the popover's base for bare buttons: their stories are
+   in a popover (Floating/Popover, List rows). */
 
 /** A full-width menu item; a destructive one adds `menu-button-danger`. */
 export const MenuItems: Story = {

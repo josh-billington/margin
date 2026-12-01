@@ -2,9 +2,14 @@ import * as RadixDialog from '@radix-ui/react-dialog'
 import type { ReactNode, Ref } from 'react'
 import { useDialogMotion } from '../motion/dialogMotion'
 import type { DialogMotion } from '../motion/dialogMotion'
+import { commandDialog, dialogActions, dialogOverlay, dialogPanel } from './Dialog.css'
+import { cx } from './cx'
 import { visuallyHidden } from './VisuallyHidden.css'
 
-const surfaces = { panel: 'dialog-panel', command: 'command-dialog' } as const
+const surfaces = {
+	panel: cx('dialog-panel', dialogPanel),
+	command: cx('command-dialog', commandDialog),
+} as const
 
 const classes = (...names: (string | false | undefined)[]) =>
 	names.filter(Boolean).join(' ') || undefined
@@ -52,7 +57,7 @@ export function Dialog({
 	return (
 		<RadixDialog.Root open={open} onOpenChange={onOpenChange}>
 			<RadixDialog.Portal>
-				<RadixDialog.Overlay className="dialog-overlay" data-motion={motion} />
+				<RadixDialog.Overlay className={cx('dialog-overlay', dialogOverlay)} data-motion={motion} />
 				<RadixDialog.Content
 					className={classes(surfaces[surface], className)}
 					data-motion={motion}
@@ -90,7 +95,7 @@ export function Dialog({
 
 /** The row of buttons at the foot of a dialog, the default action last. */
 export function DialogActions({ children }: { children: ReactNode }) {
-	return <div className="dialog-actions">{children}</div>
+	return <div className={cx('dialog-actions', dialogActions)}>{children}</div>
 }
 
 /** Closes the dialog it sits in; wrap a Button with `asChild`. */

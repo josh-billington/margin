@@ -178,11 +178,57 @@ const menu = style({
 /* A destructive menu row (Edit tag's "Delete tag"); core passes the class. */
 globalStyle('.menu-button-danger', { color: vars.coral })
 
-/**
- * The button looks. `popover-row`, `popover-action` and `bare` carry no rules here yet: the first
- * two are styled by core's canvas.css inside their popovers, next to the popover's own button
- * base, and move with it.
+/*
+ * The two looks a button takes in a popover, over the popover's zero-specificity base for bare
+ * buttons (Popover.css.ts), which gives them their reset, hover fill, press and disabled look.
+ * That base's hover, `:where(…):not(:disabled):hover`, weighs two pseudo-classes (0,2,0) and
+ * loads after this file, so a row's washes add `:not(:disabled)` to a state for a third (0,3,0) and
+ * outrank it; a plain `&:focus-visible` would tie and lose. (As core's CSS, scoped to
+ * `.tag-popover`, they outranked it by that class.)
  */
+
+/* A row in a popover's list (the tag picker's), with a menu's rhythm. */
+const popoverRow = style({
+	display: 'flex',
+	alignItems: 'center',
+	gap: vars.space4,
+	width: '100%',
+	minWidth: 0,
+	height: vars.controlH,
+	padding: `0 ${vars.space4}`,
+	fontSize: vars.textMd,
+	cursor: 'default',
+	selectors: {
+		// The keyboard row wears the palette's selection wash instead of a ring.
+		'&:not(:disabled):focus-visible': { outline: 'none', background: vars.selected },
+		// Rows answer a press with their wash, as menu rows do, not by shrinking. After the focus
+		// wash, which it replaces.
+		'&:not(:disabled):active': { transform: 'none', background: vars.pressed },
+	},
+})
+globalStyle(`${popoverRow} > svg`, { color: vars.textMuted })
+globalStyle(`${popoverRow}[aria-pressed='true'] > svg`, { color: vars.accent })
+
+/* A destructive row (Remove highlight); core passes the class. Its wash replaces the row's focus
+   wash, and gives way to the press. */
+globalStyle('.popover-row-danger', { color: vars.coral })
+globalStyle('.popover-row-danger:not(:disabled, :active):focus-visible', {
+	background: vars.coralTint,
+})
+globalStyle('.popover-row-danger:not(:disabled, :active):hover', {
+	'@media': { '(hover: hover) and (pointer: fine)': { background: vars.coralTint } },
+})
+
+/* The one action in a popover reads as a button, aligned with the controls above it. */
+const popoverAction = style({
+	justifyContent: 'center',
+	marginTop: vars.space2,
+	textAlign: 'center',
+	background: vars.hover,
+	fontWeight: 500,
+})
+
+/** The button looks. `bare` carries no rules: its look lives with its feature. */
 export const button = recipe({
 	variants: {
 		variant: {
@@ -191,8 +237,8 @@ export const button = recipe({
 			danger: [control, push, danger],
 			text: [control, text],
 			row: [control, row],
-			'popover-row': {},
-			'popover-action': {},
+			'popover-row': popoverRow,
+			'popover-action': popoverAction,
 			menu: [control, menu],
 			bare: {},
 			icon: [control, icon],

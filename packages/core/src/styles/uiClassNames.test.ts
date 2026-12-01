@@ -168,6 +168,11 @@ describe('core and ui class names', () => {
 			'field',
 			'segmented',
 			'check-row',
+			'dialog-panel',
+			'command-dialog',
+			'margin-popover',
+			'margin-menu',
+			'margin-menu-scroll',
 		])
 			expect(uiClasses).toContain(name)
 		// Variant names, not class names: compared against, or passed to a recipe.
@@ -175,18 +180,6 @@ describe('core and ui class names', () => {
 	})
 
 	it('gives every legacy class name in ui a vanilla-extract class beside it', () => {
-		// Names ui emits only as hooks for core's CSS, which styles them entirely: no hashed class exists.
-		const styledByCore = new Set([
-			'dialog-overlay',
-			'dialog-panel',
-			'dialog-actions',
-			'command-dialog',
-			'margin-popover',
-			'margin-menu',
-			'margin-menu-scroll',
-			'margin-menu-item',
-			'margin-menu-separator',
-		])
 		const unstyled = files(
 			ui,
 			(name) => /\.tsx?$/.test(name) && !/\.(css|stories|test)\.tsx?$/.test(name),
@@ -214,9 +207,7 @@ describe('core and ui class names', () => {
 				(part) => part.kind === 'expression' && /\bclasses\[/.test(part.code),
 			)
 			return parts.flatMap((part) => {
-				const names = literalWords(part.code).filter(
-					(name) => uiClasses.has(name) && !styledByCore.has(name),
-				)
+				const names = literalWords(part.code).filter((name) => uiClasses.has(name))
 				if (names.length === 0) return []
 				const covered =
 					part.kind === 'map'
@@ -254,12 +245,7 @@ describe('core and ui class names', () => {
 			  "canvas/canvas.css: .margin-popover.tag-popover > div.color-choices",
 			  "canvas/canvas.css: .margin-popover.tag-popover > div.popover-tags",
 			  "canvas/canvas.css: .margin-popover.tag-popover > hr",
-			  "canvas/canvas.css: .tag-popover .popover-row",
 			  "canvas/canvas.css: .tag-popover .popover-row .tag-name",
-			  "canvas/canvas.css: .tag-popover .popover-row > svg",
-			  "canvas/canvas.css: .tag-popover .popover-row[aria-pressed='true'] > svg",
-			  "canvas/canvas.css: .tag-popover .popover-row:not(:disabled):active",
-			  "canvas/canvas.css: .tag-popover .popover-row:focus-visible",
 			  "canvas/canvas.css: .tag-popover .color-choices",
 			  "canvas/canvas.css: .new-tag-name .field",
 			  "canvas/canvas.css: .margin-popover hr",
@@ -267,7 +253,6 @@ describe('core and ui class names', () => {
 			  "canvas/canvas.css: .margin-popover .translation-control > .translation-change",
 			  "canvas/canvas.css: .margin-popover :is(.translation-change, .text-button, .lookup-ref):not(:disabled):is(:hover, :active)",
 			  "canvas/canvas.css: .margin-popover :is(.translation-change, .lookup-ref):not(:disabled):active",
-			  "canvas/canvas.css: .margin-popover .popover-action",
 			  "canvas/canvas.css: .margin-popover:focus",
 			  "canvas/canvas.css: .margin-popover.lookup-popover",
 			  "canvas/canvas.css: .lookup-facts .text-button",
@@ -279,7 +264,9 @@ describe('core and ui class names', () => {
 			  "insertion/insert.css: .search-end .text-button",
 			  "styles/shell.css: .tooltip",
 			  "styles/shell.css: .dialog-panel",
+			  "styles/shell.css: .command-dialog",
 			  "styles/shell.css: .margin-popover:not(.lookup-popover)",
+			  "styles/shell.css: .margin-menu",
 			  "styles/shell.css: :is(.dialog-panel, .command-dialog, .margin-popover) :is(input, textarea)",
 			  "styles/shell.css: .title-bar .icon-button",
 			  "styles/shell.css: .canvas-toolbar .icon-button",
