@@ -60,7 +60,11 @@ type Story = StoryObj<typeof meta>
 
 export const List: Story = {
 	render: () => <Palette />,
-	parameters: {
-		a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
-	},
+}
+
+/** With glass off, so axe can measure the text against a solid fill (it can't through glass). */
+export const Solid: Story = { render: () => <Palette />, globals: { glass: 'none' } }
+export const SolidLight: Story = {
+	render: () => <Palette />,
+	globals: { glass: 'none', appearance: 'light' },
 }
