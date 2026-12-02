@@ -42,6 +42,24 @@ lookup, and that a tldraw licence key is set; they stop before building if not. 
 leave Node's inspector disabled. `pnpm dist:test` builds a separate, inspectable `.app` in
 `apps/desktop/release/test/` that the packaged Playwright test drives; never distribute it.
 
+### Manual checks
+
+CI has no imported databases and builds no `.app`, so these checks skip themselves there. Run
+them before a release:
+
+- `pnpm import:lexicon`, then `pnpm test`: runs the lexicon check in `lexiconService.test.ts`,
+  which reads real entries and refuses changed study snapshots.
+- `pnpm --filter @margin/desktop dist:test`, then `pnpm test:e2e`: runs `packaged.e2e.ts`
+  against the packaged app, offline, with native glass.
+
+Developer tools, outside the test suites:
+
+- `STYLE_SNAPSHOT=<folder> pnpm --filter @margin/desktop styles:snapshot` captures every
+  element's computed style; `pnpm --filter @margin/desktop styles:diff <before> <after>`
+  compares two captures.
+- `pnpm --filter @margin/ui glass:floors` prints the lowest readable opacity of each glass
+  surface, for choosing the `glassFloor*` tokens.
+
 ### tldraw licence key
 
 The canvas uses the [tldraw SDK](https://tldraw.dev), which is not open source.

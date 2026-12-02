@@ -2,11 +2,16 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { addAmos, closeApp, launch, makeDirs, removeDirs, selectWords } from './harness'
-import type { Dirs } from './harness'
+import { addAmos, closeApp, launch, makeDirs, removeDirs, selectWords } from '../e2e/harness'
+import type { Dirs } from '../e2e/harness'
 
+/**
+ * Captures every element's computed style across hosts, themes and states, for comparing two
+ * builds with `pnpm styles:diff <before> <after>`. A developer tool, not a test: run it with
+ * `STYLE_SNAPSHOT=<folder> pnpm styles:snapshot`.
+ */
 const out = process.env.STYLE_SNAPSHOT
-test.skip(!out, 'Set STYLE_SNAPSHOT=<folder> to capture computed styles')
+if (!out) throw new Error('Set STYLE_SNAPSHOT=<folder> to capture computed styles')
 test.setTimeout(240_000)
 
 async function capture(page: Page) {

@@ -5,6 +5,7 @@
 		"scripts",
 		"e2e",
 		"playwright.config.ts",
+		"playwright.styles.config.ts",
 		"electron.vite.config.ts",
 		"../../packages/core/src",
 		"../../vitest.config.mts"
