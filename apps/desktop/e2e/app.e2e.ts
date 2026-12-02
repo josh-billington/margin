@@ -79,13 +79,15 @@ test('keyboard: tool shortcuts, palette, sidebar, focus mode, word selection', a
 		`${await zoom.textContent()}|${await page.locator('.tl-container').evaluate((el) => el.getBoundingClientRect().width)}`
 	let before = ''
 	await expect
-		.poll(async () => {
-			const now = await readState()
-			const settled = now === before
-			before = now
-			await page.waitForTimeout(150)
-			return settled
-		})
+		.poll(
+			async () => {
+				const now = await readState()
+				const settled = now === before
+				before = now
+				return settled
+			},
+			{ intervals: [150] },
+		)
 		.toBe(true)
 	const baseline = await zoom.textContent()
 	await page.getByTestId('passage-header').click()
@@ -208,7 +210,6 @@ test('holding ⌘N creates one study, not one per key repeat', async () => {
 		page.getByLabel('Library').getByText('Untitled study 2', { exact: true }),
 	).toBeVisible()
 	await saved(page)
-	await page.waitForTimeout(500)
 	expect(await studyFiles(dirs)).toHaveLength(2)
 	await closeApp(app)
 })

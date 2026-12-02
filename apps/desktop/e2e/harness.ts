@@ -133,6 +133,10 @@ export async function readStudy(path: string) {
 	return JSON.parse(await readFile(path, 'utf8')) as Record<string, any>
 }
 
+/** Waits until a note is open for typing: its textarea mounts only while editing. */
+export const editingNote = (page: Page) =>
+	expect(page.locator('[data-testid="note"] textarea')).toBeFocused()
+
 export const saved = (page: Page) =>
 	expect(page.locator('[data-testid="save-indicator"][data-state="saved"]')).toHaveText('Saved')
 

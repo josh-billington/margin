@@ -477,8 +477,7 @@ describe('library persistence', () => {
 		library = await new Library(join(root, 'library'), join(root, 'private')).initialize(true)
 		library.onEvent = (event) => events.push(event)
 		const study = await library.create('Amos', document)
-		// Wait for chokidar's initial directory scan before testing notifications.
-		await new Promise((resolve) => setTimeout(resolve, 200))
+		await library.watching()
 		await atomicWrite(library.file(study.id), JSON.stringify({ ...study, title: 'Watched' }))
 		await expect
 			.poll(

@@ -149,9 +149,11 @@ export function createFileWatch(root: string): FileWatch {
 				ignoreInitial: true,
 				awaitWriteFinish: { stabilityThreshold: 150, pollInterval: 30 },
 			})
+			const ready = new Promise<void>((resolve) => watcher.once('ready', () => resolve()))
 			watcher.on('all', (_event, path) => onChange(path.split('/').pop() ?? path))
 			watcher.on('error', onError)
 			return {
+				ready,
 				close: async () => {
 					await watcher.close()
 				},

@@ -34,8 +34,15 @@ test('search results page in as the list scrolls, with only nearby rows rendered
 			let most = 0
 			for (let step = 0; step < 40; step++) {
 				if ((await status.textContent()) === '1,067 verses found') break
+				const last = await list.getByRole('option').last().getAttribute('aria-posinset')
 				await list.evaluate((element) => element.scrollTo({ top: element.scrollHeight }))
-				await page.waitForTimeout(80)
+				await expect
+					.poll(
+						async () =>
+							(await status.textContent()) === '1,067 verses found' ||
+							(await list.getByRole('option').last().getAttribute('aria-posinset')) !== last,
+					)
+					.toBe(true)
 				most = Math.max(most, await rendered(list))
 			}
 			await expect(status).toHaveText('1,067 verses found')
@@ -188,14 +195,20 @@ test('the dialog widens on the Mac while results show and its rows re-measure', 
 				.toBeGreaterThan(narrow + 150)
 			const viewport = page.viewportSize() ?? (await page.evaluate(() => ({ width: innerWidth })))
 			expect((await dialog.boundingBox())?.width).toBeLessThanOrEqual(Math.min(680, viewport.width))
-			await page.waitForTimeout(400)
-			const gaps = await list.evaluate((element) => {
-				const rows = [...element.querySelectorAll<HTMLElement>('[data-row]')]
-					.map((row) => row.getBoundingClientRect())
-					.sort((left, right) => left.top - right.top)
-				return rows.slice(1).map((row, index) => Math.round(row.top - (rows[index]?.bottom ?? 0)))
-			})
-			expect(gaps).toEqual(gaps.map(() => 0))
+			// Rows are re-measured once the widening settles; then they sit edge to edge, with no gaps.
+			await expect
+				.poll(() =>
+					list.evaluate((element) => {
+						const rows = [...element.querySelectorAll<HTMLElement>('[data-row]')]
+							.map((row) => row.getBoundingClientRect())
+							.sort((left, right) => left.top - right.top)
+						return rows
+							.slice(1)
+							.map((row, index) => Math.round(row.top - (rows[index]?.bottom ?? 0)))
+							.filter((gap) => gap !== 0)
+					}),
+				)
+				.toEqual([])
 			await dialog.getByRole('combobox', { name: 'Reference or words to search' }).fill('Psalm 23')
 			await expect(dialog.getByTestId('insert-preview')).toContainText('Psalm 23')
 			expect((await dialog.boundingBox())?.width).toBeGreaterThan(narrow + 150)

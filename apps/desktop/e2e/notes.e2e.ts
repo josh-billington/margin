@@ -7,6 +7,7 @@ import {
 	readStudy,
 	records,
 	removeDirs,
+	editingNote,
 } from './harness'
 test('notes save however editing ends: click away, Escape, double-click create', async () => {
 	const dirs = await makeDirs()
@@ -22,18 +23,18 @@ test('notes save however editing ends: click away, Escape, double-click create',
 		.getByRole('button', { name: 'Note', exact: true })
 		.click()
 	await page.mouse.click(box.x + 200, box.y + 150)
-	await page.waitForTimeout(100)
+	await editingNote(page)
 	await page.keyboard.type('first note')
 	await page.mouse.click(box.x + 600, box.y + 500)
 	await expect.poll(notes).toEqual(['first note'])
 	await page.keyboard.press('t')
 	await page.mouse.click(box.x + 200, box.y + 300)
-	await page.waitForTimeout(100)
+	await editingNote(page)
 	await page.keyboard.type('second note')
 	await page.keyboard.press('Escape')
 	await expect.poll(async () => (await notes()).sort()).toEqual(['first note', 'second note'])
 	await page.mouse.dblclick(box.x + 500, box.y + 250)
-	await page.waitForTimeout(100)
+	await editingNote(page)
 	await page.keyboard.type('third note')
 	await page.mouse.click(box.x + 700, box.y + 100)
 	await expect
