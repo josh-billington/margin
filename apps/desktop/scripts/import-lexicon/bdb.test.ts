@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseBdb, mapBdb } from './bdb'
-import { bdbCitation, bdbDisplaySenses, bdbMetadata } from '@shared/lexicon/bdb'
+import { bdbCitation, bdbDisplaySenses, bdbMetadata } from '@margin/contract/lexicon/bdb'
 import { expandBdbPos, expandBdbStem, expandBdbAspect, expandBdbInline } from './bdbAbbreviations'
 
 const bdbXml =

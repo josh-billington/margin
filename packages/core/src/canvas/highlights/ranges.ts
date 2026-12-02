@@ -1,6 +1,6 @@
 import { ulid } from 'ulid'
-import type { PassageText, VerseRef } from '@shared/bible/types'
-import type { Highlight, PaletteColor, WordTarget } from '@shared/study/types'
+import type { PassageText, VerseRef } from '@margin/contract/bible/types'
+import type { Highlight, PaletteColor, WordTarget } from '@margin/contract/study/types'
 
 export type Paint = { tagId: string } | { color: PaletteColor }
 export const paintOf = (h: Pick<Highlight, 'tagId' | 'color'>): Paint =>

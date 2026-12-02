@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { GLASS_OPACITY_DEFAULT, GLASS_OPACITY_TINTED } from '@shared/ipc/contract'
-import type { GlassMode, Preferences } from '@shared/ipc/contract'
+import { GLASS_OPACITY_DEFAULT, GLASS_OPACITY_TINTED } from '@margin/contract/ipc/contract'
+import type { GlassMode, Preferences } from '@margin/contract/ipc/contract'
 
 vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
 

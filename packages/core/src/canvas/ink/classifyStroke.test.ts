@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createShapeId } from 'tldraw'
-import type { InkStroke } from '@shared/study/types'
+import type { InkStroke } from '@margin/contract/study/types'
 import { classifyStroke, type StrokeTarget } from './classifyStroke'
 
 const passage = { id: createShapeId('passage') }

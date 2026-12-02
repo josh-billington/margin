@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTLStore, type Editor } from 'tldraw'
 import type * as TldrawModule from 'tldraw'
-import { studyFileEnvelopeSchema } from '@shared/study/types'
-import { migrateStudy } from '@shared/study/migrations'
+import { studyFileEnvelopeSchema } from '@margin/contract/study/types'
+import { migrateStudy } from '@margin/contract/study/migrations'
 import { Autosave } from './autosave'
 import {
 	autosaves,

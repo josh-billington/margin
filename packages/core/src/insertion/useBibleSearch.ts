@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { books } from '@shared/bible/books'
-import type { BibleSearchCounts, BibleSearchHit, BibleSearchRequest } from '@shared/bible/search'
-import type { TranslationId } from '@shared/bible/types'
+import { books } from '@margin/contract/bible/books'
+import type {
+	BibleSearchCounts,
+	BibleSearchHit,
+	BibleSearchRequest,
+} from '@margin/contract/bible/search'
+import type { TranslationId } from '@margin/contract/bible/types'
 
 export interface SearchList {
 	key: string

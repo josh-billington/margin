@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Highlight } from '@shared/study/types'
+import type { Highlight } from '@margin/contract/study/types'
 import type { Editor, TLShapeId } from 'tldraw'
 import { orderTagMatches, verseKey } from '../highlights/ranges'
 import { pagePassages } from './tagOps'

@@ -8,7 +8,7 @@ import { applyAppearance } from './window/appearance'
 import { refreshGlassTint } from './window/glass'
 import { initializeLogging, logEvent, logFailure } from './logger'
 import { WEBSITE } from './help'
-import type { Preferences } from '@shared/ipc/contract'
+import type { Preferences } from '@margin/contract/ipc/contract'
 
 let mainWindow: BrowserWindow | null = null
 const getWindow = () => mainWindow

@@ -1,10 +1,10 @@
 import { DatabaseSync } from 'node:sqlite'
 import { afterAll, describe, expect, it } from 'vitest'
-import { books } from '@shared/bible/books'
-import { BIBLE_SEARCH_LIMIT } from '@shared/bible/search'
-import { STORAGE_VERSION } from '@shared/bible/storage'
-import type { BibleSearchRequest } from '@shared/bible/search'
-import type { BookId, TranslationId } from '@shared/bible/types'
+import { books } from '@margin/contract/bible/books'
+import { BIBLE_SEARCH_LIMIT } from '@margin/contract/bible/search'
+import { STORAGE_VERSION } from '@margin/contract/bible/storage'
+import type { BibleSearchRequest } from '@margin/contract/bible/search'
+import type { BookId, TranslationId } from '@margin/contract/bible/types'
 import {
 	BOOK_STRIDE,
 	CHAPTER_STRIDE,

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import fixtures from '../../../data/fixtures/tokenizer.v1.json'
 import supplied from '../../../data/fixtures/supplied-words.v1.json'
-import { decodeVerseTokens, encodeVerseRuns } from '@shared/bible/storage'
-import { tokenize } from '@shared/bible/tokenizer'
+import { decodeVerseTokens, encodeVerseRuns } from '@margin/contract/bible/storage'
+import { tokenize } from '@margin/contract/bible/tokenizer'
 
 describe('verse storage v2', () => {
 	const cases: [string, Parameters<typeof tokenize>[0]][] = [

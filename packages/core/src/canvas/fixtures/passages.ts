@@ -1,4 +1,4 @@
-import type { BookId, PassageText } from '@shared/bible/types'
+import type { BookId, PassageText } from '@margin/contract/bible/types'
 
 function fixture(book: BookId, chapter: number, first: number, lines: string[]): PassageText {
 	return {

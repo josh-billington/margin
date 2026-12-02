@@ -1,6 +1,6 @@
 import { createShapeId } from 'tldraw'
 import type { Editor } from 'tldraw'
-import type { InkBindingProps, InkStroke, WordTarget } from '@shared/study/types'
+import type { InkBindingProps, InkStroke, WordTarget } from '@margin/contract/study/types'
 import { inkWordAnchor, wordAtScreenPoint } from '../bindings/words'
 import { HEAD_LENGTH, WORD_GAP, type Point } from '../bindings/terminals'
 import type { NoteShape, PassageShape } from '../shapes/types'

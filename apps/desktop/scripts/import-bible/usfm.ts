@@ -1,6 +1,6 @@
-import { tokenize } from '@shared/bible/tokenizer'
-import type { TextRun } from '@shared/bible/tokenizer'
-import type { BookId, Verse } from '@shared/bible/types'
+import { tokenize } from '@margin/contract/bible/tokenizer'
+import type { TextRun } from '@margin/contract/bible/tokenizer'
+import type { BookId, Verse } from '@margin/contract/bible/types'
 
 export interface SourceMetadata {
 	chapter: number

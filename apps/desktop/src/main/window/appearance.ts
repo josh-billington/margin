@@ -1,6 +1,6 @@
 import { nativeTheme } from 'electron'
-import { chromeGlassAlpha } from '@shared/ipc/contract'
-import type { Appearance } from '@shared/ipc/contract'
+import { chromeGlassAlpha } from '@margin/contract/ipc/contract'
+import type { Appearance } from '@margin/contract/ipc/contract'
 
 const WINDOW_BACKGROUND = { dark: '#141115', light: '#f7f4f0' }
 const GLASS_TINT = { dark: '#141115', light: '#f7f4f0' }

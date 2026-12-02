@@ -1,7 +1,7 @@
 import { T, createShapePropsMigrationSequence } from 'tldraw'
 import type { TLShape } from 'tldraw'
-import { passagePropsSchema, notePropsSchema } from '@shared/study/types'
-import type { PassageProps, NoteProps } from '@shared/study/types'
+import { passagePropsSchema, notePropsSchema } from '@margin/contract/study/types'
+import type { PassageProps, NoteProps } from '@margin/contract/study/types'
 
 declare module 'tldraw' {
 	interface TLGlobalShapePropsMap {

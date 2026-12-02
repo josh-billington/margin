@@ -1,6 +1,6 @@
 import { Button, cx, Dialog, DialogActions, DialogDescription, Select } from '@margin/ui'
 import { useRef, useState } from 'react'
-import { translationIdSchema } from '@shared/bible/types'
+import { translationIdSchema } from '@margin/contract/bible/types'
 import { translationNames, wholeBibleTranslations } from '../insertion/labels'
 import { usePrefs } from '../lib/preferences'
 import { chooseLibrary, completeSetup, useStudySession } from '../study/session'

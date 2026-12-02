@@ -1,4 +1,4 @@
-import type { VerseRef } from '@shared/bible/types'
+import type { VerseRef } from '@margin/contract/bible/types'
 import { formatRange } from './labels'
 
 export interface CopiedWord {

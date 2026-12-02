@@ -1,5 +1,5 @@
 import type { Editor } from 'tldraw'
-import type { WordTarget } from '@shared/study/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import { createNoteForWord } from '../bindings/noteToWord'
 import type { PassageShape } from '../shapes/types'
 

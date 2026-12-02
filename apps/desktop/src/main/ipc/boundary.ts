@@ -1,4 +1,4 @@
-import { flushReportSchema } from '@shared/ipc/contract'
+import { flushReportSchema } from '@margin/contract/ipc/contract'
 import type { MarginHandlers } from '@margin/services/services'
 import { ipcMain, type BrowserWindow } from 'electron'
 import { z } from 'zod'

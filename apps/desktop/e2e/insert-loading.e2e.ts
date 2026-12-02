@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { ipcContract } from '@shared/ipc/contract'
+import { ipcContract } from '@margin/contract/ipc/contract'
 import { closeApp, launch, makeDirs, removeDirs } from './harness'
 
 test('verse lookup uses the shared delayed spinner instead of loading copy', async () => {

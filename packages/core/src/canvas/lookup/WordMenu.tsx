@@ -4,7 +4,7 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@margin
 import { useEditor } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
-import type { WordTarget } from '@shared/study/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import { verseKey } from '../highlights/ranges'
 import type { TagRequest } from '../highlights/tagging'
 import { requestWordLookup, useLookup } from './store'

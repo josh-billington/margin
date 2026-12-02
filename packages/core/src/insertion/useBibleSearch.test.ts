@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { BibleSearchPage, BibleSearchRequest } from '@shared/bible/search'
+import type { BibleSearchPage, BibleSearchRequest } from '@margin/contract/bible/search'
 import { useBibleSearch } from './useBibleSearch'
 
 afterEach(() => vi.unstubAllGlobals())

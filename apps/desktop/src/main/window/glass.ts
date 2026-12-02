@@ -7,8 +7,8 @@ import {
 	GLASS_CHANNEL,
 	GLASS_SYSTEM_TINT_CHANNEL,
 	glassOpacityForTint,
-} from '@shared/ipc/contract'
-import type { GlassMode, GlassTintAmount } from '@shared/ipc/contract'
+} from '@margin/contract/ipc/contract'
+import type { GlassMode, GlassTintAmount } from '@margin/contract/ipc/contract'
 import { glassTint } from './appearance'
 
 /** Darwin 25 is macOS 26, the first release with NSGlassEffectView. */

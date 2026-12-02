@@ -1,8 +1,8 @@
 import { app, Menu } from 'electron'
 import type { BrowserWindow, MenuItemConstructorOptions } from 'electron'
-import { COMMAND_CHANNEL } from '@shared/ipc/commands'
-import type { AppCommandId } from '@shared/ipc/commands'
-import type { Appearance } from '@shared/ipc/contract'
+import { COMMAND_CHANNEL } from '@margin/contract/ipc/commands'
+import type { AppCommandId } from '@margin/contract/ipc/commands'
+import type { Appearance } from '@margin/contract/ipc/contract'
 import { checkForUpdates } from './updates'
 import { feedbackUrl, openLink, revealLogs, WEBSITE } from './help'
 

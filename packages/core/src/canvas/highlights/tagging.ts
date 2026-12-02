@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { toast } from '@margin/ui/toast'
 import type { Editor, TLShapeId } from 'tldraw'
-import type { WordTarget } from '@shared/study/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import { targetFromElement } from '../bindings/words'
 
 export interface TagRequest {

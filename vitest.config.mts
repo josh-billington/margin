@@ -7,7 +7,6 @@ export default defineConfig({
 	plugins: [vanillaExtractPlugin()],
 	resolve: {
 		alias: {
-			'@shared': resolve(import.meta.dirname, 'packages/contract/src'),
 			'@renderer': resolve(import.meta.dirname, 'packages/core/src'),
 		},
 	},

@@ -1,6 +1,10 @@
 import { useSyncExternalStore } from 'react'
-import { effectiveGlassTint, glassOpacityForTint, parseGlassOpacity } from '@shared/ipc/contract'
-import type { GlassMode, Preferences, ResolvedAppearance } from '@shared/ipc/contract'
+import {
+	effectiveGlassTint,
+	glassOpacityForTint,
+	parseGlassOpacity,
+} from '@margin/contract/ipc/contract'
+import type { GlassMode, Preferences, ResolvedAppearance } from '@margin/contract/ipc/contract'
 import { usePreferences } from '../lib/preferences'
 
 const URL_FLAG = 'glass'

@@ -1,6 +1,11 @@
 import { DOMParser } from '@xmldom/xmldom'
 import type { Element, Node } from '@xmldom/xmldom'
-import { bdbEntrySchema, type BdbEntry, type BdbSense, type BdbSegment } from '@shared/lexicon/bdb'
+import {
+	bdbEntrySchema,
+	type BdbEntry,
+	type BdbSense,
+	type BdbSegment,
+} from '@margin/contract/lexicon/bdb'
 import {
 	expandBdbPos,
 	expandBdbStem,
@@ -8,7 +13,7 @@ import {
 	expandBdbInline,
 	expandBdbEmphasis,
 } from './bdbAbbreviations'
-import { strongIdSchema } from '@shared/lexicon/types'
+import { strongIdSchema } from '@margin/contract/lexicon/types'
 
 const clean = (text: string) => text.replace(/\s+/g, ' ').trim()
 const isElement = (node: Node): node is Element => node.nodeType === 1

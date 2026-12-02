@@ -9,7 +9,7 @@ import {
 	glassOpacityForTint,
 	glassTintAmountSchema,
 	parseGlassOpacity,
-} from '@shared/ipc/contract'
+} from '@margin/contract/ipc/contract'
 
 describe('glass opacity', () => {
 	it('has one default and one chrome floor in the contract and the tokens', () => {

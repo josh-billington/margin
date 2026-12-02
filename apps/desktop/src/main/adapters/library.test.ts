@@ -4,8 +4,8 @@ import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Library, type LibraryEvent } from './library'
 import { atomicWrite } from './atomic'
-import { migrateStudy, UnsupportedStudyVersion } from '@shared/study/migrations'
-import { studyFingerprint } from '@shared/study/fingerprint'
+import { migrateStudy, UnsupportedStudyVersion } from '@margin/contract/study/migrations'
+import { studyFingerprint } from '@margin/contract/study/fingerprint'
 
 const document = {
 	store: {

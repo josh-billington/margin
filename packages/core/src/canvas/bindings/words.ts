@@ -1,6 +1,6 @@
 import type { Editor, TLArrowBinding, TLArrowShape, TLShapeId } from 'tldraw'
-import { wordBindingMetadataSchema } from '@shared/study/types'
-import type { WordTarget } from '@shared/study/types'
+import { wordBindingMetadataSchema } from '@margin/contract/study/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import { verseKey, wordKey } from '../highlights/ranges'
 import type { PassageShape } from '../shapes/types'
 import type { InkBinding } from '../ink/types'

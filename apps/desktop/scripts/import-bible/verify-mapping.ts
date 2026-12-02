@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import { openBible } from '../../src/main/adapters/bible'
 import mapsJson from '../../../../packages/services/src/bible/edition-maps.v1.json'
-import { loadEditionMaps } from '@shared/bible/editionMaps'
-import type { EditionMaps } from '@shared/bible/editionMaps'
-import { mapPassage, verifyVersificationMap, verseKey } from '@shared/bible/versification'
-import type { VersificationMap } from '@shared/bible/versification'
-import { verseRefSchema } from '@shared/bible/types'
-import type { BookId, PassageRange, TranslationId, VerseRef } from '@shared/bible/types'
+import { loadEditionMaps } from '@margin/contract/bible/editionMaps'
+import type { EditionMaps } from '@margin/contract/bible/editionMaps'
+import { mapPassage, verifyVersificationMap, verseKey } from '@margin/contract/bible/versification'
+import type { VersificationMap } from '@margin/contract/bible/versification'
+import { verseRefSchema } from '@margin/contract/bible/types'
+import type { BookId, PassageRange, TranslationId, VerseRef } from '@margin/contract/bible/types'
 
 function legacyPairMap(
 	maps: EditionMaps,

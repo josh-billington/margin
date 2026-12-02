@@ -1,5 +1,5 @@
-import type { PassageText } from '@shared/bible/types'
-import type { WordTarget } from '@shared/study/types'
+import type { PassageText } from '@margin/contract/bible/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import { wordIndex } from '../highlights/ranges'
 import type { TagRequest } from '../highlights/tagging'
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import fixtures from '../../../data/fixtures/tokenizer.v1.json'
 import supplied from '../../../data/fixtures/supplied-words.v1.json'
 import sourceMarkup from '../../../data/fixtures/source-markup.v1.json'
-import { shownLeading, tokenize, tokensToText } from '@shared/bible/tokenizer'
+import { shownLeading, tokenize, tokensToText } from '@margin/contract/bible/tokenizer'
 import { importUsfm } from '../../../scripts/import-bible/usfm'
 import { importJps } from '../../../scripts/import-bible/jps'
 

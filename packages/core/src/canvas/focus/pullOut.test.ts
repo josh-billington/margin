@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PassageProps } from '@shared/study/types'
+import type { PassageProps } from '@margin/contract/study/types'
 import { amosFixture } from '../fixtures/passages'
 import { highlightsForVerse, pulledOutProps } from './pullOut'
 import { orderPassages } from './passageOrder'

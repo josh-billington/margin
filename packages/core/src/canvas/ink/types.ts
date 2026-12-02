@@ -1,5 +1,5 @@
 import type { TLBinding, TLShape } from 'tldraw'
-import type { InkBindingProps, InkShapeProps } from '@shared/study/types'
+import type { InkBindingProps, InkShapeProps } from '@margin/contract/study/types'
 
 declare module 'tldraw' {
 	interface TLGlobalShapePropsMap {

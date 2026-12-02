@@ -1,4 +1,4 @@
-import type { VerseRef } from '@shared/bible/types'
+import type { VerseRef } from '@margin/contract/bible/types'
 
 export type FocusTarget =
 	{ level: 'passage'; passageId: string } | { level: 'verse'; passageId: string; verse: VerseRef }

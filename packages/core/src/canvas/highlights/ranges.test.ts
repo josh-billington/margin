@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ulid } from 'ulid'
 import { amosFixture, psalmFixture } from '../fixtures/passages'
 import { replaceRange, words, wordIndex } from './ranges'
-import type { Highlight, PaletteColor } from '@shared/study/types'
+import type { Highlight, PaletteColor } from '@margin/contract/study/types'
 
 const all = words(amosFixture)
 function at(i: number) {

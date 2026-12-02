@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createTLStore, PageRecordType, ZERO_INDEX_KEY, type Editor } from 'tldraw'
-import { migrateStudy } from '@shared/study/migrations'
+import { migrateStudy } from '@margin/contract/study/migrations'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

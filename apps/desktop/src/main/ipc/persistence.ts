@@ -1,7 +1,7 @@
 import { app } from 'electron'
 import type { BrowserWindow } from 'electron'
 import { join } from 'node:path'
-import type { Preferences } from '@shared/ipc/contract'
+import type { Preferences } from '@margin/contract/ipc/contract'
 import { createServices } from '@margin/services/services'
 import { errorMessage as sharedErrorMessage } from '@margin/services/persistence'
 import { hasher, codec } from '../adapters/host'

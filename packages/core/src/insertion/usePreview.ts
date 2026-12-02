@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import type { InsertionPreview } from '@shared/bible/reference'
-import type { MappedPassage } from '@shared/ipc/contract'
-import type { TranslationId } from '@shared/bible/types'
+import type { InsertionPreview } from '@margin/contract/bible/reference'
+import type { MappedPassage } from '@margin/contract/ipc/contract'
+import type { TranslationId } from '@margin/contract/bible/types'
 
 export type ResolvedPreview = Extract<InsertionPreview, { kind: 'resolved' }>
 export type PreviewState =

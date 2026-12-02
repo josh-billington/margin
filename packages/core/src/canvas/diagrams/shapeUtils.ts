@@ -1,7 +1,7 @@
 import { GeoShapeUtil, LineShapeUtil, TextShapeUtil } from 'tldraw'
 import type { Editor, TLGeoShape, TLLineShape, TLTextShape } from 'tldraw'
-import type { PaletteColor } from '@shared/study/types'
-import { isDiagramRecord } from '@shared/study/diagrams'
+import type { PaletteColor } from '@margin/contract/study/types'
+import { isDiagramRecord } from '@margin/contract/study/diagrams'
 import type { DiagramShape } from './tools'
 
 export type DiagramColour = 'ink' | PaletteColor

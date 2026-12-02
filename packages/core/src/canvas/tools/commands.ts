@@ -1,6 +1,6 @@
 import { Box, createShapeId, react } from 'tldraw'
 import type { Editor, TLShapeId } from 'tldraw'
-import type { PassageText } from '@shared/bible/types'
+import type { PassageText } from '@margin/contract/bible/types'
 import { shortcutsSuppressed } from '../shortcutContext'
 import { moveCamera } from '../focus/actions'
 import { fitZoom, minReadableZoom } from '../focus/camera'

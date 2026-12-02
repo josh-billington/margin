@@ -1,6 +1,6 @@
 import { StateNode } from 'tldraw'
 import type { Editor } from 'tldraw'
-import type { InkPoint, InkStroke } from '@shared/study/types'
+import type { InkPoint, InkStroke } from '@margin/contract/study/types'
 import { finishStroke, inkTargetAt } from './finishStroke'
 import { strokePath } from './stroke'
 

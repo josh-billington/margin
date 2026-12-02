@@ -1,6 +1,6 @@
 import { Box, createBindingId, createShapeId } from 'tldraw'
 import type { Editor, TLShapeId } from 'tldraw'
-import type { WordTarget } from '@shared/study/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import type { NoteShape, PassageShape } from '../shapes/types'
 import { normalizedWordCenter, wordAnchorForElement } from './words'
 

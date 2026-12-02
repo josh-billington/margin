@@ -7,7 +7,7 @@ import { InsertPassageDialog } from '../insertion/InsertPassageDialog'
 import { usePrefs } from '../lib/preferences'
 import { useEditorStore } from './editorStore'
 import { useUiStore } from './uiStore'
-import type { TranslationId } from '@shared/bible/types'
+import type { TranslationId } from '@margin/contract/bible/types'
 
 export function DialogsHost() {
 	const setup = useStudySession((state) => state.setup)

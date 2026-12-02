@@ -8,7 +8,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from '@margin/ui'
-import { paletteColorSchema } from '@shared/study/types'
+import { paletteColorSchema } from '@margin/contract/study/types'
 import type { IconName } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
 import { useValue } from 'tldraw'

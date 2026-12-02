@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { create } from 'zustand'
 import { toast } from '@margin/ui/toast'
-import type { Preferences } from '@shared/ipc/contract'
+import type { Preferences } from '@margin/contract/ipc/contract'
 
 export const usePreferences = create<{ prefs: Preferences | null }>(() => ({ prefs: null }))
 

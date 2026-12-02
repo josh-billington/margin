@@ -1,6 +1,6 @@
 import { Button, Select, TextField } from '@margin/ui'
 import { useState } from 'react'
-import { strongIdSchema } from '@shared/lexicon/types'
+import { strongIdSchema } from '@margin/contract/lexicon/types'
 import { lookupManual } from './LookupPopover.css'
 
 export function ManualLookup({ lookup }: { lookup: (id: string) => void }) {

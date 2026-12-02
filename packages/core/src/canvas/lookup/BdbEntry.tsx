@@ -6,7 +6,7 @@ import {
 	type BdbEntry,
 	type BdbSegment,
 	type BdbSense,
-} from '@shared/lexicon/bdb'
+} from '@margin/contract/lexicon/bdb'
 import { withReferences } from './references'
 import {
 	lookupBdbDef,

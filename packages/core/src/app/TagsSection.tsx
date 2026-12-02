@@ -12,13 +12,13 @@ import {
 	Swatch,
 	TextField,
 } from '@margin/ui'
-import { paletteColorSchema } from '@shared/study/types'
+import { paletteColorSchema } from '@margin/contract/study/types'
 import { useEffect, useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
-import type { Tag } from '@shared/study/types'
-import { countHighlightRanges } from '@shared/study/tags'
+import type { Tag } from '@margin/contract/study/types'
+import { countHighlightRanges } from '@margin/contract/study/tags'
 import { pageTags } from '../canvas/highlights/TagPopover'
 import {
 	addStarterTags,

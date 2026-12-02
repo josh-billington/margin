@@ -1,6 +1,6 @@
 import { toast } from '@margin/ui/toast'
-import type { AppCommandId } from '@shared/ipc/commands'
-import type { Platform } from '@shared/ipc/contract'
+import type { AppCommandId } from '@margin/contract/ipc/commands'
+import type { Platform } from '@margin/contract/ipc/contract'
 import { captureLookupSelection, requestWordLookup } from '../canvas/lookup/store'
 import { createStudy } from '../study/session'
 import {

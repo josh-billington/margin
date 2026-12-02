@@ -91,7 +91,7 @@ export default tseslint.config(
 					],
 					patterns: [
 						{
-							group: ['zustand/*', 'tldraw/*', '@shared/*', '@margin/contract/*', '@margin/core/*'],
+							group: ['zustand/*', 'tldraw/*', '@margin/contract/*', '@margin/core/*'],
 							message: '@margin/ui knows nothing of the app: take what it needs through props.',
 						},
 					],

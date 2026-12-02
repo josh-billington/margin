@@ -1,8 +1,8 @@
-import { referenceBookName } from '@shared/bible/books'
-import { chapterLastVerses } from '@shared/bible/chapterVerses'
-import { formatRange, formatRanges, verseLabel } from '@shared/bible/labels'
-import { translationNames } from '@shared/bible/translationNames'
-import type { PassageRange, TranslationId } from '@shared/bible/types'
+import { referenceBookName } from '@margin/contract/bible/books'
+import { chapterLastVerses } from '@margin/contract/bible/chapterVerses'
+import { formatRange, formatRanges, verseLabel } from '@margin/contract/bible/labels'
+import { translationNames } from '@margin/contract/bible/translationNames'
+import type { PassageRange, TranslationId } from '@margin/contract/bible/types'
 
 export { formatRange, formatRanges, translationNames }
 

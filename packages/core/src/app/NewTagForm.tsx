@@ -1,7 +1,7 @@
 import { Button, ColorChoices, TextField } from '@margin/ui'
-import { paletteColorSchema } from '@shared/study/types'
+import { paletteColorSchema } from '@margin/contract/study/types'
 import { useState } from 'react'
-import type { PaletteColor } from '@shared/study/types'
+import type { PaletteColor } from '@margin/contract/study/types'
 import { newTagCompact, newTagName } from './NewTagForm.css'
 
 export function NewTagForm({

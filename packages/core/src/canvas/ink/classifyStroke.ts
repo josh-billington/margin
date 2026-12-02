@@ -1,5 +1,5 @@
 import type { TLShapeId } from 'tldraw'
-import type { InkStroke, WordTarget } from '@shared/study/types'
+import type { InkStroke, WordTarget } from '@margin/contract/study/types'
 import { wordKey } from '../highlights/ranges'
 
 const CLOSE_ENDPOINTS_PX = 6

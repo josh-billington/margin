@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { afterEach, expect, it, vi } from 'vitest'
-import { GLASS_SYSTEM_TINT_CHANNEL } from '@shared/ipc/contract'
-import type { GlassTintAmount } from '@shared/ipc/contract'
+import { GLASS_SYSTEM_TINT_CHANNEL } from '@margin/contract/ipc/contract'
+import type { GlassTintAmount } from '@margin/contract/ipc/contract'
 
 const fake = vi.hoisted(() => ({
 	tint: 0 as unknown,

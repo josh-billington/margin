@@ -3,7 +3,7 @@ import { act, createElement } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { GlassMode, Preferences } from '@shared/ipc/contract'
+import type { GlassMode, Preferences } from '@margin/contract/ipc/contract'
 import type { SliderProps } from '@margin/ui'
 import type * as PreferencesModule from '../lib/preferences'
 

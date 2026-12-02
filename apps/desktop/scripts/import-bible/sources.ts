@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { bookIdSchema, translationIdSchema } from '@shared/bible/types'
+import { bookIdSchema, translationIdSchema } from '@margin/contract/bible/types'
 
 export const sourcePinSchema = z.object({
 	translationId: translationIdSchema,

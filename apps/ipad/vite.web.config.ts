@@ -15,7 +15,6 @@ export default defineConfig({
 	optimizeDeps: { exclude: ['@tldraw/assets'] },
 	resolve: {
 		alias: {
-			'@shared': resolve(workspace, 'packages/contract/src'),
 			'@renderer': resolve(workspace, 'packages/core/src'),
 		},
 	},

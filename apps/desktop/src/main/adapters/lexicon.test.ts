@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { strongIdSchema } from '@shared/lexicon/types'
+import { strongIdSchema } from '@margin/contract/lexicon/types'
 import { annotatedTokens, assertTokenEquality } from '../../../scripts/import-lexicon/spans'
 import { parseDictionary } from '../../../scripts/import-lexicon/dictionaries'
 import { encodeSpans, decodeSpans, tokenFingerprint } from './lexiconStorage'
-import { tokenize } from '@shared/bible/tokenizer'
+import { tokenize } from '@margin/contract/bible/tokenizer'
 
 const ref = { book: 'GEN', chapter: 1, verse: 1 } as const
 

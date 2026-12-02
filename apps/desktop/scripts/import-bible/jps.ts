@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { tokenize } from '@shared/bible/tokenizer'
-import type { BookId } from '@shared/bible/types'
+import { tokenize } from '@margin/contract/bible/tokenizer'
+import type { BookId } from '@margin/contract/bible/types'
 import type { ImportedBook, SourceMetadata } from './usfm'
 
 export const jpsSourceSchema = z

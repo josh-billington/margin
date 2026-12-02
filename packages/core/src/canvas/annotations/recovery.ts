@@ -1,8 +1,8 @@
 import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
-import { validateHighlights, isValidWordTarget } from '@shared/study/annotationValidation'
-import { marginPageMetadataSchema, wordBindingMetadataSchema } from '@shared/study/types'
-import type { Highlight } from '@shared/study/types'
+import { validateHighlights, isValidWordTarget } from '@margin/contract/study/annotationValidation'
+import { marginPageMetadataSchema, wordBindingMetadataSchema } from '@margin/contract/study/types'
+import type { Highlight } from '@margin/contract/study/types'
 import { derived } from '../bindings/derived'
 import { pageTags } from '../highlights/TagPopover'
 

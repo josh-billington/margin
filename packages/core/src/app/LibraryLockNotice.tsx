@@ -1,5 +1,5 @@
 import { Button, ConfirmDialog, Icon } from '@margin/ui'
-import type { LockNotice } from '@shared/ipc/contract'
+import type { LockNotice } from '@margin/contract/ipc/contract'
 import { takeOverLibrary } from '../study/session'
 import { libraryLockNotice } from './LibraryLockNotice.css'
 

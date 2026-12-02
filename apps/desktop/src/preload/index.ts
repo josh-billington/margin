@@ -14,10 +14,15 @@ import {
 	ipcContract,
 	parseGlassOpacity,
 	PLATFORM_ARGUMENT,
-} from '@shared/ipc/contract'
-import { appCommandSchema, COMMAND_CHANNEL, SIDEBAR_CHANNEL } from '@shared/ipc/commands'
-import type { AppCommandId } from '@shared/ipc/commands'
-import type { GlassMode, MarginApi, LibraryEvent, ResolvedAppearance } from '@shared/ipc/contract'
+} from '@margin/contract/ipc/contract'
+import { appCommandSchema, COMMAND_CHANNEL, SIDEBAR_CHANNEL } from '@margin/contract/ipc/commands'
+import type { AppCommandId } from '@margin/contract/ipc/commands'
+import type {
+	GlassMode,
+	MarginApi,
+	LibraryEvent,
+	ResolvedAppearance,
+} from '@margin/contract/ipc/contract'
 
 function bind<I extends z.ZodType, O extends z.ZodType>(operation: {
 	channel: string

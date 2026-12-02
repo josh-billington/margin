@@ -3,9 +3,9 @@ import Sqlite from 'better-sqlite3'
 import { copyFile, mkdtemp, rename, rm, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
-import { books } from '@shared/bible/books'
-import { STORAGE_VERSION, decodeVerseText } from '@shared/bible/storage'
-import { translationIdSchema, verseRefSchema } from '@shared/bible/types'
+import { books } from '@margin/contract/bible/books'
+import { STORAGE_VERSION, decodeVerseText } from '@margin/contract/bible/storage'
+import { translationIdSchema, verseRefSchema } from '@margin/contract/bible/types'
 import {
 	BOOK_STRIDE,
 	CHAPTER_STRIDE,
