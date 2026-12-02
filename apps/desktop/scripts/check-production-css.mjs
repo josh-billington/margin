@@ -3,7 +3,8 @@ import process from 'node:process'
 import { URL } from 'node:url'
 import { parse } from 'postcss'
 
-const maxStyleRules = 950
+// Includes the touch rules (scoped to data-scale='touch'), which load with everything else.
+const maxStyleRules = 1000
 
 const assets = new URL('../out/renderer/assets/', import.meta.url)
 const files = (await readdir(assets)).filter((name) => name.endsWith('.css'))

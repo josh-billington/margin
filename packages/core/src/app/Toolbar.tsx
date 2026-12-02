@@ -1,4 +1,4 @@
-import { cx, Icon, IconButton } from '@margin/ui'
+import { Icon, IconButton } from '@margin/ui'
 import { EASINGS, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { runCommand, shortcutFor, titleFor } from './commands'
@@ -9,7 +9,7 @@ import { platform } from '../lib/platform'
 import { DrawTool } from '../canvas/ink/tools'
 import { DiagramTools } from './DiagramTools'
 import { useToolbarGlass } from './toolbarGlass'
-import { canvasToolbar, toolbarDivider, zoomButton } from './Toolbar.css'
+import { canvasToolbar, toolbarDivider, zoomButton, zoomStep } from './Toolbar.css'
 
 const zoomMotion = () =>
 	prefersReducedMotion()
@@ -28,7 +28,7 @@ export function Toolbar({ editor }: ToolbarProps) {
 	return (
 		<div
 			ref={glass.ref}
-			className={cx(canvasToolbar, 'canvas-toolbar')}
+			className={canvasToolbar}
 			role="toolbar"
 			aria-label="Canvas tools"
 			{...glass.props}
@@ -96,11 +96,11 @@ export function Toolbar({ editor }: ToolbarProps) {
 			>
 				<Icon name="tag" size="lg" />
 			</IconButton>
-			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
+			<span className={toolbarDivider} aria-hidden="true" />
 			<IconButton label={titleFor('passage.add')} onClick={() => runCommand('passage.add')}>
 				<Icon name="book-open" size="lg" />
 			</IconButton>
-			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
+			<span className={toolbarDivider} aria-hidden="true" />
 			{menuCommands && (
 				<>
 					<IconButton
@@ -117,13 +117,13 @@ export function Toolbar({ editor }: ToolbarProps) {
 					>
 						<Icon name="redo-2" size="lg" />
 					</IconButton>
-					<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
+					<span className={toolbarDivider} aria-hidden="true" />
 				</>
 			)}
 			<IconButton
 				label={titleFor('view.zoomOut')}
 				shortcut={shortcutFor('view.zoomOut')}
-				className="zoom-step"
+				className={zoomStep}
 				onClick={() => editor?.zoomOut(undefined, zoomMotion())}
 			>
 				<Icon name="minus" size="lg" />
@@ -131,7 +131,8 @@ export function Toolbar({ editor }: ToolbarProps) {
 			<IconButton
 				label={titleFor('view.actualSize')}
 				shortcut={shortcutFor('view.actualSize')}
-				className={cx(zoomButton, 'zoom-button')}
+				className={zoomButton}
+				data-testid="zoom-level"
 				onClick={() => editor?.resetZoom(undefined, zoomMotion())}
 			>
 				{zoom}%
@@ -139,7 +140,7 @@ export function Toolbar({ editor }: ToolbarProps) {
 			<IconButton
 				label={titleFor('view.zoomIn')}
 				shortcut={shortcutFor('view.zoomIn')}
-				className="zoom-step"
+				className={zoomStep}
 				onClick={() => editor?.zoomIn(undefined, zoomMotion())}
 			>
 				<Icon name="plus" size="lg" />

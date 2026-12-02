@@ -1,4 +1,4 @@
-import type { LexiconEntry } from '@shared/lexicon/types'
+import type { LexiconEntry } from '@margin/contract/lexicon/types'
 
 export interface DictionaryBodyProps {
 	entry: LexiconEntry

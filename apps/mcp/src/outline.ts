@@ -1,6 +1,6 @@
 import { formatRange, formatRanges, formatVerse } from '@margin/contract/bible/labels'
 import { translationNames } from '@margin/contract/bible/translationNames'
-import type { Token, Verse, VerseRef } from '@margin/contract/bible/types'
+import type { Verse } from '@margin/contract/bible/types'
 import type { WordTarget } from '@margin/contract/study/types'
 import type {
 	Attachment,
@@ -12,13 +12,12 @@ import type {
 	StudyList,
 } from './schema'
 import type { Study } from './study'
+import { sameVerse } from '@margin/contract/bible/refs'
+import { tokenText } from '@margin/contract/bible/tokenizer'
 
 type Passage = Study['passages'][number]
 type Binding = Study['bindings'][number]
 type Point = Pick<Study['positions'][number], 'x' | 'y'>
-
-const sameVerse = (first: VerseRef, second: VerseRef) =>
-	first.book === second.book && first.chapter === second.chapter && first.verse === second.verse
 
 export const passageReference = ({ props }: Passage) => formatRanges(props.text.ranges)
 
@@ -54,9 +53,6 @@ function inReadingOrder(study: Study) {
 	}
 	return { point, compare }
 }
-
-const tokenText = (token: Token) =>
-	token.leading + token.runs.map((run) => run.text).join('') + token.trailing
 
 function outlineVerse({
 	verse,

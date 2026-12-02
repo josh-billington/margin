@@ -1,7 +1,8 @@
 import type { Database } from '../ports'
 import { z } from 'zod'
 import { books } from '@margin/contract/bible/books'
-import { expandRanges, mapPassage, verseKey } from '@margin/contract/bible/versification'
+import { expandRanges, mapPassage } from '@margin/contract/bible/versification'
+import { verseKey } from '@margin/contract/bible/refs'
 import versificationJson from './edition-maps.v1.json'
 import { loadEditionMaps, editionPairMap } from '@margin/contract/bible/editionMaps'
 import type { EditionMaps } from '@margin/contract/bible/editionMaps'
@@ -107,7 +108,7 @@ export class SqliteBibleProvider implements BibleProvider {
 			)
 			for (const input of rows) {
 				const row = rowSchema.parse(input)
-				selected.set(`${row.book}.${row.chapter}.${row.verse}`, {
+				selected.set(verseKey(row), {
 					ref: { book: row.book, chapter: row.chapter, verse: row.verse },
 					paragraphBreakBefore: Boolean(row.paragraphBreakBefore),
 					tokens: decodeVerseTokens(row.content),

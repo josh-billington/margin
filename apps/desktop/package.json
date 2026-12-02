@@ -8,7 +8,6 @@
 		"better-sqlite3": "13.0.3",
 		"chokidar": "6.0.0",
 		"electron-liquid-glass": "1.1.1",
-		"ulid": "3.0.2",
 		"zod": "4.6.7"
 	},
 	"private": true,

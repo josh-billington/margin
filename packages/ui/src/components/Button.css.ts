@@ -122,9 +122,6 @@ const row = style({
 	},
 })
 
-globalStyle('.row-action', { color: vars.textScripture })
-globalStyle('.row-action svg', { color: vars.accent })
-
 const rowIcon = style({
 	display: 'inline-flex',
 	alignItems: 'center',
@@ -158,8 +155,6 @@ const menu = style({
 	},
 })
 
-globalStyle('.menu-button-danger', { color: vars.coral })
-
 const popoverRow = style({
 	display: 'flex',
 	alignItems: 'center',
@@ -171,20 +166,12 @@ const popoverRow = style({
 	fontSize: vars.textMd,
 	cursor: 'default',
 	selectors: {
-		'&:not(:disabled):focus-visible': { outline: 'none', background: vars.selected },
-		'&:not(:disabled):active': { transform: 'none', background: vars.pressed },
+		'&:focus-visible': { outline: 'none', background: vars.selected },
+		'&:active': { transform: 'none', background: vars.pressed },
 	},
 })
 globalStyle(`${popoverRow} > svg`, { color: vars.textMuted })
 globalStyle(`${popoverRow}[aria-pressed='true'] > svg`, { color: vars.accent })
-
-globalStyle('.popover-row-danger', { color: vars.coral })
-globalStyle('.popover-row-danger:not(:disabled, :active):focus-visible', {
-	background: vars.coralTint,
-})
-globalStyle('.popover-row-danger:not(:disabled, :active):hover', {
-	'@media': { '(hover: hover) and (pointer: fine)': { background: vars.coralTint } },
-})
 
 const popoverAction = style({
 	justifyContent: 'center',

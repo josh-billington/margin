@@ -5,6 +5,7 @@
 	"type": "module",
 	"exports": {
 		".": "./src/services.ts",
+		"./bible/edition-maps.v1.json": "./src/bible/edition-maps.v1.json",
 		"./*": "./src/*.ts"
 	},
 	"scripts": {

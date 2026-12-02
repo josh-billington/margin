@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { Library } from './library'
-import { migrateStudy } from '@shared/study/migrations'
+import { Library } from './testing'
+import { migrateStudy } from '@margin/contract/study/migrations'
 import {
 	marginPageMetadataSchema,
 	notePropsSchema,
 	passagePropsSchema,
 	wordBindingMetadataSchema,
-} from '@shared/study/types'
+} from '@margin/contract/study/types'
 
 it('opens the first beta study through library loading, validation, and migrations without losing annotations', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'margin-compatibility-'))

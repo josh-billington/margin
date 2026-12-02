@@ -3,9 +3,10 @@ import { act, createElement } from 'react'
 import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { GlassMode, Preferences } from '@shared/ipc/contract'
+import type { GlassMode, Preferences } from '@margin/contract/ipc/contract'
 import type { SliderProps } from '@margin/ui'
 import type * as PreferencesModule from '../lib/preferences'
+import { SettingsDialog, TINT_SAVE_DELAY_MS } from './SettingsDialog'
 
 const host = vi.hoisted(() => ({
 	prefs: null as Preferences | null,
@@ -76,7 +77,6 @@ afterEach(async () => {
 })
 
 async function render(open: boolean) {
-	const { SettingsDialog } = await import('./SettingsDialog')
 	host.selects = []
 	await act(() => root.render(createElement(SettingsDialog, { open, onOpenChange: () => {} })))
 }
@@ -86,7 +86,6 @@ const slider = () => {
 }
 
 it('shows each Tint commit at once and saves once the commits pause', async () => {
-	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
 	await render(true)
 	for (const value of [0.25, 0.3, 0.35]) {
 		await act(() => slider().onCommit?.(value))
@@ -100,7 +99,6 @@ it('shows each Tint commit at once and saves once the commits pause', async () =
 })
 
 it('does not cut off a drag that starts within the delay of a commit', async () => {
-	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
 	await render(true)
 	await act(() => slider().onCommit?.(0.5))
 	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS - 100))
@@ -114,7 +112,6 @@ it('does not cut off a drag that starts within the delay of a commit', async () 
 })
 
 it('still saves a tint when a second drag ends back on it, at the latest on close', async () => {
-	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
 	await render(true)
 	await act(() => slider().onCommit?.(0.5))
 	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS - 100))
@@ -128,7 +125,6 @@ it('still saves a tint when a second drag ends back on it, at the latest on clos
 })
 
 it('saves keyboard steps, which Radix commits before it changes', async () => {
-	const { TINT_SAVE_DELAY_MS } = await import('./SettingsDialog')
 	await render(true)
 	await act(() => {
 		slider().onCommit?.(0.25)

@@ -12,7 +12,7 @@ test('first launch sets the translation and never shows setup again', async () =
 		const setup = page.getByRole('dialog', { name: 'Set up Margin' })
 		await expect(setup).toBeVisible()
 		await expect(setup).toBeFocused()
-		await expect(setup.locator('.setup-folder')).toHaveAttribute('title', dirs.library)
+		await expect(setup.getByTestId('setup-folder')).toHaveAttribute('title', dirs.library)
 		await expect(setup.getByLabel('Default translation').locator('option')).toHaveText([
 			'King James Version',
 			'Berean Standard Bible',
@@ -44,14 +44,14 @@ test('first launch sets the translation and never shows setup again', async () =
 		await page.getByRole('button', { name: 'Add verses' }).first().click()
 		await expect(page.getByLabel('Translation')).toHaveValue('bsb')
 		await page.getByLabel('Reference').fill('John 3:16')
-		await expect(page.locator('.insert-actions .button-primary')).toBeEnabled({ timeout: 15_000 })
-		await page.locator('.insert-actions .button-primary').click()
-		await expect(page.locator('.passage-header')).toContainText('John 3:16 · BSB')
+		await expect(page.getByTestId('add-passage')).toBeEnabled({ timeout: 15_000 })
+		await page.getByTestId('add-passage').click()
+		await expect(page.getByTestId('passage-header')).toContainText('John 3:16 · BSB')
 		await saved(page)
 		await closeApp(running.app)
 		running = await launch(dirs, {}, { firstRun: true })
 		page = running.page
-		await expect(page.locator('.passage-header')).toContainText('John 3:16 · BSB')
+		await expect(page.getByTestId('passage-header')).toContainText('John 3:16 · BSB')
 		await expect(page.getByRole('dialog', { name: 'Set up Margin' })).toHaveCount(0)
 	} finally {
 		if (running) await closeApp(running.app)

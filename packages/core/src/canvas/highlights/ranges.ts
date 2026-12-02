@@ -1,6 +1,7 @@
 import { ulid } from 'ulid'
-import type { PassageText, VerseRef } from '@shared/bible/types'
-import type { Highlight, PaletteColor, WordTarget } from '@shared/study/types'
+import { wordKey } from '@margin/contract/bible/refs'
+import type { PassageText } from '@margin/contract/bible/types'
+import type { Highlight, PaletteColor, WordTarget } from '@margin/contract/study/types'
 
 export type Paint = { tagId: string } | { color: PaletteColor }
 export const paintOf = (h: Pick<Highlight, 'tagId' | 'color'>): Paint =>
@@ -9,8 +10,6 @@ export const samePaint = (a: Paint, b: Paint) =>
 	'tagId' in a ? 'tagId' in b && a.tagId === b.tagId : 'color' in b && a.color === b.color
 type Span = { lo: number; hi: number; paint: Paint; id: string }
 
-export const verseKey = (ref: VerseRef) => `${ref.book}.${ref.chapter}.${ref.verse}`
-export const wordKey = (word: WordTarget) => `${verseKey(word.verse)}:${word.token}`
 export function words(text: PassageText): WordTarget[] {
 	return text.verses.flatMap((verse) =>
 		verse.tokens.map((token) => ({ verse: verse.ref, token: token.i })),

@@ -8,7 +8,7 @@ import {
 	PopoverContent,
 	PopoverTrigger,
 } from '@margin/ui'
-import { paletteColorSchema } from '@shared/study/types'
+import { paletteColorSchema } from '@margin/contract/study/types'
 import type { IconName } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
 import { useValue } from 'tldraw'
@@ -22,6 +22,7 @@ import {
 	diagramColour as diagramColourClass,
 	diagramPopover,
 } from './DiagramTools.css'
+import { colorPopover } from '../canvas/popoverContent.css'
 
 const choices = {
 	rectangle: { label: 'Rectangle', shortcut: 'R', icon: 'square' },
@@ -75,7 +76,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 			</PopoverTrigger>
 			<PopoverContent
 				aria-label="Shapes"
-				className={diagramPopover}
+				className={cx(diagramPopover, colorPopover)}
 				side="top"
 				sideOffset={14}
 				onInteractOutside={() => {
@@ -88,11 +89,7 @@ export function DiagramTools({ editor }: { editor: Editor | null }) {
 					editor?.focus()
 				}}
 			>
-				<div
-					className={cx(diagramChoices, 'diagram-choices')}
-					role="group"
-					aria-label="Diagram tools"
-				>
+				<div className={diagramChoices} role="group" aria-label="Diagram tools">
 					{tools.map((tool) => {
 						const { label, shortcut, icon } = choices[tool]
 						return (

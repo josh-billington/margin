@@ -5,7 +5,6 @@ import react from '@vitejs/plugin-react'
 import { appCss, vanillaExtract } from '../../packages/ui/vite'
 
 const alias = {
-	'@shared': resolve('../../packages/contract/src'),
 	'@renderer': resolve('../../packages/core/src'),
 }
 

@@ -7,17 +7,17 @@ import { openBible } from '../../src/main/adapters/bible'
 import {
 	loadVersificationMap,
 	mapPassage,
-	verseKey,
 	verifyVersificationMap,
-} from '@shared/bible/versification'
-import { loadEditionMaps, editionPairMap } from '@shared/bible/editionMaps'
-import { chapterLastVerses } from '@shared/bible/chapterVerses'
-import { tokensToText } from '@shared/bible/tokenizer'
-import { decodeVerseTokens } from '@shared/bible/storage'
-import { bookIdSchema, translationIdSchema, verseRefSchema } from '@shared/bible/types'
-import { ipcContract } from '@shared/ipc/contract'
+} from '@margin/contract/bible/versification'
+import { verseKey } from '@margin/contract/bible/refs'
+import { loadEditionMaps, editionPairMap } from '@margin/contract/bible/editionMaps'
+import { chapterLastVerses } from '@margin/contract/bible/chapterVerses'
+import { tokensToText } from '@margin/contract/bible/tokenizer'
+import { decodeVerseTokens } from '@margin/contract/bible/storage'
+import { bookIdSchema, translationIdSchema, verseRefSchema } from '@margin/contract/bible/types'
+import { ipcContract } from '@margin/contract/ipc/contract'
 import { loadRawCorpus } from './build'
-import type { BookId, TranslationId } from '@shared/bible/types'
+import type { BookId, TranslationId } from '@margin/contract/bible/types'
 
 async function verify() {
 	const raw = await loadRawCorpus(process.cwd())

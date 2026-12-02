@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Button, cx, Icon } from '@margin/ui'
+import { Button, Icon } from '@margin/ui'
 import type { IconName } from '@margin/ui'
 import { saveIndicator, saveIndicatorContent } from './SaveIndicator.css'
 
@@ -74,7 +74,7 @@ export function SaveIndicator({
 	const shown = useShownState(state)
 	const message = shown === 'quiet' ? 'saved' : shown
 	return (
-		<span className={cx(saveIndicator, 'save-indicator')} data-state={shown} role="status">
+		<span className={saveIndicator} data-testid="save-indicator" data-state={shown} role="status">
 			<span className={saveIndicatorContent} key={message}>
 				<Icon name={states[message].icon} size="sm" aria-hidden="true" />
 				{shownLabel(shown)}

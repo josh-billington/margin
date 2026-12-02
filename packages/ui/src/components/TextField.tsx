@@ -9,5 +9,5 @@ export interface TextFieldProps extends ComponentProps<'input'> {
 
 /** A single-line text field. Give it a name: a `<label>` around it, `aria-label` or `aria-labelledby`. */
 export function TextField({ bare = false, className, ...props }: TextFieldProps) {
-	return <input className={cx(!bare && `field ${field}`, className) || undefined} {...props} />
+	return <input className={cx(!bare && field, className) || undefined} {...props} />
 }

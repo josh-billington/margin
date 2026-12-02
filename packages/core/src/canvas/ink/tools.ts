@@ -1,8 +1,9 @@
 import { StateNode } from 'tldraw'
 import type { Editor } from 'tldraw'
-import type { InkPoint, InkStroke } from '@shared/study/types'
+import type { InkPoint, InkStroke } from '@margin/contract/study/types'
 import { finishStroke, inkTargetAt } from './finishStroke'
 import { strokePath } from './stroke'
+import { marginNote } from '../shapes/note/NoteComponent.css'
 
 export class DrawTool extends StateNode {
 	static override id = 'margin-draw'
@@ -127,7 +128,7 @@ export function installInkTools(editor: Editor) {
 		const drawing =
 			!editor.getIsReadonly() &&
 			(tool === DrawTool.id || (pen && (tool === 'select' || tool === 'hand')))
-		if (editable && !(drawing && editable.closest('.margin-note'))) return
+		if (editable && !(drawing && editable.closest(`.${marginNote}`))) return
 		if (drawing) {
 			editor.stopCameraAnimation()
 			gesture = beginDrawing({ editor, event })

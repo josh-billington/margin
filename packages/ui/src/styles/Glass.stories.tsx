@@ -20,11 +20,7 @@ import * as css from './Glass.stories.css'
 function Surfaces({ on }: { on: string }) {
 	return (
 		<>
-			<div
-				className={cx(popover, 'margin-popover')}
-				role="group"
-				aria-label={`Highlight, over ${on}`}
-			>
+			<div className={popover} role="group" aria-label={`Highlight, over ${on}`}>
 				<div role="group" aria-label={`Tags, over ${on}`}>
 					<Button variant="popover-row" aria-pressed="true">
 						<Swatch color="sky" />
@@ -45,11 +41,7 @@ function Surfaces({ on }: { on: string }) {
 					Remove highlight
 				</Button>
 			</div>
-			<div
-				className={cx(menu, 'margin-menu')}
-				role="menu"
-				aria-label={`Passage actions, over ${on}`}
-			>
+			<div className={menu} role="menu" aria-label={`Passage actions, over ${on}`}>
 				<div className={menuItem} role="menuitem" tabIndex={-1}>
 					Duplicate <Kbd>⌘D</Kbd>
 				</div>

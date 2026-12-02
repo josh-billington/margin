@@ -1,7 +1,6 @@
 import {
 	Button,
 	ColorChoices,
-	cx,
 	Icon,
 	Popover,
 	PopoverContent,
@@ -13,14 +12,15 @@ import {
 import { useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import { notePropsSchema, paletteColorSchema } from '@shared/study/types'
-import type { NoteProps } from '@shared/study/types'
+import { notePropsSchema, paletteColorSchema } from '@margin/contract/study/types'
+import type { NoteProps } from '@margin/contract/study/types'
 import { blockNoun, blockTitle } from '../../../insertion/labels'
-import { verseKey } from '../../highlights/ranges'
+import { verseKey } from '@margin/contract/bible/refs'
 import { pagePassages } from '../../tags/tagOps'
 import type { NoteShape } from '../types'
 import type { noteSizes } from './NoteShapeUtil'
 import { noteOptionsTrigger } from './NoteOptions.css'
+import { colorPopover } from '../../popoverContent.css'
 
 const degrees = (radians: number) => Math.round(((radians * 180) / Math.PI) * 2) / 2
 const sizeLabels = {
@@ -55,12 +55,16 @@ export function NoteOptions({ editor, shape }: { editor: Editor; shape: NoteShap
 		<Popover onOpenChange={(open) => open && setRotation(degrees(shape.rotation))}>
 			<PopoverTrigger
 				aria-label="Note options"
-				className={cx(noteOptionsTrigger, 'note-options-trigger')}
+				className={noteOptionsTrigger}
 				onPointerDown={(e) => e.stopPropagation()}
 			>
 				<Icon name="ellipsis" size="lg" aria-hidden="true" />
 			</PopoverTrigger>
-			<PopoverContent onPointerDown={(e) => e.stopPropagation()} aria-label="Note options">
+			<PopoverContent
+				className={colorPopover}
+				onPointerDown={(e) => e.stopPropagation()}
+				aria-label="Note options"
+			>
 				<div role="group" aria-label="Size">
 					<span>Size</span>
 					<Segmented

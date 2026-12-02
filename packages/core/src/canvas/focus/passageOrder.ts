@@ -1,5 +1,5 @@
-import { books } from '@shared/bible/books'
-import type { VerseRef } from '@shared/bible/types'
+import { books } from '@margin/contract/bible/books'
+import type { VerseRef } from '@margin/contract/bible/types'
 
 export interface OrderablePassage {
 	id: string

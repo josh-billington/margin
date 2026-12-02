@@ -1,4 +1,4 @@
-import { Button, cx, Icon, IconButton, VisuallyHidden } from '@margin/ui'
+import { Button, Icon, IconButton, VisuallyHidden } from '@margin/ui'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { centerOn } from '../canvas/focus/camera'
@@ -69,7 +69,7 @@ export function PassageList({ editor }: { editor: Editor | null }) {
 			) : (
 				<ol className={passageList} aria-label="Verses in Bible order">
 					{items.map((item) => (
-						<li key={item.id} className={cx(passageListRow, 'passage-list-row')}>
+						<li key={item.id} className={passageListRow}>
 							<Button variant="row" onClick={() => pan(item.id)}>
 								{item.label}
 								{item.pulledOut && <VisuallyHidden> (pulled-out verse)</VisuallyHidden>}

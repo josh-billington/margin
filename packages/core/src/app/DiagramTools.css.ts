@@ -1,8 +1,10 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { coarse, onTouch } from '../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 export const diagramPopover = style({})
-globalStyle(`.margin-popover${diagramPopover}`, {
+globalStyle(`${uiClass.popover}${diagramPopover}`, {
 	width: 'max-content',
 	maxWidth: `calc(100vw - 2 * ${vars.space6})`,
 })
@@ -64,4 +66,8 @@ export const diagramColour = style({
 	borderTop: `1px solid ${vars.hairline}`,
 	paddingTop: vars.space4,
 	color: vars.textMuted,
+})
+
+globalStyle(onTouch(`${diagramChoices} button`), {
+	'@media': { [coarse]: { minHeight: 'var(--touch-target)' } },
 })

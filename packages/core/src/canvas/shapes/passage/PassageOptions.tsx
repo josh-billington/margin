@@ -1,15 +1,16 @@
-import { Button, cx, Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
+import { Button, Popover, PopoverAnchor, PopoverContent, Select, Slider } from '@margin/ui'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import { wordBindingMetadataSchema } from '@shared/study/types'
+import { wordBindingMetadataSchema } from '@margin/contract/study/types'
 import { translationLockReason } from '../../../insertion/lock'
 import { blockTitle } from '../../../insertion/labels'
 import { TranslationControl } from './TranslationControl'
 import type { PassageShape } from '../types'
 import { wordInkBindings } from '../../bindings/words'
 import { passageHeaderActions } from './PassageComponent.css'
+import { checkLabel } from '../../popoverContent.css'
 
 export function PassageOptions({
 	editor,
@@ -46,7 +47,7 @@ export function PassageOptions({
 	return (
 		<Popover open={open} onOpenChange={onOpenChange}>
 			<PopoverAnchor asChild>
-				<span className={cx(passageHeaderActions, 'passage-header-actions')}>{children}</span>
+				<span className={passageHeaderActions}>{children}</span>
 			</PopoverAnchor>
 			<PopoverContent
 				aria-label={`Options for ${title}`}
@@ -72,7 +73,7 @@ export function PassageOptions({
 						<option value="verse-per-line">One verse per line</option>
 					</Select>
 				</label>
-				<label>
+				<label className={checkLabel}>
 					<input
 						type="checkbox"
 						checked={shape.props.showVerseNumbers}
@@ -80,7 +81,7 @@ export function PassageOptions({
 					/>
 					Verse numbers
 				</label>
-				<label>
+				<label className={checkLabel}>
 					<input
 						type="checkbox"
 						checked={shape.props.showSuppliedWordItalics}

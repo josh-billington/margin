@@ -36,7 +36,7 @@ test('iPad host: long-press Look Up, double tap note, note options, toolbar undo
 		await expect(page.getByRole('dialog', { name: 'Word lookup', exact: true })).toBeVisible()
 		await page.keyboard.press('Escape')
 
-		const notes = page.locator('.margin-note')
+		const notes = page.getByTestId('note')
 		const box = (await page.locator('[aria-label="Study canvas"]').boundingBox())!
 		const empty = { x: box.x + 80, y: box.y + box.height - 140 }
 		await touch.tap(empty)

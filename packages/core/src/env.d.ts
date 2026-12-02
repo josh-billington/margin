@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { MarginApi } from '@shared/ipc/contract'
+import type { MarginApi } from '@margin/contract/ipc/contract'
 
 declare global {
 	interface Window {

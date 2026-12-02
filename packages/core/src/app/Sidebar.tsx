@@ -1,4 +1,4 @@
-import { Button, ConfirmDialog, cx, Icon, IconButton } from '@margin/ui'
+import { Button, ConfirmDialog, Icon, IconButton } from '@margin/ui'
 import type { Editor } from 'tldraw'
 import { useShallow } from 'zustand/shallow'
 import { TagsSection } from './TagsSection'
@@ -56,7 +56,7 @@ export function Sidebar({
 				{studies.length === 0 && <p className={sidebarHint}>Your studies appear here.</p>}
 				<ul className={libraryStudyList}>
 					{studies.map((study) => (
-						<li key={study.id} className={cx(libraryStudyRow, 'library-study-row')}>
+						<li key={study.id} className={libraryStudyRow}>
 							<RenameStudy
 								id={study.id}
 								title={study.title}

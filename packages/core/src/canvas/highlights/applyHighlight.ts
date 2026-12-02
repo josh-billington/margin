@@ -1,5 +1,5 @@
 import type { Editor } from 'tldraw'
-import type { WordTarget } from '@shared/study/types'
+import type { WordTarget } from '@margin/contract/study/types'
 import type { PassageShape } from '../shapes/types'
 import { getHighlightColor } from './highlightColor'
 import { replaceRange } from './ranges'

@@ -1,24 +1,25 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { copySelectedScripture } from '../../../insertion/selection'
 import { blockTitle } from '../../../insertion/labels'
 import { PassageOptions } from './PassageOptions'
 import { PassageActions } from './PassageActions'
 import { Verse } from './Verse'
+import { nearestWord, useKeyboardWordSelection, usePassageWords } from './passageWords'
+import { useMeasuredHeight, useRangeBands } from './usePassageMeasure'
 import { focusPassage } from '../../focus/actions'
-import { passageLayout, useFocus } from '../../focus/store'
+import { useFocus } from '../../focus/store'
 import { arrivals } from './arrival'
 import { HTMLContainer, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import type { WordTarget } from '@shared/study/types'
-import { highlightAt, verseKey, words, wordKey } from '../../highlights/ranges'
+import type { WordTarget } from '@margin/contract/study/types'
+import { verseKey, wordKey } from '@margin/contract/bible/refs'
+import { highlightAt } from '../../highlights/ranges'
 import { applyPlainHighlight } from '../../highlights/applyHighlight'
 import { pageTags, TagPopover } from '../../highlights/TagPopover'
-import { requestTagSelection, useTagging, wordFor } from '../../highlights/tagging'
+import { requestTagSelection, useTagging } from '../../highlights/tagging'
 import { useTagFocus } from '../../tags/tagFocus'
-import { derived } from '../../bindings/derived'
-import { reconcileWords, targetFromElement } from '../../bindings/words'
-import { lineBands, unionRect, wordElements } from '../../highlights/bands'
-import type { Band } from '../../highlights/bands'
+import { targetFromElement } from '../../bindings/words'
+import { unionRect, wordElements } from '../../highlights/bands'
 import type { PassageShape } from '../types'
 import { cx } from '@margin/ui'
 import {
@@ -36,7 +37,6 @@ type Range = { start: WordTarget; end: WordTarget; x: number; y: number }
 export function PassageComponent({ shape, editor }: { shape: PassageShape; editor: Editor }) {
 	const root = useRef<HTMLDivElement>(null)
 	const textRoot = useRef<HTMLDivElement>(null)
-	const [bands, setBands] = useState<Band[]>([])
 	const drag = useRef<{ start: WordTarget; end: WordTarget; x: number; y: number } | null>(null)
 	const [range, setRange] = useState<Range | null>(null)
 	const [optionsOpen, setOptionsOpen] = useState(false)
@@ -64,128 +64,34 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 	const focusedTag = useTagFocus((state) => state.tagId)
 	const pulse = useTagFocus((state) => state.pulse)
 	const currentMatch = useTagFocus((state) => state.currentHighlightId)
-	const keyboardSelection = useRef<{ anchor: number; focus: number } | null>(null)
+	const keyboard = useKeyboardWordSelection(root)
 	useEffect(() => {
 		if (!request) return
 		setRange(request)
 		useTagging.setState({ request: null })
 	}, [request])
 	const { props } = shape
-	const indexedWords = useMemo(() => words(props.text), [props.text])
-	const indices = useMemo(
-		() => new Map(indexedWords.map((word, i) => [wordKey(word), i])),
-		[indexedWords],
-	)
-	const highlighted = useMemo(() => {
-		const result = new Map<string, PassageShape['props']['highlights'][number]>()
-		for (const highlight of props.highlights) {
-			const start = indices.get(wordKey(highlight.start)),
-				end = indices.get(wordKey(highlight.end))
-			if (start === undefined || end === undefined) continue
-			for (const word of indexedWords.slice(start, end + 1)) result.set(wordKey(word), highlight)
-		}
-		return result
-	}, [props.highlights, indexedWords, indices])
+	const { highlighted, position } = usePassageWords(props.text, props.highlights)
 	const marked = preview ?? range
-	const position = (target: WordTarget) => indices.get(wordKey(target)) ?? -1
 	const previewStart = marked ? position(marked.start) : -1
 	const previewEnd = marked ? position(marked.end) : -1
 	const markedLo = Math.min(previewStart, previewEnd),
 		markedHi = Math.max(previewStart, previewEnd)
-	useLayoutEffect(() => {
-		const text = textRoot.current
-		if (!text || markedLo < 0) return setBands([])
-		const measure = () => setBands(lineBands(text, wordElements(text, markedLo, markedHi)))
-		measure()
-		const observer = new ResizeObserver(measure)
-		observer.observe(text)
-		return () => observer.disconnect()
-	}, [markedLo, markedHi, props.text])
-	useLayoutEffect(() => {
-		const element = root.current
-		if (!element) return
-		let frame = 0
-		const measure = () => {
-			cancelAnimationFrame(frame)
-			frame = requestAnimationFrame(() => {
-				const current = editor.getShape(shape.id)
-				if (current?.type !== 'passage') return
-				const h = Math.ceil(element.offsetHeight)
-				if (!h) return
-				if (h > 0 && h !== current.props.h)
-					derived(editor, () => editor.updateShape({ id: shape.id, type: 'passage', props: { h } }))
-				const latest = editor.getShape(shape.id)
-				if (latest?.type === 'passage') reconcileWords(editor, latest, element)
-				passageLayout.update((n) => n + 1)
-			})
-		}
-		const observer = new ResizeObserver(measure)
-		observer.observe(element)
-		measure()
-		void document.fonts.ready.then(measure)
-		return () => {
-			observer.disconnect()
-			cancelAnimationFrame(frame)
-		}
-	}, [editor, shape.id, props])
+	const bands = useRangeBands(textRoot, markedLo, markedHi, props.text)
+	useMeasuredHeight(root, editor, shape.id, props)
 	const update = (patch: Partial<PassageShape['props']>) => {
 		editor.markHistoryStoppingPoint('passage options')
 		editor.updateShape({ id: shape.id, type: 'passage', props: patch })
 	}
-	const nearest = (x: number, y: number) => {
-		const hit = document.elementFromPoint(x, y)?.closest('[data-word]')
-		if (hit && root.current?.contains(hit)) return hit
-		let best: Element | undefined,
-			distance = Infinity
-		for (const element of root.current?.querySelectorAll('[data-word]') ?? []) {
-			const rect = element.getBoundingClientRect()
-			const d = Math.hypot(
-				Math.max(rect.left - x, 0, x - rect.right),
-				Math.max(rect.top - y, 0, y - rect.bottom),
-			)
-			if (d < distance) {
-				best = element
-				distance = d
-			}
-		}
-		return best
-	}
 	const tagSelection = () => {
 		requestTagSelection(editor)
-	}
-	const selectByKeyboard = (e: React.KeyboardEvent) => {
-		if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight'))
-			return false
-		const elements = Array.from(root.current?.querySelectorAll<HTMLElement>('[data-word]') ?? [])
-		const selection = window.getSelection()
-		if (!elements.length || !selection) return false
-		const delta = e.key === 'ArrowRight' ? 1 : -1
-		let state = keyboardSelection.current
-		if (!state) {
-			const a = elements.indexOf(wordFor(selection.anchorNode) as HTMLElement),
-				f = elements.indexOf(wordFor(selection.focusNode) as HTMLElement)
-			state = a >= 0 && f >= 0 && !selection.isCollapsed ? { anchor: a, focus: f } : null
-		}
-		const next = state
-			? Math.min(elements.length - 1, Math.max(0, state.focus + delta))
-			: delta > 0
-				? 0
-				: elements.length - 1
-		const anchor = e.shiftKey && state ? state.anchor : next
-		keyboardSelection.current = { anchor, focus: next }
-		const a = elements[anchor],
-			f = elements[next]
-		if (!a || !f) return false
-		if (anchor <= next) selection.setBaseAndExtent(a, 0, f, f.childNodes.length)
-		else selection.setBaseAndExtent(a, a.childNodes.length, f, 0)
-		f.scrollIntoView({ block: 'nearest' })
-		return true
 	}
 	return (
 		<HTMLContainer style={{ width: props.width, height: props.h, pointerEvents: 'all' }}>
 			<div
 				ref={root}
-				className={cx(passageBlock, 'passage-block')}
+				className={passageBlock}
+				data-testid="passage-block"
 				data-arrival={arrival}
 				style={{ width: props.width }}
 			>
@@ -196,8 +102,6 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 							className={cx(
 								passageResize,
 								edge === 'left' ? passageResizeLeft : passageResizeRight,
-								'passage-resize',
-								`passage-resize-${edge}`,
 							)}
 							role="separator"
 							aria-label={`Resize ${edge} edge`}
@@ -243,7 +147,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						/>
 					))}
 				<header
-					className={cx(passageHeader, 'passage-header')}
+					className={passageHeader}
+					data-testid="passage-header"
 					onDoubleClick={() => focusPassage(editor, shape.id)}
 				>
 					<span>{blockTitle(props.text.ranges, props.text.edition.translationId)}</span>
@@ -260,7 +165,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 				</header>
 				<div
 					ref={textRoot}
-					className={cx(passageText, 'passage-text')}
+					className={passageText}
+					data-testid="passage-text"
 					tabIndex={0}
 					aria-label="Bible verses. Use the arrow keys to select words. Hold Shift to extend the selection."
 					aria-description={
@@ -279,13 +185,10 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 					onKeyDown={(e) => {
 						e.stopPropagation()
 						if (e.nativeEvent.isComposing) return
-						if (e.key === 'Escape' && keyboardSelection.current) {
-							keyboardSelection.current = null
-							window.getSelection()?.removeAllRanges()
-						} else if (selectByKeyboard(e)) e.preventDefault()
+						keyboard.onKeyDown(e)
 					}}
 					onPointerDown={(e) => {
-						keyboardSelection.current = null
+						keyboard.reset()
 						if (tool !== 'select' && tool !== 'highlight') return
 						if (e.button !== 0 || editor.inputs.getIsPanning()) return
 						e.stopPropagation()
@@ -303,7 +206,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						if (!drag.current) return
 						e.stopPropagation()
 						if (tool !== 'highlight') return
-						const element = nearest(e.clientX, e.clientY)
+						const element = nearestWord(root.current, e.clientX, e.clientY)
 						if (!element) return
 						const end = targetFromElement(element)
 						if (wordKey(end) === wordKey(drag.current.end)) return

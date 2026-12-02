@@ -3,7 +3,7 @@ import { mkdtemp, readFile, readdir, rm, utimes, writeFile } from 'node:fs/promi
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type * as FsModule from 'node:fs/promises'
-import { acquireLibraryLock, type LibraryLock } from './lock'
+import { acquireLibraryLock, type LibraryLock } from './testing'
 
 const injected = vi.hoisted(() => ({ fail: false, linkError: '' }))
 vi.mock('node:fs/promises', async (original) => {

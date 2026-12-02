@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { platformSchema } from '@shared/ipc/contract'
+import { platformSchema } from '@margin/contract/ipc/contract'
 
 export const platform = platformSchema.parse(window.margin.platform)
 

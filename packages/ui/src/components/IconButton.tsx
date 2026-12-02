@@ -27,11 +27,7 @@ export function IconButton({
 		<Tooltip content={tip ?? label} shortcut={shortcut}>
 			<button
 				type="button"
-				className={cx(
-					row ? 'row-icon-button' : 'icon-button',
-					button({ variant: row ? 'row-icon' : 'icon' }),
-					className,
-				)}
+				className={cx(button({ variant: row ? 'row-icon' : 'icon' }), className)}
 				aria-label={label}
 				onMouseDown={(e) => e.preventDefault()}
 				{...props}

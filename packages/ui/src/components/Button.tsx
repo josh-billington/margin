@@ -4,20 +4,6 @@ import { cx } from './cx'
 
 export type { ButtonVariant }
 
-const classes: Record<ButtonVariant, string> = {
-	plain: 'button',
-	primary: 'button button-primary',
-	danger: 'button button-danger',
-	text: 'text-button',
-	row: 'row-button',
-	'popover-row': 'popover-row',
-	'popover-action': 'popover-action',
-	menu: 'menu-button',
-	bare: '',
-	icon: 'icon-button',
-	'row-icon': 'row-icon-button',
-}
-
 export interface ButtonProps extends ComponentProps<'button'> {
 	/** `plain` a filled push button, `primary` the default action, `danger` a destructive one,
 	 * `text` an accent-coloured link-like button, `row` a full-width list row, `popover-row` a row
@@ -36,9 +22,7 @@ export function Button({ variant = 'plain', className, type = 'button', ...props
 	return (
 		<button
 			type={type}
-			className={
-				cx(classes[variant], variant !== 'bare' && button({ variant }), className) || undefined
-			}
+			className={cx(variant !== 'bare' && button({ variant }), className) || undefined}
 			{...props}
 		/>
 	)

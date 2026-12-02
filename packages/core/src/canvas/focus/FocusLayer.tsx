@@ -1,13 +1,15 @@
-import { cx, Icon, IconButton } from '@margin/ui'
+import { Icon, IconButton } from '@margin/ui'
 import { useEffect, useId } from 'react'
 import { useEditor, useValue } from 'tldraw'
-import { verseKey } from '../highlights/ranges'
+import { verseKey } from '@margin/contract/bible/refs'
 import { platform, useCoarsePointer } from '../../lib/platform'
 import { exitFocusLevel, laidOutVerseBounds, stepVerse } from './actions'
 import { computeBrightSet } from './dimming'
 import { dimModel } from './model'
 import { focusFor, passageLayout, resetFocus, useFocus } from './store'
 import { toolbarDivider } from '../../app/Toolbar.css'
+import { focusControls } from './FocusLayer.css'
+import { passageHeaderActions } from '../shapes/passage/PassageComponent.css'
 
 const DIM = 'var(--focus-dim-opacity, 0.22)'
 const OTHER_VERSE = 0.25
@@ -42,21 +44,21 @@ export function FocusLayer() {
 		() => {
 			const prefix = `[data-focus-scope="${scope}"]`
 			if (!target || gone)
-				return `${prefix} .tl-shape,${prefix} .scripture-verse{transition:opacity 150ms ease-out !important}`
+				return `${prefix} .tl-shape,${prefix} [data-verse-key]{transition:opacity 150ms ease-out !important}`
 			const bright = computeBrightSet(dimModel(editor), target)
 			const out = [`${prefix} .tl-shape{transition:opacity 200ms ease-out !important}`]
 			const selected = editor.getSelectedShapeIds()
 			if (selected.length === 1 && selected[0] === target.passageId)
 				out.push(
 					`${prefix} .tl-canvas-overlays{visibility:hidden}`,
-					`${prefix} [data-shape-id="${target.passageId}"] .passage-header-actions{visibility:hidden}`,
+					`${prefix} [data-shape-id="${target.passageId}"] .${passageHeaderActions}{visibility:hidden}`,
 				)
 			for (const shape of editor.getCurrentPageShapes())
 				if (!bright.has(shape.id))
 					out.push(`${prefix} [data-shape-id="${shape.id}"]{opacity:${DIM} !important}`)
 			if (target.level === 'verse')
 				out.push(
-					`${prefix} [data-shape-id="${target.passageId}"] .scripture-verse:not([data-verse-key="${verseKey(target.verse)}"]){opacity:${OTHER_VERSE}}`,
+					`${prefix} [data-shape-id="${target.passageId}"] [data-verse-key]:not([data-verse-key="${verseKey(target.verse)}"]){opacity:${OTHER_VERSE}}`,
 				)
 			return out.join('\n')
 		},
@@ -93,7 +95,6 @@ export function FocusLayer() {
 			<style>{rules}</style>
 			{connectors.length > 0 && (
 				<svg
-					className="pull-out-connectors"
 					aria-hidden="true"
 					style={{
 						position: 'absolute',
@@ -145,7 +146,7 @@ export function FocusControls() {
 	if (!target || !position || !(coarse || !platform.nativeMenu)) return null
 	const inVerse = target.level === 'verse'
 	return (
-		<div className="focus-controls" role="toolbar" aria-label="Reading focus">
+		<div className={focusControls} role="toolbar" aria-label="Reading focus">
 			<IconButton
 				label="Previous verse"
 				disabled={inVerse && position.index <= 0}
@@ -160,7 +161,7 @@ export function FocusControls() {
 			>
 				<Icon name="chevron-down" size="lg" />
 			</IconButton>
-			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
+			<span className={toolbarDivider} aria-hidden="true" />
 			<IconButton
 				label={inVerse ? 'Show all verses' : 'Leave focus'}
 				onClick={() => exitFocusLevel(editor)}

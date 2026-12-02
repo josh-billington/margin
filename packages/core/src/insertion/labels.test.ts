@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { VerseRef } from '@shared/bible/types'
+import type { VerseRef } from '@margin/contract/bible/types'
 import { blockTitle, formatRange } from './labels'
 
 const ref = (chapter: number, verse: number): VerseRef => ({ book: 'PSA', chapter, verse })

@@ -93,6 +93,9 @@ globalStyle('[cmdk-item] span, [cmdk-item] kbd', {
 	fontSize: vars.textXs,
 })
 globalStyle('[cmdk-item] span + kbd', { marginLeft: vars.space4 })
+/* The keyboard row's shortcut goes to ink like its icon: muted text on the selection wash is under
+   4.5:1. */
+globalStyle("[cmdk-item][data-selected='true'] :is(span, kbd)", { color: vars.ink })
 globalStyle("[cmdk-item][data-disabled='true']", { opacity: vars.disabledOpacity })
 globalStyle('[cmdk-empty]', {
 	padding: `${vars.space7} ${vars.space4}`,

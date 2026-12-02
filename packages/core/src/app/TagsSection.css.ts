@@ -1,5 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { noHover, onTouch } from '../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 export const tagList = style({
 	listStyle: 'none',
@@ -45,13 +47,22 @@ export const tagNav = style({
 	fontSize: vars.textXs,
 	fontVariantNumeric: 'tabular-nums',
 })
-globalStyle(`${tagRow} > .row-icon-button`, {
+globalStyle(`${tagRow} > ${uiClass.button('row-icon')}`, {
 	opacity: 0,
 	transition: `opacity ${vars.durationFast} ease`,
 })
 globalStyle(
-	`${tagRow}:is(:hover, :focus-within, [aria-current='true']) > .row-icon-button, ${tagRow} > .row-icon-button[data-state='open']`,
+	`${tagRow}:is(:hover, :focus-within, [aria-current='true']) > ${uiClass.button('row-icon')}, ${tagRow} > ${uiClass.button('row-icon')}[data-state='open']`,
 	{
 		opacity: 1,
 	},
 )
+
+globalStyle(onTouch(`${tagRow} > ${uiClass.button('row-icon')}`), {
+	'@media': { [noHover]: { opacity: 1 } },
+})
+
+/** The "New tag…" row: text in scripture ink, its glyph in accent. */
+export const rowAction = style({ color: vars.textScripture })
+globalStyle(`${rowAction} svg`, { color: vars.accent })
+export const dangerItem = style({ color: vars.coral })

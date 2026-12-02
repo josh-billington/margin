@@ -1,5 +1,5 @@
 import { getStroke } from 'tldraw'
-import type { InkPoint, InkStroke } from '@shared/study/types'
+import type { InkPoint, InkStroke } from '@margin/contract/study/types'
 import type { Point } from '../bindings/terminals'
 
 export const INK_SIZE = 3

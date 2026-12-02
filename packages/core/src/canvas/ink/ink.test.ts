@@ -9,9 +9,13 @@ import {
 	ZERO_INDEX_KEY,
 } from 'tldraw'
 import { ulid } from 'ulid'
-import { documentVersion, migrateStudy, UnsupportedStudyVersion } from '@shared/study/migrations'
-import { migrateVersioned } from '@shared/study/versioning'
-import type { InkStroke } from '@shared/study/types'
+import {
+	documentVersion,
+	migrateStudy,
+	UnsupportedStudyVersion,
+} from '@margin/contract/study/migrations'
+import { migrateVersioned } from '@margin/contract/study/versioning'
+import type { InkStroke } from '@margin/contract/study/types'
 import { NoteShapeUtil } from '../shapes/note/NoteShapeUtil'
 import { fitStroke } from './stroke'
 import { InkBindingUtil, InkShapeUtil } from './InkShapeUtil'

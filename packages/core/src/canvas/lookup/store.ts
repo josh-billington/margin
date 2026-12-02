@@ -4,7 +4,7 @@ import type { Editor } from 'tldraw'
 import type { TagRequest } from '../highlights/tagging'
 import { readTextSelection, useTagging, wordFor } from '../highlights/tagging'
 import { targetFromElement } from '../bindings/words'
-import { wordKey } from '../highlights/ranges'
+import { wordKey } from '@margin/contract/bible/refs'
 import { contextLookupRequest } from './contextRange'
 import { createLongPress } from '../../lib/gestures'
 

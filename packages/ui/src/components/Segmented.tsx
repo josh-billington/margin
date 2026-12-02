@@ -29,7 +29,7 @@ export function Segmented<V extends string>({
 	return (
 		<ToggleGroup.Root
 			type="single"
-			className={cx('segmented', segmented, className)}
+			className={cx(segmented, className)}
 			aria-label={label}
 			value={value}
 			// Radix reports '' when the chosen segment is pressed again; a segmented control keeps it.

@@ -1,6 +1,6 @@
 import { GeoShapeGeoStyle } from 'tldraw'
 import type { Editor, TLGeoShape, TLLineShape, TLShape, TLTextShape } from 'tldraw'
-import { isDiagramRecord } from '@shared/study/diagrams'
+import { isDiagramRecord } from '@margin/contract/study/diagrams'
 
 const toolsByKey = { r: 'rectangle', o: 'ellipse', l: 'line', y: 'text' } satisfies Record<
 	string,

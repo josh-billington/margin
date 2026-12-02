@@ -19,10 +19,7 @@ export function Spinner({ label = 'Loading', delay = 200 }: SpinnerProps) {
 		return () => clearTimeout(timer)
 	}, [delay])
 	return (
-		<span
-			className={`spinner ${spinner}`}
-			{...(label !== null ? { role: 'status', 'aria-label': label } : {})}
-		>
+		<span className={spinner} {...(label !== null ? { role: 'status', 'aria-label': label } : {})}>
 			{shown && <Icon name="loader-circle" size="md" aria-hidden />}
 		</span>
 	)

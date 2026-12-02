@@ -9,15 +9,15 @@ import {
 	Spinner,
 } from '@margin/ui'
 import { ErrorBoundary } from '../../app/ErrorBoundary'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useEditor, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
-import type { LexiconEntry, LookupResult, SourceSpan } from '@shared/lexicon/types'
-import { dictionaryName, entryCitation } from '@shared/lexicon/types'
-import { bdbCitation, bdbName } from '@shared/lexicon/bdb'
-import type { WordTarget } from '@shared/study/types'
+import { dictionaryName, entryCitation } from '@margin/contract/lexicon/types'
+import { bdbCitation, bdbName } from '@margin/contract/lexicon/bdb'
 import { useLookup } from './store'
+import { useLexiconLookup } from './useLexiconLookup'
+import { useWordAnchor, wordElement } from './useWordAnchor'
 import { ManualLookup } from './ManualLookup'
 import { addLookupNote } from './addNote'
 import { dictionaries, strongsTab } from './dictionaries'
@@ -26,7 +26,6 @@ import { BdbDefinition } from './BdbEntry'
 import { useBdb } from './useBdb'
 import type { TagRequest } from '../highlights/tagging'
 import type { PassageShape } from '../shapes/types'
-import { wordKey } from '../highlights/ranges'
 import { lookupError } from '../../app/ErrorBoundary.css'
 import {
 	lookupActions,
@@ -44,19 +43,8 @@ import {
 	lookupSource,
 	lookupSubtitle,
 	lookupSupplied,
-	lookupTarget,
 	lookupTransliteration,
 } from './LookupPopover.css'
-
-function wordElement(editor: Editor, passageId: string, target: WordTarget) {
-	return [...editor.getContainer().querySelectorAll<HTMLElement>('[data-word]')].find(
-		(element) =>
-			element.dataset.passageId === passageId &&
-			element.dataset.verseRef ===
-				`${target.verse.book}.${target.verse.chapter}.${target.verse.verse}` &&
-			element.dataset.tokenIndex === String(target.token),
-	)
-}
 
 export function LookupOverlay() {
 	return (
@@ -87,126 +75,19 @@ function LookupPopover({
 	shape: PassageShape
 	request: TagRequest
 }) {
-	const [result, setResult] = useState<LookupResult | null>(null)
-	const [entry, setEntry] = useState<LexiconEntry | null>(null)
-	const [selected, setSelected] = useState<SourceSpan | null>(null)
-	const [error, setError] = useState('')
-	const [busy, setBusy] = useState(true)
+	const { result, entry, selected, error, busy, previous, open, follow, back } = useLexiconLookup(
+		shape,
+		request,
+	)
 	const [dictionaryId, setDictionaryId] = useState(strongsTab.id)
 	const body = useRef<HTMLDivElement>(null)
-	const [trail, setTrail] = useState<LexiconEntry[]>([])
-	const sequence = useRef(0)
 	const target = selected ? { verse: selected.ref, token: selected.first } : request.start
-	const currentTarget = useRef(target)
-	currentTarget.current = target
-	const close = () => {
-		if (useLookup.getState().request !== request) return
-		useLookup.setState({ request: null })
-		wordElement(editor, shape.id, currentTarget.current)
-			?.closest<HTMLElement>('.passage-text')
-			?.focus({ preventScroll: true })
-	}
-	const closeRef = useRef(close)
-	closeRef.current = close
-	const anchor = useMemo(
-		() => ({
-			current: {
-				getBoundingClientRect: () =>
-					wordElement(editor, shape.id, currentTarget.current)?.getBoundingClientRect() ??
-					new DOMRect(request.x, request.y, 0, 0),
-			},
-		}),
-		[editor, shape.id, request.x, request.y],
-	)
-	const collisionPadding = useMemo(
-		() => ({
-			top: (document.querySelector('.title-bar')?.getBoundingClientRect().bottom ?? 0) + 8,
-			bottom: 76,
-			left: 8,
-			right: 8,
-		}),
-		[],
-	)
-	useEffect(() => {
-		let frame = 0
-		let marked: HTMLElement | null = null
-		const check = () => {
-			const element = wordElement(editor, shape.id, currentTarget.current)
-			if (element !== marked) {
-				marked?.classList.remove(lookupTarget)
-				element?.classList.add(lookupTarget)
-				marked = element ?? null
-			}
-			const rect = element?.getBoundingClientRect()
-			const viewport = editor.getViewportScreenBounds()
-			if (
-				getComputedStyle(editor.getContainer()).visibility === 'hidden' ||
-				!rect ||
-				rect.bottom < Math.max(viewport.y, collisionPadding.top) ||
-				rect.top > viewport.maxY ||
-				rect.right < viewport.x ||
-				rect.left > viewport.maxX
-			)
-				return closeRef.current()
-			frame = requestAnimationFrame(check)
-		}
-		frame = requestAnimationFrame(check)
-		return () => {
-			cancelAnimationFrame(frame)
-			marked?.classList.remove(lookupTarget)
-		}
-	}, [editor, shape.id, collisionPadding])
-	const lookup = async (id: string, from?: LexiconEntry) => {
-		const ticket = ++sequence.current
-		setBusy(true)
-		setError('')
-		try {
-			const response = await window.margin.lexicon.getEntry({ id })
-			if (ticket !== sequence.current) return
-			if (!response.ok) setError(response.error.message)
-			else if (!response.data)
-				setError(`This dictionary has no entry for ${id}. Try another Strong’s number.`)
-			else {
-				if (from) setTrail((trail) => [...trail, from])
-				setEntry(response.data)
-			}
-		} catch {
-			if (ticket === sequence.current) setError('Margin couldn’t read the dictionary. Try again.')
-		} finally {
-			if (ticket === sequence.current) setBusy(false)
-		}
-	}
-	useEffect(() => {
-		let active = true
-		void window.margin.lexicon
-			.lookupSelection({ text: shape.props.text, start: request.start, end: request.end })
-			.then((response) => {
-				if (!active) return
-				setBusy(false)
-				if (!response.ok) return setError(response.error.message)
-				setResult(response.data)
-				const span = response.data.spans[0]
-				if (
-					wordKey(request.start) === wordKey(request.end) &&
-					span &&
-					span.first === span.last &&
-					span.ids.length === 1
-				) {
-					setSelected(span)
-					void lookup(span.ids[0] ?? '')
-				}
-			})
-			.catch(() => {
-				if (active) {
-					setBusy(false)
-					setError('Margin couldn’t read the dictionary. Try again.')
-				}
-			})
-		return () => {
-			active = false
-			sequence.current++
-		}
-	}, [])
+	const { anchor, collisionPadding, close } = useWordAnchor({
+		editor,
+		passageId: shape.id,
+		target,
+		request,
+	})
 	const token = shape.props.text.verses.find(
 		(verse) =>
 			verse.ref.book === request.start.verse.book &&
@@ -217,23 +98,6 @@ function LookupPopover({
 	const supplied = token?.runs.length && token.runs.every((run) => run.italic)
 	const choices = result?.spans.flatMap((span) => span.ids.map((id) => ({ span, id }))) ?? []
 	const canGoBack = choices.length > 1 || (!!selected && selected.first !== selected.last)
-	const previous = trail.at(-1)
-	const follow = (id: string) => {
-		if (!entry || id === entry.id) return
-		void lookup(id, entry)
-	}
-	const back = () => {
-		sequence.current++
-		setBusy(false)
-		setError('')
-		if (previous) {
-			setTrail(trail.slice(0, -1))
-			setEntry(previous)
-			return
-		}
-		setEntry(null)
-		setSelected(null)
-	}
 	const hebrew = entry?.id.startsWith('H')
 	const dictionary = hebrew && dictionaryId === 'bdb' ? 'bdb' : 'strongs'
 	const { result: bdb, retry } = useBdb(dictionary === 'bdb' ? entry?.id : undefined)
@@ -278,7 +142,7 @@ function LookupPopover({
 				}}
 				onCloseAutoFocus={(event) => {
 					event.preventDefault()
-					closeRef.current()
+					close()
 				}}
 			>
 				<header className={lookupHeader}>
@@ -324,7 +188,7 @@ function LookupPopover({
 				</header>
 				{hebrew && (
 					<Segmented
-						className={cx(lookupDictionaries, 'lookup-dictionaries')}
+						className={lookupDictionaries}
 						label="Dictionary"
 						options={dictionaries.map(({ id, label }) => ({ value: id, label }))}
 						value={dictionary}
@@ -366,14 +230,7 @@ function LookupPopover({
 								{choices.length ? (
 									<div className={lookupChoices} aria-label="Source words">
 										{choices.map(({ span, id }, index) => (
-											<Button
-												variant="bare"
-												key={index}
-												onClick={() => {
-													setSelected(span)
-													void lookup(id)
-												}}
-											>
+											<Button variant="bare" key={index} onClick={() => open(span, id)}>
 												<span>{span.text}</span>
 												<span className={lookupMuted}>{id} · Strong’s</span>
 											</Button>
@@ -382,12 +239,7 @@ function LookupPopover({
 								) : (
 									<p>{message}</p>
 								)}
-								<ManualLookup
-									lookup={(id) => {
-										setSelected(null)
-										void lookup(id)
-									}}
-								/>
+								<ManualLookup lookup={(id) => open(null, id)} />
 							</>
 						)
 					)}

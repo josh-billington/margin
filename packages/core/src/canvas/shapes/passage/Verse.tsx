@@ -1,11 +1,11 @@
 import { memo } from 'react'
 import type { Editor, TLShapeId } from 'tldraw'
-import type { Verse as VerseText } from '@shared/bible/types'
-import type { Highlight, Tag } from '@shared/study/types'
-import { shownLeading } from '@shared/bible/tokenizer'
+import type { Verse as VerseText } from '@margin/contract/bible/types'
+import type { Highlight, Tag } from '@margin/contract/study/types'
+import { shownLeading } from '@margin/contract/bible/tokenizer'
 import { cx } from '@margin/ui'
 import { focusVerse } from '../../focus/actions'
-import { verseKey, wordKey } from '../../highlights/ranges'
+import { verseKey, wordKey } from '@margin/contract/bible/refs'
 import { removeHighlight } from '../../tags/tagOps'
 import type { PassageShape } from '../types'
 import {
@@ -57,7 +57,7 @@ export const Verse = memo(function Verse({
 }) {
 	return (
 		<span
-			className={layout === 'verse-per-line' ? cx('scripture-verse', verseLine) : 'scripture-verse'}
+			className={layout === 'verse-per-line' ? verseLine : undefined}
 			aria-label={verseKey(verse.ref)}
 			data-passage-id={shapeId}
 			data-verse-key={verseKey(verse.ref)}

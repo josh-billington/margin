@@ -4,5 +4,5 @@ import { visuallyHidden } from './VisuallyHidden.css'
 
 /** Text for assistive tech only: read out, never drawn. */
 export function VisuallyHidden({ className, ...props }: HTMLAttributes<HTMLSpanElement>) {
-	return <span className={cx('visually-hidden', visuallyHidden, className)} {...props} />
+	return <span className={cx(visuallyHidden, className)} {...props} />
 }

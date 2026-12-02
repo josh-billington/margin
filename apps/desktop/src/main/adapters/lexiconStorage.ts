@@ -1,6 +1,6 @@
 import { deflateRawSync } from 'node:zlib'
-import type { Token } from '@shared/bible/types'
-import type { SourceSpan } from '@shared/lexicon/types'
+import type { Token } from '@margin/contract/bible/types'
+import type { SourceSpan } from '@margin/contract/lexicon/types'
 import { spanText } from '@margin/services/lexicon/storage'
 export {
 	decodeSpans,

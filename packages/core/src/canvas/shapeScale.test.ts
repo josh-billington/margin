@@ -14,5 +14,6 @@ it('resets canvas shapes on the touch scale to the regular scale sizes, from an 
 		'rowH',
 	])
 	expect(Object.keys(shapeResetVars)).toEqual(shapeTouchReset.map((token) => vars[token]))
-	for (const token of shapeTouchReset) expect(shapeResetVars[vars[token]], token).toBe(tokens[token])
+	for (const token of shapeTouchReset)
+		expect(shapeResetVars[vars[token]], token).toBe(tokens[token])
 })

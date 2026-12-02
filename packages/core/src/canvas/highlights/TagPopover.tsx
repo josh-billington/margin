@@ -3,10 +3,10 @@ import type { KeyboardEvent } from 'react'
 import { ulid } from 'ulid'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
-import { marginPageMetadataSchema, paletteColorSchema } from '@shared/study/types'
-import type { PaletteColor, Tag, WordTarget } from '@shared/study/types'
+import { marginPageMetadataSchema, paletteColorSchema } from '@margin/contract/study/types'
+import type { PaletteColor, Tag, WordTarget } from '@margin/contract/study/types'
 import type { PassageShape } from '../shapes/types'
-import { wordKey } from './ranges'
+import { wordKey } from '@margin/contract/bible/refs'
 import type { Paint } from './ranges'
 import { paintRange } from './applyHighlight'
 import { setHighlightColor } from './highlightColor'
@@ -22,8 +22,12 @@ import {
 	Swatch,
 	usePopoverMotion,
 } from '@margin/ui'
-import { popoverTags, tagPopover } from './TagPopover.css'
+import { popoverTags, removeRow, tagPopover } from './TagPopover.css'
 import { tagName } from '../../app/TagsSection.css'
+import { titleBar as titleBarClass } from '../../app/TitleBar.css'
+import { canvasToolbar } from '../../app/Toolbar.css'
+import { colorPopover } from '../popoverContent.css'
+import { uiClass } from '@margin/ui/classes'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
@@ -31,8 +35,8 @@ export function pageTags(editor: Editor) {
 }
 function chromePadding() {
 	const gap = 8
-	const titleBar = document.querySelector('.title-bar')?.getBoundingClientRect()
-	const toolbar = document.querySelector('.canvas-toolbar')?.getBoundingClientRect()
+	const titleBar = document.querySelector(`.${titleBarClass}`)?.getBoundingClientRect()
+	const toolbar = document.querySelector(`.${canvasToolbar}`)?.getBoundingClientRect()
 	return {
 		top: (titleBar?.bottom ?? 0) + gap,
 		bottom: (toolbar ? window.innerHeight - toolbar.top : 0) + gap,
@@ -44,7 +48,9 @@ function chromePadding() {
 function stepRows(event: KeyboardEvent<HTMLDivElement>) {
 	const down = event.key === 'ArrowDown'
 	if ((!down && event.key !== 'ArrowUp') || event.target instanceof HTMLInputElement) return
-	const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('.popover-row')]
+	const rows = [
+		...event.currentTarget.querySelectorAll<HTMLElement>(`.${uiClass.button('popover-row')}`),
+	]
 	if (!rows.length) return
 	event.preventDefault()
 	const at = rows.findIndex((row) => row === document.activeElement)
@@ -136,7 +142,8 @@ export function TagPopover({
 			<PopoverAnchor virtualRef={anchor} />
 			<PopoverContent
 				motion={motion}
-				className={cx(tagPopover, 'tag-popover')}
+				className={cx(tagPopover, colorPopover)}
+				data-testid="tag-popover"
 				side="bottom"
 				align="start"
 				sideOffset={8}
@@ -194,11 +201,7 @@ export function TagPopover({
 				{existing && (
 					<>
 						<hr />
-						<Button
-							variant="popover-row"
-							className="popover-row-danger"
-							onClick={() => apply(null)}
-						>
+						<Button variant="popover-row" className={removeRow} onClick={() => apply(null)}>
 							Remove highlight
 						</Button>
 					</>

@@ -1,7 +1,8 @@
-import { createId } from '@shared/ids'
-import type { VerseRef } from '@shared/bible/types'
-import type { Highlight, PassageProps } from '@shared/study/types'
-import { paintOf, verseKey, wordKey, words } from '../highlights/ranges'
+import { createId } from '@margin/contract/ids'
+import type { VerseRef } from '@margin/contract/bible/types'
+import type { Highlight, PassageProps } from '@margin/contract/study/types'
+import { verseKey, wordKey } from '@margin/contract/bible/refs'
+import { paintOf, words } from '../highlights/ranges'
 
 export const PULL_OUT_SCALE = 1.4
 export const MAX_FONT_SCALE = 4

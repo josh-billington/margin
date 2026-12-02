@@ -84,16 +84,4 @@ select {
 	button:active {
 		transform: none !important;
 	}
-	/* Dialogs, popovers and menus (keyframes.css.ts) keep the opacity fade and drop the scale.
-	   Keyframes can't go in a media query in vanilla-extract; these come after, so they win. */
-	@keyframes pop-in {
-		from {
-			opacity: 0;
-		}
-	}
-	@keyframes pop-out {
-		to {
-			opacity: 0;
-		}
-	}
 }

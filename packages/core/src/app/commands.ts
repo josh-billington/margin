@@ -1,6 +1,5 @@
-import { toast } from '@margin/ui/toast'
-import type { AppCommandId } from '@shared/ipc/commands'
-import type { Platform } from '@shared/ipc/contract'
+import type { AppCommandId } from '@margin/contract/ipc/commands'
+import type { Platform } from '@margin/contract/ipc/contract'
 import { captureLookupSelection, requestWordLookup } from '../canvas/lookup/store'
 import { createStudy } from '../study/session'
 import {
@@ -15,14 +14,8 @@ import { KEYBOARD_ZOOM, fitAll, zoomTo100 } from '../canvas/focus/shortcuts'
 import { getActiveEditor } from './editorStore'
 import { updatePreferences } from '../lib/preferences'
 import { useUiStore } from './uiStore'
-import { toggleFluidPopoverMotion } from '@margin/ui'
 
-export type CommandId =
-	| AppCommandId
-	| 'selection.tag'
-	| 'selection.duplicate'
-	| 'selection.delete'
-	| 'dev.fluidPopoverMotion'
+export type CommandId = AppCommandId | 'selection.tag' | 'selection.duplicate' | 'selection.delete'
 
 export interface AppCommand {
 	id: CommandId
@@ -223,14 +216,6 @@ export const commands: AppCommand[] = [
 		title: 'Use dark appearance',
 		group: 'View',
 		run: () => void updatePreferences({ appearance: 'dark' }),
-	},
-	{
-		id: 'dev.fluidPopoverMotion',
-		title: 'Toggle fluid popover motion',
-		group: 'View',
-		palette: import.meta.env.DEV,
-		run: () =>
-			toast(`Fluid popover motion ${toggleFluidPopoverMotion() ? 'on' : 'off'} for new popovers`),
 	},
 ]
 

@@ -1,10 +1,8 @@
-import { globalKeyframes, style } from '@vanilla-extract/css'
+import { keyframes, style } from '@vanilla-extract/css'
+import { fadeIn, reduceMotion } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
-globalKeyframes('tooltip-in', { from: { opacity: 0, transform: 'scale(0.97)' } })
-/* Reduced motion keeps the fade and drops the scale. (Plain CSS redefined `tooltip-in` inside the
-   media query; vanilla-extract can't, so the query picks this one instead.) */
-globalKeyframes('tooltip-fade-in', { from: { opacity: 0 } })
+const tooltipIn = keyframes({ from: { opacity: 0, transform: 'scale(0.97)' } })
 
 export const tooltip = style({
 	display: 'flex',
@@ -20,12 +18,13 @@ export const tooltip = style({
 	transformOrigin: 'var(--radix-tooltip-content-transform-origin)',
 	selectors: {
 		"&[data-state='delayed-open']": {
-			animation: `tooltip-in ${vars.durationFast} ${vars.easeOut}`,
+			animation: `${tooltipIn} ${vars.durationFast} ${vars.easeOut}`,
 		},
 	},
+	/* Reduce Motion keeps the fade and drops the scale. */
 	'@media': {
-		'(prefers-reduced-motion: reduce)': {
-			selectors: { "&[data-state='delayed-open']": { animationName: 'tooltip-fade-in' } },
+		[reduceMotion]: {
+			selectors: { "&[data-state='delayed-open']": { animationName: fadeIn } },
 		},
 	},
 })

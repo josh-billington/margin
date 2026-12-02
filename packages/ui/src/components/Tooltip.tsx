@@ -18,7 +18,7 @@ export function Tooltip({ content, shortcut, children, side }: TooltipProps) {
 		<RadixTooltip.Root>
 			<RadixTooltip.Trigger asChild>{children}</RadixTooltip.Trigger>
 			<RadixTooltip.Portal>
-				<RadixTooltip.Content className={`tooltip ${tooltip}`} side={side} sideOffset={6}>
+				<RadixTooltip.Content className={tooltip} side={side} sideOffset={6}>
 					{content}
 					{shortcut && <Kbd>{shortcut}</Kbd>}
 				</RadixTooltip.Content>

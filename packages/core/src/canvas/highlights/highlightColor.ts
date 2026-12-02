@@ -1,5 +1,5 @@
 import { currentPreference, updatePreferences } from '../../lib/preferences'
-import type { PaletteColor } from '@shared/study/types'
+import type { PaletteColor } from '@margin/contract/study/types'
 
 export const DEFAULT_HIGHLIGHT_COLOR: PaletteColor = 'amber'
 

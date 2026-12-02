@@ -1,10 +1,10 @@
-import { Button, cx, Select } from '@margin/ui'
+import { Button, Select } from '@margin/ui'
 import { useRef, useState } from 'react'
 import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
-import { translationIdSchema, type TranslationId } from '@shared/bible/types'
-import { wordBindingMetadataSchema } from '@shared/study/types'
-import type { MappedPassage } from '@shared/ipc/contract'
+import { translationIdSchema, type TranslationId } from '@margin/contract/bible/types'
+import { wordBindingMetadataSchema } from '@margin/contract/study/types'
+import type { MappedPassage } from '@margin/contract/ipc/contract'
 import {
 	formatRange,
 	formatRanges,
@@ -86,11 +86,7 @@ export function TranslationControl({
 	}
 
 	return (
-		<div
-			className={cx(translationControl, 'translation-control')}
-			role="group"
-			aria-label="Translation"
-		>
+		<div className={translationControl} role="group" aria-label="Translation">
 			<div className={translationCurrent}>
 				<span>Translation</span>
 				<span className={translationValue}>{translationNames[current].short}</span>
@@ -114,7 +110,7 @@ export function TranslationControl({
 			</Select>
 			<Button
 				variant="bare"
-				className={cx(translationChange, 'translation-change')}
+				className={translationChange}
 				disabled={!!lockReason || busy}
 				aria-describedby={lockReason ? 'translation-lock' : undefined}
 				onClick={() => void change()}
@@ -122,12 +118,12 @@ export function TranslationControl({
 				{busy ? 'Changing…' : `Change to ${translationNames[target].short}`}
 			</Button>
 			{lockReason && (
-				<small id="translation-lock" className={cx(insertHint, 'insert-hint')}>
+				<small id="translation-lock" className={insertHint}>
 					{lockReason}
 				</small>
 			)}
 			{pending && (
-				<div className="translation-options" role="alert">
+				<div role="alert">
 					{pending.kind === 'confirmation-required' ? (
 						<p>
 							{translationNames[target].short} splits or combines these verses. Use{' '}

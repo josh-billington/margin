@@ -10,7 +10,6 @@ import { NOTE_DEFAULTS, usePreferences } from '../../../lib/preferences'
 import { revealShape } from '../../focus/actions'
 import { NOTE_INK_HEIGHT, NOTE_INK_INSET, NOTE_INK_WIDTH, noteInkHeight } from '../../ink/notePad'
 import { strokePath } from '../../ink/stroke'
-import { cx } from '@margin/ui'
 import { marginNote } from './NoteComponent.css'
 
 const NOTE_MEASURE = '14.5em'
@@ -93,7 +92,8 @@ export function NoteComponent({ shape, editor }: NoteComponentProps) {
 	return (
 		<HTMLContainer style={{ width: shape.props.w, height: shape.props.h, pointerEvents: 'all' }}>
 			<div
-				className={cx(marginNote, 'margin-note')}
+				className={marginNote}
+				data-testid="note"
 				style={{
 					width: shape.props.w,
 					height: shape.props.h,

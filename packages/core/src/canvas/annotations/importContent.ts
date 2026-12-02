@@ -1,6 +1,6 @@
-import { createId } from '@shared/ids'
-import { mergeImportedTags, referencedTagIds } from '@shared/study/tags'
-import type { Highlight, Tag } from '@shared/study/types'
+import { createId } from '@margin/contract/ids'
+import { mergeImportedTags, referencedTagIds } from '@margin/contract/study/tags'
+import type { Highlight, Tag } from '@margin/contract/study/types'
 import { remapHighlightIds } from './duplicate'
 
 interface PassageLike {

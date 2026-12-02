@@ -9,5 +9,5 @@ export interface SelectProps extends ComponentProps<'select'> {
 
 /** A pop-up button over the native `<select>`, with the app's chevron. Children are `<option>`s. */
 export function Select({ bare = false, className, ...props }: SelectProps) {
-	return <select className={cx(!bare && `field ${field}`, className) || undefined} {...props} />
+	return <select className={cx(!bare && field, className) || undefined} {...props} />
 }

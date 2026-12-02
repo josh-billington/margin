@@ -1,28 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { motionNow } from './dialogMotion'
-
-const STORAGE_KEY = 'margin.fluidPopoverMotion'
-const URL_FLAG = 'fluidPopovers'
-
-export function fluidPopoverMotion(): boolean {
-	try {
-		const flag = new URLSearchParams(window.location.search).get(URL_FLAG)
-		if (flag !== null) return flag === '1'
-		return window.localStorage.getItem(STORAGE_KEY) !== '0'
-	} catch {
-		return true
-	}
-}
-
-export function toggleFluidPopoverMotion(): boolean {
-	const next = !fluidPopoverMotion()
-	try {
-		window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0')
-	} catch {
-		// No storage (private window): the switch simply stays as it was.
-	}
-	return next
-}
 
 export const ENTER_SPRING = { dampingRatio: 0.82, response: 0.27 }
 export const FROM_SCALE = 0.94
@@ -117,7 +94,6 @@ export function usePopoverMotion({
 	close: () => void
 	freeze: () => void
 }) {
-	const [fluid] = useState(fluidPopoverMotion)
 	const element = useRef<HTMLElement | null>(null)
 	const running = useRef<Animation[]>([])
 	const leaving = useRef(false)
@@ -167,7 +143,7 @@ export function usePopoverMotion({
 
 	const requestClose = useCallback(() => {
 		const el = element.current
-		if (!fluid || !el || motionNow('instant') === 'instant') return latest.current.close()
+		if (!el || motionNow('instant') === 'instant') return latest.current.close()
 		if (leaving.current) return
 		leaving.current = true
 		latest.current.freeze()
@@ -200,13 +176,13 @@ export function usePopoverMotion({
 			},
 			() => undefined,
 		)
-	}, [fluid, replace])
+	}, [replace])
 
 	const shown = useRef({ request, target })
 	useEffect(() => {
 		const el = element.current
 		const before = shown.current
-		if (!fluid || !el || request === before.request) return
+		if (!el || request === before.request) return
 		shown.current = { request, target }
 		const wasLeaving = leaving.current
 		if (!wasLeaving && target === before.target) return
@@ -219,7 +195,7 @@ export function usePopoverMotion({
 			frame = requestAnimationFrame(() => enter(null))
 		})
 		return () => cancelAnimationFrame(frame)
-	}, [fluid, request, target, enter, replace])
+	}, [request, target, enter, replace])
 
 	const ref = useCallback((el: HTMLElement | null) => {
 		element.current = el
@@ -228,6 +204,6 @@ export function usePopoverMotion({
 	return {
 		requestClose,
 		/** Spread on the popover content. `onPlaced` is Radix Popper's, which Popover passes through. */
-		contentProps: fluid ? { ref, 'data-fluid': '', onPlaced } : {},
+		contentProps: { ref, 'data-fluid': '', onPlaced },
 	}
 }

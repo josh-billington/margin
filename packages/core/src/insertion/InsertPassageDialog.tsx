@@ -1,20 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import { toast } from '@margin/ui/toast'
 import type { Editor } from 'tldraw'
-import { books, normalizeBookAlias } from '@shared/bible/books'
-import { looksLikeReference } from '@shared/bible/reference'
-import { BIBLE_SEARCH_QUERY_LENGTH } from '@shared/bible/search'
-import type { BibleSearchHit } from '@shared/bible/search'
-import type { PassageRange, PassageText, TranslationId } from '@shared/bible/types'
-import { insertPassages } from '../canvas/tools/commands'
+import { books, normalizeBookAlias } from '@margin/contract/bible/books'
+import { looksLikeReference } from '@margin/contract/bible/reference'
+import { BIBLE_SEARCH_QUERY_LENGTH } from '@margin/contract/bible/search'
+import type { BibleSearchHit } from '@margin/contract/bible/search'
+import type { PassageRange, TranslationId } from '@margin/contract/bible/types'
 import { BibleSearchResults } from './BibleSearchResults'
-import type { SearchPick } from './BibleSearchResults'
 import { blockNoun, formatRanges, translationNames, translationOrder } from './labels'
 import { usePreview } from './usePreview'
 import type { PreviewState } from './usePreview'
 import { Button, cx, Dialog, Icon, Select, Spinner, TextField, VisuallyHidden } from '@margin/ui'
 import { useLingering } from '../lib/useLingering'
+import { useAddPassages } from './useAddPassages'
+import { useResultSelection } from './useResultSelection'
 import { useBibleSearch } from './useBibleSearch'
 import type { SearchList, SearchState } from './useBibleSearch'
 import {
@@ -46,7 +44,6 @@ interface Props {
 }
 
 const TYPING_HINT = 'Enter a book and chapter.'
-const PASSAGE_FETCH_BATCH = 8
 
 function PreviewBody({
 	state,
@@ -74,14 +71,18 @@ function PreviewBody({
 			)
 		case 'error':
 			if (!insist && state.error.code === 'INVALID_SYNTAX')
-				return <p className={cx(insertHint, 'insert-hint')}>{TYPING_HINT}</p>
+				return (
+					<p className={insertHint} data-testid="insert-hint">
+						{TYPING_HINT}
+					</p>
+				)
 			return (
 				<div role={insist ? 'alert' : undefined} aria-live={insist ? undefined : 'polite'}>
-					<p className={insist ? insertError : cx(insertHint, 'insert-hint')}>
+					<p className={insist ? insertError : insertHint} data-testid="insert-hint">
 						{state.error.message}
 					</p>
 					{state.error.candidates.length > 0 && (
-						<ul className={cx(insertCandidates, 'insert-candidates')} aria-label="Suggested books">
+						<ul className={insertCandidates} aria-label="Suggested books">
 							{state.error.candidates.map((candidate) => (
 								<li key={candidate}>
 									<Button variant="bare" onClick={() => onPick(candidate)}>
@@ -101,10 +102,14 @@ function PreviewBody({
 					: null
 			const showOther = other !== null && other !== formatRanges(preview.ranges)
 			return (
-				<div className={cx(insertPreview, 'insert-preview')} aria-live="polite">
+				<div className={insertPreview} data-testid="insert-preview" aria-live="polite">
 					<strong>{preview.label}</strong>
 					<span>{translationNames[preview.translation].long}</span>
-					{preview.notice && <p className={cx(insertNotice, 'insert-notice')}>{preview.notice}</p>}
+					{preview.notice && (
+						<p className={insertNotice} data-testid="insert-notice">
+							{preview.notice}
+						</p>
+					)}
 					{showOther && equivalent && (
 						<span className={insertEquivalent}>
 							{other} in {translationNames[equivalent.translation].short}
@@ -186,27 +191,11 @@ export function InsertPassageDialog({
 	onTranslationChange,
 }: Props) {
 	const [query, setQuery] = useState(initialQuery)
-	const [busy, setBusy] = useState(false)
-	const [capacityError, setCapacityError] = useState<string | null>(null)
-	const generation = useRef(0)
-	const inFlight = useRef(false)
-	useEffect(() => {
-		inFlight.current = false
-		setBusy(false)
-		setCapacityError(null)
-		return () => {
-			generation.current++
-			inFlight.current = false
-		}
-	}, [open, editor])
-	function changeOpen(next: boolean) {
-		if (!next) {
-			generation.current++
-			inFlight.current = false
-			setBusy(false)
-		}
-		onOpenChange(next)
-	}
+	const { busy, capacityError, setCapacityError, changeOpen, add } = useAddPassages({
+		editor,
+		open,
+		onOpenChange,
+	})
 	const [insist, setInsist] = useState(false)
 	useEffect(() => setInsist(false), [query, open])
 	const [wide, setWide] = useState(false)
@@ -246,108 +235,24 @@ export function InsertPassageDialog({
 				: undefined
 	const hits = list?.hits ?? []
 	const more = search.state.kind === 'ready' && search.state.list.next !== null
-	const [active, setActive] = useState(0)
-	const [selected, setSelected] = useState<ReadonlySet<number>>(new Set([0]))
-	const [marking, setMarking] = useState(false)
-	const anchor = useRef(0)
 	const listbox = useRef<HTMLDivElement>(null)
 	const input = useRef<HTMLInputElement>(null)
-	const follow = useRef<{ to: 'end' | 'next'; from: number; kind: 'select' | 'range' | 'move' }>(
-		null,
-	)
-	useEffect(() => {
-		setActive(0)
-		setSelected(new Set([0]))
-		setMarking(false)
-		setCapacityError(null)
-		anchor.current = 0
-		follow.current = null
-	}, [search.key])
+	useEffect(() => setCapacityError(null), [search.key])
+	const { active, selected, reveal, onKeyDown, onPick } = useResultSelection({
+		count: hits.length,
+		more,
+		loadMore: search.loadMore,
+		resetKey: search.key,
+		busy,
+		input,
+		onAdd: (only) => void confirm(only),
+		onPick: () => setCapacityError(null),
+	})
 	const chosenHits = [...selected]
 		.sort((left, right) => left - right)
 		.flatMap((index) => hits[index] ?? [])
 	const searchReady = search.state.kind === 'ready'
 	const searchSlow = useLingering(search.state.kind === 'loading' && !list, 300)
-
-	const [reveal, setReveal] = useState(0)
-	function moveTo(index: number) {
-		setActive(index)
-		setReveal((count) => count + 1)
-	}
-
-	function step(index: number, kind: 'select' | 'range' | 'move') {
-		if (kind === 'move') moveTo(index)
-		else pick({ index, kind })
-	}
-	useEffect(() => {
-		const pending = follow.current
-		if (!pending || busy) return
-		const last = hits.length - 1
-		if (pending.to === 'next') {
-			if (last <= pending.from) return
-			follow.current = null
-			return step(pending.from + 1, pending.kind)
-		}
-		if (last > pending.from) step(last, pending.kind)
-		pending.from = last
-		if (more) search.loadMore()
-		else follow.current = null
-	}, [hits.length])
-
-	function pick({ index, kind }: SearchPick) {
-		if (busy || !hits[index]) return
-		setCapacityError(null)
-		moveTo(index)
-		if (kind === 'add') return void confirm([index])
-		if (kind === 'range') {
-			const [first, last] = [Math.min(anchor.current, index), Math.max(anchor.current, index)]
-			setMarking(true)
-			return setSelected(new Set(Array.from({ length: last - first + 1 }, (_, i) => first + i)))
-		}
-		anchor.current = index
-		if (kind === 'select') {
-			setMarking(false)
-			return setSelected(new Set([index]))
-		}
-		const next = new Set(selected)
-		if (!marking) next.add(index)
-		else if (!next.delete(index)) next.add(index)
-		setMarking(true)
-		setSelected(next)
-	}
-
-	function onResultsKey(event: KeyboardEvent<HTMLDivElement>) {
-		if (busy || !hits.length) return
-		const last = hits.length - 1
-		const move: Record<string, number> = {
-			ArrowDown: Math.min(last, active + 1),
-			ArrowUp: active - 1,
-			Home: 0,
-			End: last,
-		}
-		const to = move[event.key]
-		follow.current = null
-		if (to !== undefined) {
-			event.preventDefault()
-			if (to < 0) return input.current?.focus()
-			const kind = marking && !event.shiftKey ? 'move' : event.shiftKey ? 'range' : 'select'
-			const ahead =
-				event.key === 'End' ? 'end' : event.key === 'ArrowDown' && active === last ? 'next' : null
-			if (ahead && more) {
-				follow.current = { to: ahead, from: last, kind }
-				search.loadMore()
-			}
-			step(to, kind)
-		} else if (event.key === ' ') {
-			event.preventDefault()
-			pick({ index: active, kind: 'toggle' })
-		} else if (event.key === 'Enter') {
-			event.preventDefault()
-			void confirm()
-		} else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
-			input.current?.focus()
-		}
-	}
 
 	async function confirm(only?: number[]) {
 		const searchHits = only ? only.flatMap((index) => hits[index] ?? []) : chosenHits
@@ -359,46 +264,7 @@ export function InsertPassageDialog({
 				: resolved && !(state.status === 'resolved' && state.stale)
 					? [{ translationId: resolved.translation, ranges: resolved.ranges }]
 					: []
-		if (!requests.length || !editor || busy || inFlight.current) return
-		const fits = () => {
-			const remaining = editor.options.maxShapesPerPage - editor.getCurrentPageShapeIds().size
-			if (requests.length <= remaining) return true
-			setCapacityError(
-				remaining <= 0
-					? 'This canvas is full. Remove something from it or open another study, then try again.'
-					: 'These verses won’t fit on this canvas. Select fewer verses or open another study.',
-			)
-			return false
-		}
-		if (!fits()) return
-		setCapacityError(null)
-		setBusy(true)
-		inFlight.current = true
-		const request = ++generation.current
-		try {
-			const passages: PassageText[] = []
-			for (let offset = 0; offset < requests.length; offset += PASSAGE_FETCH_BATCH) {
-				const batch = requests.slice(offset, offset + PASSAGE_FETCH_BATCH)
-				const results = await Promise.all(
-					batch.map((entry) => window.margin.bible.getPassage(entry)),
-				)
-				if (request !== generation.current) return
-				for (const result of results) {
-					if (!result.ok) return void toast.error(result.error.message)
-					passages.push(result.data)
-				}
-			}
-			if (!fits()) return
-			insertPassages(editor, passages)
-			changeOpen(false)
-		} catch {
-			if (request === generation.current) toast.error('Margin couldn’t load the verses. Try again.')
-		} finally {
-			if (request === generation.current) {
-				inFlight.current = false
-				setBusy(false)
-			}
-		}
+		await add(requests)
 	}
 
 	const adding = useLingering(busy)
@@ -426,7 +292,7 @@ export function InsertPassageDialog({
 			onOpenChange={changeOpen}
 			surface="command"
 			keyboard="instant"
-			className={cx(insertDialog, 'insert-dialog')}
+			className={insertDialog}
 			data-wide={wide}
 			title="Add verses"
 			titleProps={{ className: insertTitle }}
@@ -488,7 +354,7 @@ export function InsertPassageDialog({
 				</div>
 				<div className={insertFeedback}>
 					{mode === 'search' ? (
-						<div className={cx(searchStatus, 'search-status')}>
+						<div className={searchStatus}>
 							<p role="status">
 								{describeSearch({
 									state: search.state,
@@ -534,21 +400,18 @@ export function InsertPassageDialog({
 					reveal={reveal}
 					selected={selected}
 					translation={chosen ?? translation}
-					onPick={(value) => {
-						follow.current = null
-						pick(value)
-					}}
+					onPick={onPick}
 					onLoadMore={search.loadMore}
-					onKeyDown={onResultsKey}
+					onKeyDown={onKeyDown}
 				/>
 				{capacityError && (
 					<p className={insertError} role="alert">
 						{capacityError}
 					</p>
 				)}
-				<div className={cx(insertActions, 'insert-actions')}>
+				<div className={insertActions} data-testid="insert-actions">
 					<Button onClick={() => changeOpen(false)}>Cancel</Button>
-					<Button variant="primary" type="submit" disabled={!canAdd}>
+					<Button variant="primary" type="submit" disabled={!canAdd} data-testid="add-passage">
 						{addLabel}
 					</Button>
 				</div>

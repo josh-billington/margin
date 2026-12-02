@@ -1,3 +1,4 @@
+import { verseKey } from './refs'
 import { z } from 'zod'
 import { books } from './books'
 import { passageRangeSchema, translationIdSchema, verseRefSchema } from './types'
@@ -45,8 +46,6 @@ export function loadVersificationMap(
 	verifyVersificationMap(map, boundaries)
 	return map
 }
-
-export const verseKey = (ref: VerseRef) => `${ref.book}.${ref.chapter}.${ref.verse}`
 
 export function expandRanges(
 	ranges: readonly PassageRange[],

@@ -37,7 +37,7 @@ export function PopoverContent({ motion, className, ref, ...props }: PopoverCont
 			<RadixPopover.Content
 				{...motionProps}
 				ref={merged}
-				className={cx('margin-popover', popover, className)}
+				className={cx(popover, className)}
 				{...props}
 			/>
 		</RadixPopover.Portal>

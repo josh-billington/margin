@@ -1,7 +1,9 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { glassSurface } from '../styles/glass'
-import { fadeIn, fadeOut, popIn, popOut } from '../styles/keyframes.css'
+import { fadeIn, fadeOut } from '../styles/keyframes.css'
+import { popMotion } from '../styles/popMotion'
 import { vars } from '../styles/theme.css'
+import { checkRow } from './CheckRow.css'
 
 const instant = "&[data-motion='instant']"
 
@@ -31,13 +33,7 @@ const surface = style({
 	border: `1px solid ${vars.hairline}`,
 	boxShadow: `${vars.shadowDialog}, ${vars.edgeHighlight}`,
 	transformOrigin: 'center',
-	selectors: {
-		"&[data-state='open']": { animation: `${popIn} ${vars.durationSlow} ${vars.easeOut}` },
-		"&[data-state='closed']": {
-			animation: `${popOut} ${vars.durationFast} ${vars.easeOut} forwards`,
-		},
-		[instant]: { animation: 'none' },
-	},
+	...popMotion(vars.durationSlow, { [instant]: { animation: 'none' } }),
 })
 
 glassSurface(surface, 'dialog')
@@ -63,15 +59,7 @@ globalStyle(`${dialogPanel} h2`, {
 })
 globalStyle(`${dialogPanel} p`, { margin: 0, color: vars.textMuted })
 globalStyle(`${dialogPanel} label`, { display: 'grid', gap: vars.space3 })
-globalStyle(`${dialogPanel} label.check-row`, { display: 'flex' })
-globalStyle(`${dialogPanel} label.select-row`, {
-	display: 'flex',
-	alignItems: 'center',
-	justifyContent: 'space-between',
-	gap: vars.space5,
-})
-globalStyle('.select-row select', { flex: 'none', width: '168px' })
-globalStyle('.select-row small', { display: 'block', color: vars.textMuted, fontSize: vars.textXs })
+globalStyle(`${dialogPanel} ${checkRow}`, { display: 'flex' })
 
 export const dialogActions = style({
 	display: 'flex',

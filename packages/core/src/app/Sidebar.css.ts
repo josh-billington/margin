@@ -1,5 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { noHover, onTouch } from '../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 export const sidebar = style({
 	display: 'flex',
@@ -57,7 +59,7 @@ export const libraryStudyRow = style({
 	alignItems: 'center',
 	borderRadius: vars.radiusSm,
 })
-globalStyle(`${libraryStudyRow} .row-button`, {
+globalStyle(`${libraryStudyRow} ${uiClass.button('row')}`, {
 	overflow: 'hidden',
 	textOverflow: 'ellipsis',
 	whiteSpace: 'nowrap',
@@ -71,7 +73,7 @@ export const studyTitleInput = style({
 	width: '100%',
 	fontSize: vars.textMd,
 })
-globalStyle(`${libraryStudyRow}:is(:hover, :focus-within) .row-button`, {
+globalStyle(`${libraryStudyRow}:is(:hover, :focus-within) ${uiClass.button('row')}`, {
 	paddingRight: `calc(2 * ${vars.controlHSm} + ${vars.space1} + ${vars.space3})`,
 })
 export const rowActions = style({
@@ -88,3 +90,14 @@ globalStyle(
 		opacity: 1,
 	},
 )
+
+globalStyle(onTouch(`${libraryStudyRow} ${rowActions}`), {
+	'@media': { [noHover]: { opacity: 1 } },
+})
+globalStyle(onTouch(`${libraryStudyRow} ${uiClass.button('row')}`), {
+	'@media': {
+		[noHover]: {
+			paddingRight: 'calc(2 * var(--control-h-sm) + var(--space-1) + var(--space-3))',
+		},
+	},
+})

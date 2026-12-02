@@ -1,7 +1,7 @@
-import { tokenize } from '@shared/bible/tokenizer'
-import type { Token, VerseRef } from '@shared/bible/types'
-import { strongIdSchema } from '@shared/lexicon/types'
-import type { SourceSpan } from '@shared/lexicon/types'
+import { tokenize } from '@margin/contract/bible/tokenizer'
+import type { Token, VerseRef } from '@margin/contract/bible/types'
+import { strongIdSchema } from '@margin/contract/lexicon/types'
+import type { SourceSpan } from '@margin/contract/lexicon/types'
 import { usfmRuns } from '../import-bible/usfm'
 
 export function annotatedTokens(ref: VerseRef, source: string) {

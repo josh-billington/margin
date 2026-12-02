@@ -1,6 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
 import { settingsPanel } from './SettingsDialog.css'
+import { uiClass } from '@margin/ui/classes'
 
 export const setupPanel = style({
 	width: `min(${vars.sheetW}, calc(100% - 40px))`,
@@ -65,7 +66,7 @@ globalStyle(`${setupLocation}`, {
 	direction: 'rtl',
 	textAlign: 'left',
 })
-globalStyle(`${setupFolderControl} > .button`, {
+globalStyle(`${setupFolderControl} > ${uiClass.button('plain')}`, {
 	flexShrink: 0,
 })
 globalStyle(`${setupRow} > select`, {
@@ -76,6 +77,6 @@ export const setupFootnote = style({
 	padding: `0 ${vars.space6}`,
 	fontSize: vars.textSm,
 })
-globalStyle(`${setupPanel} > .dialog-actions`, {
+globalStyle(`${setupPanel} > ${uiClass.dialogActions}`, {
 	marginTop: vars.space2,
 })

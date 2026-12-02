@@ -8,8 +8,8 @@ import {
 	GLASS_OPACITY_ARGUMENT,
 	GLASS_SYSTEM_TINT_ARGUMENT,
 	PLATFORM_ARGUMENT,
-} from '@shared/ipc/contract'
-import type { Preferences } from '@shared/ipc/contract'
+} from '@margin/contract/ipc/contract'
+import type { Preferences } from '@margin/contract/ipc/contract'
 import { attachGlass, readSystemGlassTint, resolveGlassMode, resolveGlassOpacity } from './glass'
 import { resolvedAppearance, windowBackground } from './appearance'
 

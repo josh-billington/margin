@@ -1,5 +1,5 @@
-import { bookIdSchema } from '@shared/bible/types'
-import type { TranslationId } from '@shared/bible/types'
+import { bookIdSchema } from '@margin/contract/bible/types'
+import type { TranslationId } from '@margin/contract/bible/types'
 import { formatScriptureCopy } from './copy'
 import type { CopiedWord } from './copy'
 import { translationNames } from './labels'

@@ -1,9 +1,9 @@
-import { UserFacingError } from '@shared/errors'
+import { UserFacingError } from '@margin/contract/errors'
 import { afterEach, expect, it, vi } from 'vitest'
 import { access, mkdtemp, readdir, rm, mkdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { ipcContract } from '@shared/ipc/contract'
+import { ipcContract } from '@margin/contract/ipc/contract'
 
 const electron = vi.hoisted(() => ({
 	handlers: new Map<string, (event: unknown, payload?: unknown) => Promise<unknown>>(),

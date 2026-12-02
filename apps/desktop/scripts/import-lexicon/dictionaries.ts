@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lexiconEntrySchema, strongIdSchema } from '@shared/lexicon/types'
+import { lexiconEntrySchema, strongIdSchema } from '@margin/contract/lexicon/types'
 
 const rawEntry = z.object({
 	lemma: z.string(),

@@ -13,7 +13,7 @@ import { useRef } from 'react'
 import type { Editor } from 'tldraw'
 import { captureTextSelection } from '../../highlights/tagging'
 import { activeVerse, focusPassage, focusVerse, pullOutVerse } from '../../focus/actions'
-import { verseKey } from '../../highlights/ranges'
+import { verseKey } from '@margin/contract/bible/refs'
 import { blockNoun, blockTitle } from '../../../insertion/labels'
 import type { PassageShape } from '../types'
 
@@ -40,7 +40,6 @@ export function PassageActions({
 	return (
 		<Menu>
 			<MenuTrigger
-				className="passage-menu-trigger"
 				aria-label={`Actions for ${title}`}
 				onPointerDown={(e) => {
 					captureTextSelection(editor)

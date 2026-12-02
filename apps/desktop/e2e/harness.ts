@@ -70,8 +70,6 @@ const glassFlag = (extraEnv: Record<string, string>) =>
 
 function withUrlFlags(url: string, extraEnv: Record<string, string>) {
 	const flags = new URLSearchParams()
-	const fluid = extraEnv.MARGIN_E2E_FLUID_POPOVERS ?? process.env.MARGIN_E2E_FLUID_POPOVERS
-	if (fluid === '1' || fluid === '0') flags.set('fluidPopovers', fluid)
 	const glass = glassFlag(extraEnv)
 	if (glass) flags.set('glass', glass)
 	return flags.size ? `${url}?${flags}` : url
@@ -136,7 +134,7 @@ export async function readStudy(path: string) {
 }
 
 export const saved = (page: Page) =>
-	expect(page.locator('.save-indicator[data-state="saved"]')).toHaveText('Saved')
+	expect(page.locator('[data-testid="save-indicator"][data-state="saved"]')).toHaveText('Saved')
 
 export async function addAmos(page: Page) {
 	await page.getByRole('button', { name: 'Add verses' }).first().click()
@@ -147,11 +145,11 @@ export async function addAmos(page: Page) {
 	await page.keyboard.press('Enter')
 	await expect(page.getByRole('dialog', { name: 'Add verses' })).toBeHidden()
 	await page.waitForSelector('[data-word]')
-	await expect(page.locator('.passage-block[data-arrival="pending"]')).toHaveCount(0)
+	await expect(page.locator('[data-testid="passage-block"][data-arrival="pending"]')).toHaveCount(0)
 }
 
 export async function selectWords(page: Page, extend: number) {
-	await page.locator('.passage-text').focus()
+	await page.getByTestId('passage-text').focus()
 	await page.keyboard.press('ArrowRight')
 	await page.keyboard.press('ArrowRight')
 	for (let i = 0; i < extend; i++) await page.keyboard.press('Shift+ArrowRight')

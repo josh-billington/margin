@@ -1,5 +1,5 @@
 import type { Editor } from 'tldraw'
-import { wordBindingMetadataSchema } from '@shared/study/types'
+import { wordBindingMetadataSchema } from '@margin/contract/study/types'
 import type { DimModel } from './dimming'
 
 export function dimModel(editor: Editor): DimModel {

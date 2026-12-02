@@ -20,7 +20,7 @@ import type {
 	TLHandleDragInfo,
 	VecLike,
 } from 'tldraw'
-import { wordBindingMetadataSchema } from '@shared/study/types'
+import { wordBindingMetadataSchema } from '@margin/contract/study/types'
 import { HEAD_LENGTH } from './terminals'
 import { outwardWordBend, wordAnchorForElement, wordAtScreenPoint } from './words'
 

@@ -2,6 +2,7 @@ import { createShapeId } from 'tldraw'
 import type { Editor, TLEventInfo } from 'tldraw'
 import { newNoteProps } from '../shapes/note/newNote'
 import { focusPassage } from '../focus/actions'
+import { passageHeader } from '../shapes/passage/PassageComponent.css'
 
 function noteAt(editor: Editor, target: EventTarget | null, client: { x: number; y: number }) {
 	if (
@@ -46,7 +47,7 @@ export function installTouchRoutes(editor: Editor) {
 		if (info.type !== 'click' || info.name !== 'double_click' || info.phase !== 'up') return
 		if (last.pointerType === 'mouse' || info.shiftKey || info.ctrlKey) return
 		const element = last.target instanceof Element ? last.target : null
-		const header = element?.closest('.passage-header')
+		const header = element?.closest(`.${passageHeader}`)
 		const passageId = header?.closest<HTMLElement>('[data-shape-id]')?.dataset.shapeId
 		if (header && passageId && !element?.closest('button, [role="menu"]'))
 			focusPassage(editor, passageId)

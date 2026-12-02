@@ -10,10 +10,10 @@ import type { NoteFontChoice } from '../lib/preferences'
 import { platform } from '../lib/platform'
 import { Button, CheckRow, Dialog, DialogActions, DialogClose, Select, Slider } from '@margin/ui'
 import { translationNames, translationOrder, wholeBibleTranslations } from '../insertion/labels'
-import { translationIdSchema } from '@shared/bible/types'
-import { appearanceSchema } from '@shared/ipc/contract'
+import { translationIdSchema } from '@margin/contract/bible/types'
+import { appearanceSchema } from '@margin/contract/ipc/contract'
 import { previewGlassTint, useGlassMode, useSystemGlassTint } from './glass'
-import { settingsPanel } from './SettingsDialog.css'
+import { selectRow, settingsPanel } from './SettingsDialog.css'
 
 const reducedTransparency = matchMedia('(prefers-reduced-transparency: reduce)')
 const subscribeTransparency = (listener: () => void) => {
@@ -78,7 +78,7 @@ export function SettingsDialog({
 				panel.current?.focus()
 			}}
 		>
-			<label className="select-row">
+			<label className={selectRow}>
 				<span>Default translation</span>
 				<Select
 					value={prefs?.defaultTranslation ?? 'kjv'}
@@ -94,7 +94,7 @@ export function SettingsDialog({
 					))}
 				</Select>
 			</label>
-			<label className="select-row">
+			<label className={selectRow}>
 				<span>Old Testament translation</span>
 				<Select
 					value={prefs?.oldTestamentTranslation ?? 'kjv'}
@@ -110,7 +110,7 @@ export function SettingsDialog({
 					))}
 				</Select>
 			</label>
-			<label className="select-row">
+			<label className={selectRow}>
 				<span>Appearance</span>
 				<Select
 					value={prefs?.appearance ?? 'system'}
@@ -122,7 +122,7 @@ export function SettingsDialog({
 					<option value="dark">Dark</option>
 				</Select>
 			</label>
-			<label className="select-row">
+			<label className={selectRow}>
 				<span>Note font</span>
 				<Select
 					value={noteFont}
@@ -148,7 +148,7 @@ export function SettingsDialog({
 				/>
 			)}
 			{platform.kind === 'mac' && (
-				<label className="select-row">
+				<label className={selectRow}>
 					<span>Transparency</span>
 					<Select
 						value={tintPreference === 'system' ? 'system' : 'custom'}

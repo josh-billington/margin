@@ -1,6 +1,6 @@
 import type { TLShapeId } from 'tldraw'
-import type { InkStroke, WordTarget } from '@shared/study/types'
-import { wordKey } from '../highlights/ranges'
+import type { InkStroke, WordTarget } from '@margin/contract/study/types'
+import { wordKey } from '@margin/contract/bible/refs'
 
 const CLOSE_ENDPOINTS_PX = 6
 const CLOSE_ENDPOINTS_RATIO = 0.2

@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mkdtemp, readFile, writeFile, readdir, rm, mkdir } from 'node:fs/promises'
 import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Library, type LibraryEvent } from './library'
+import { Library, type LibraryEvent } from './testing'
 import { atomicWrite } from './atomic'
-import { migrateStudy, UnsupportedStudyVersion } from '@shared/study/migrations'
-import { studyFingerprint } from '@shared/study/fingerprint'
+import { migrateStudy, UnsupportedStudyVersion } from '@margin/contract/study/migrations'
+import { studyFingerprint } from '@margin/contract/study/fingerprint'
 
 const document = {
 	store: {

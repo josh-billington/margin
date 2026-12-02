@@ -35,9 +35,9 @@ test('M0: highlight + word-bound arrow survive close and relaunch', async () => 
 		await page.mouse.down()
 		await page.mouse.move(to.x + 30, to.y - 20, { steps: 10 })
 		await page.mouse.move(to.x, to.y, { steps: 5 })
-		await expect(page.locator('.word-anchor-preview')).toHaveCount(1)
+		await expect(page.locator('[data-word-anchor-preview]')).toHaveCount(1)
 		await page.mouse.up()
-		await expect(page.locator('.word-anchor-preview')).toHaveCount(0)
+		await expect(page.locator('[data-word-anchor-preview]')).toHaveCount(0)
 		await saved(page)
 		await closeApp(app)
 

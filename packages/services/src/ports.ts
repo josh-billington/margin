@@ -15,6 +15,17 @@ export interface Database {
 export type Corpus = 'bible' | 'lexicon'
 export type OpenDatabase = (corpus: Corpus) => Promise<Database>
 export type FileErrorKind = 'missing' | 'exists' | 'denied' | 'readOnly' | 'full'
+const ERRNO_KINDS = new Map<string, FileErrorKind>([
+	['ENOENT', 'missing'],
+	['EEXIST', 'exists'],
+	['EACCES', 'denied'],
+	['EPERM', 'denied'],
+	['EROFS', 'readOnly'],
+	['ENOSPC', 'full'],
+])
+/** The FileError kind a POSIX error code stands for, or null for codes Margin doesn't name. */
+export const fileErrorKind = (code: string | undefined): FileErrorKind | null =>
+	(code !== undefined && ERRNO_KINDS.get(code)) || null
 export class FileError extends Error {
 	constructor(
 		readonly kind: FileErrorKind,

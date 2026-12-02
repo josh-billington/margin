@@ -1,4 +1,4 @@
-import { Button, cx, Icon, IconButton, TextField } from '@margin/ui'
+import { Button, Icon, IconButton, TextField } from '@margin/ui'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { openStudy, renameStudy, useStudySession } from '../study/session'
@@ -88,7 +88,7 @@ export function RenameStudy({
 					}}
 				/>
 			)}
-			<span className={cx(rowActions, 'row-actions')} hidden={editing}>
+			<span className={rowActions} hidden={editing}>
 				<IconButton
 					row
 					disabled={disabled}

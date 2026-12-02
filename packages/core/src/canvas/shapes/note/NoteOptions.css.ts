@@ -1,5 +1,6 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { coarse, noHover, onTouch } from '../../../styles/scale'
 
 export const noteOptionsTrigger = style({
 	position: 'absolute',
@@ -33,4 +34,18 @@ globalStyle(`${noteOptionsTrigger}:hover:where(:not([data-state='open']))`, {
 globalStyle(`${noteOptionsTrigger}[data-state='open']`, {
 	background: vars.pressed,
 	color: vars.ink,
+})
+
+globalStyle(onTouch(noteOptionsTrigger), { '@media': { [coarse]: { position: 'relative' } } })
+globalStyle(onTouch(`${noteOptionsTrigger}::before`), {
+	'@media': {
+		[coarse]: {
+			content: "''",
+			position: 'absolute',
+			inset: 'min(0px, calc(50% - var(--touch-target) / 2))',
+		},
+	},
+})
+globalStyle(onTouch(`${noteOptionsTrigger}:active`), {
+	'@media': { [noHover]: { background: 'var(--pressed)' } },
 })

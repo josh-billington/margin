@@ -5,6 +5,7 @@ import { useUiStore } from './uiStore'
 import { Command, Dialog, handOff, Icon, Kbd } from '@margin/ui'
 import type { IconName } from '@margin/ui'
 import { platform } from '../lib/platform'
+import { commandSearch } from './CommandPalette.css'
 
 interface CommandPaletteProps {
 	open: boolean
@@ -30,7 +31,6 @@ const icons: Record<Exclude<CommandId, 'palette.toggle'>, IconName> = {
 	'appearance.system': 'sun-moon',
 	'appearance.light': 'sun',
 	'appearance.dark': 'moon',
-	'dev.fluidPopoverMotion': 'spline',
 }
 const paletteCommands = commands.filter(
 	(command) =>
@@ -75,7 +75,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 			}}
 		>
 			<Command label="Commands">
-				<div className="command-search">
+				<div className={commandSearch}>
 					<Icon name="search" size="md" aria-hidden="true" />
 					<Command.Input
 						value={search}

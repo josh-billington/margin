@@ -1,5 +1,5 @@
-import { createId } from '@shared/ids'
-import type { Highlight, NoteProps } from '@shared/study/types'
+import { createId } from '@margin/contract/ids'
+import type { Highlight, NoteProps } from '@margin/contract/study/types'
 
 export const remapHighlightIds = (
 	highlights: readonly Highlight[],

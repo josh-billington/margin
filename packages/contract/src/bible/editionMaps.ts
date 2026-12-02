@@ -1,7 +1,8 @@
 import { z } from 'zod'
 import { translationIdSchema, verseRefSchema } from './types'
 import type { TextEdition, TranslationId, VerseRef } from './types'
-import { refKeySchema, verseKey } from './versification'
+import { refKeySchema } from './versification'
+import { verseKey } from './refs'
 import type { VersificationMap } from './versification'
 
 export const editionMapsSchema = z.object({

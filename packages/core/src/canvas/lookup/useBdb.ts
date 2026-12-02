@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { BdbEntry } from '@shared/lexicon/bdb'
+import type { BdbEntry } from '@margin/contract/lexicon/bdb'
 
 type BdbResult = { kind: 'loaded'; id: string; entries: BdbEntry[] } | { kind: 'error'; id: string }
 

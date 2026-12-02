@@ -9,8 +9,8 @@ import {
 	Vec,
 } from 'tldraw'
 import type { BindingOnShapeIsolateOptions, Editor, TLShape } from 'tldraw'
-import { inkBindingPropsSchema, inkShapePropsSchema } from '@shared/study/types'
-import type { InkStroke } from '@shared/study/types'
+import { inkBindingPropsSchema, inkShapePropsSchema } from '@margin/contract/study/types'
+import type { InkStroke } from '@margin/contract/study/types'
 import { validator } from '../shapes/types'
 import { HEAD_LENGTH } from '../bindings/terminals'
 import { fitStroke, INK_SIZE, strokeApproach, strokePath } from './stroke'

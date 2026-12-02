@@ -1,6 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import type { GlobalStyleRule } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { uiClass } from '@margin/ui/classes'
 
 /** Electron's `-webkit-app-region` (a window drag area or not), which csstype doesn't know. */
 const appRegion = (region: 'drag' | 'no-drag') => ({ WebkitAppRegion: region }) as GlobalStyleRule
@@ -80,6 +81,6 @@ export const titleActions = style({
 	justifyContent: 'flex-end',
 	gap: vars.space2,
 })
-globalStyle(`${titleBar} .icon-button`, {
+globalStyle(`${titleBar} ${uiClass.button('icon')}`, {
 	color: vars.textMuted,
 })

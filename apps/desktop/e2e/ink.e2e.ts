@@ -132,7 +132,7 @@ test('iPad infers Pencil and finger ink, undoes one stroke, and reopens it on Ma
 			await expect(text).toBeFocused()
 			await text.fill('Observation')
 			await text.press('Escape')
-			const note = await box(page.locator('.margin-note'))
+			const note = await box(page.getByTestId('note'))
 			const start = { x: note.x + 10, y: note.y + 20 }
 			await penStroke({
 				cdp,

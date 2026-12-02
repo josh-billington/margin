@@ -1,13 +1,11 @@
 import { Button, cx, Spinner } from '@margin/ui'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, RefObject } from 'react'
-import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
-import type { Range } from '@tanstack/react-virtual'
-import { books } from '@shared/bible/books'
-import type { BibleSearchHit } from '@shared/bible/search'
-import type { BookId, TranslationId } from '@shared/bible/types'
+import type { BibleSearchHit } from '@margin/contract/bible/search'
+import type { BookId, TranslationId } from '@margin/contract/bible/types'
 import { formatRange, translationNames } from './labels'
 import type { SearchList } from './useBibleSearch'
+import { useSearchVirtualizer } from './useSearchVirtualizer'
 import {
 	searchEnd,
 	searchGroupHeading,
@@ -19,6 +17,7 @@ import {
 	searchRows,
 	searchSection,
 } from './InsertPassageDialog.css'
+import { bookById } from '@margin/contract/bible/refs'
 
 function VerseSnippet({ text, matches }: BibleSearchHit) {
 	let offset = 0
@@ -44,9 +43,8 @@ export const searchOptionId = (index: number) => `search-hit-${index}`
 export type SearchPick = { index: number; kind: 'select' | 'toggle' | 'range' | 'add' }
 
 const PREFETCH_ROWS = 50
-const OVERSCAN = 8
 
-type Row =
+export type Row =
 	| { kind: 'heading'; book: BookId; total: number; last: number }
 	| { kind: 'hit'; hit: number; heading: number }
 	| { kind: 'end' }
@@ -80,59 +78,13 @@ function flatten(
 	return { rows, rowOfHit }
 }
 
-const bookNames = new Map(books.map(({ id, name }) => [id, name]))
-
 function Heading({ book, total }: { book: BookId; total: number }) {
 	return (
 		<>
-			{bookNames.get(book)}
+			{bookById(book)?.name}
 			<span>{total.toLocaleString()}</span>
 		</>
 	)
-}
-
-interface Metrics {
-	charWidth: number
-	lineHeight: number
-	padding: number
-	minHeight: number
-	lineWidth: number
-	heading: number
-}
-const fallbackMetrics: Metrics = {
-	charWidth: 6.4,
-	lineHeight: 19,
-	padding: 8,
-	minHeight: 0,
-	lineWidth: 360,
-	heading: 30,
-}
-const SAMPLE =
-	'And God said, Let there be light: and there was light. For God so loved the world, that he gave'
-
-let measuringCanvas: HTMLCanvasElement | undefined
-function readMetrics(scroller: HTMLElement): Metrics | undefined {
-	const row = scroller.querySelector<HTMLElement>('.search-hit')
-	const text = row?.querySelector<HTMLElement>('.search-hit-text')
-	if (!row || !text) return
-	const style = getComputedStyle(row)
-	const textStyle = getComputedStyle(text)
-	const fontSize = parseFloat(textStyle.fontSize)
-	measuringCanvas ??= document.createElement('canvas')
-	const context = measuringCanvas.getContext('2d')
-	if (context)
-		context.font = `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`
-	const heading = scroller.querySelector<HTMLElement>('.search-row.search-group-heading')
-	const lineHeight = parseFloat(style.lineHeight)
-	return {
-		charWidth: context ? context.measureText(SAMPLE).width / SAMPLE.length : fontSize * 0.5,
-		lineHeight: Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.45,
-		padding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
-		minHeight: parseFloat(style.minHeight) || 0,
-		lineWidth:
-			(row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) * 0.94,
-		heading: heading?.offsetHeight || fallbackMetrics.heading,
-	}
 }
 
 interface HitRowProps {
@@ -170,7 +122,8 @@ const HitRow = memo(function HitRow({
 			aria-setsize={setSize}
 			aria-posinset={index + 1}
 			data-active={active}
-			className={cx(searchRow, 'search-row', searchHit, 'search-hit')}
+			className={cx(searchRow, searchHit)}
+			data-row="hit"
 			style={{ transform: `translateY(${start}px)` }}
 			onMouseDown={(event) => event.preventDefault()}
 			onClick={(event) =>
@@ -181,11 +134,11 @@ const HitRow = memo(function HitRow({
 			}
 			onDoubleClick={() => onPick({ index, kind: 'add' })}
 		>
-			<span className={cx(searchHitRef, 'search-hit-ref')}>
+			<span className={searchHitRef} data-testid="search-hit-ref">
 				{formatRange({ start: hit.ref, end: hit.ref })}
 				{translation && <span> · {translation}</span>}
 			</span>{' '}
-			<span className={cx(searchHitText, 'search-hit-text')}>
+			<span className={searchHitText}>
 				<VerseSnippet {...hit} />
 			</span>
 		</div>
@@ -227,109 +180,10 @@ function SearchRows({
 	useLayoutEffect(() => {
 		scroller.current?.scrollTo({ top: 0 })
 	}, [scroller])
-	const metrics = useRef(fallbackMetrics)
 	const activeRow = rowOfHit[active] ?? -1
-	// The active option is always rendered, so aria-activedescendant names an element that exists.
-	const rangeExtractor = useCallback(
-		(range: Range) => {
-			const indexes = defaultRangeExtractor(range)
-			if (activeRow < 0 || activeRow >= range.count || indexes.includes(activeRow)) return indexes
-			return [...indexes, activeRow].sort((left, right) => left - right)
-		},
-		[activeRow],
-	)
-	const estimateSize = useCallback(
-		(index: number) => {
-			const row = rows[index]
-			const { charWidth, lineHeight, padding, minHeight, lineWidth, heading } = metrics.current
-			if (row?.kind === 'heading') return heading
-			if (row?.kind !== 'hit') return Math.max(minHeight, lineHeight + padding)
-			const hit = hits[row.hit]
-			const chars = (hit?.text.length ?? 0) + 14
-			const lines = Math.max(1, Math.ceil((chars * charWidth) / Math.max(lineWidth, 1)))
-			return Math.max(minHeight, Math.round(lines * lineHeight + padding))
-		},
-		[rows, hits],
-	)
-	const getItemKey = useCallback(
-		(index: number) => {
-			const row = rows[index]
-			return row?.kind === 'heading' ? `book:${row.book}` : row?.kind === 'hit' ? row.hit : 'end'
-		},
-		[rows],
-	)
-	const virtualizer = useVirtualizer({
-		count: rows.length,
-		getScrollElement: () => scroller.current,
-		estimateSize,
-		overscan: OVERSCAN,
-		rangeExtractor,
-		initialOffset: 0,
-		scrollPaddingStart: metrics.current.heading,
-		getItemKey,
-	})
+	const virtualizer = useSearchVirtualizer({ rows, hits, scroller, activeRow, reveal })
 	const items = virtualizer.getVirtualItems()
 	const measurements = virtualizer.measurementsCache
-
-	const recalibrate = useCallback(() => {
-		const element = scroller.current
-		const next = element && readMetrics(element)
-		if (!element || !next) return
-		const previous = metrics.current
-		metrics.current = next
-		if (
-			Math.abs(next.lineWidth - previous.lineWidth) < 1 &&
-			Math.abs(next.charWidth - previous.charWidth) < 0.05 &&
-			next.lineHeight === previous.lineHeight
-		)
-			return
-		const offset = element.scrollTop
-		const anchor = virtualizer.getVirtualItemForOffset(offset)
-		virtualizer.measure()
-		virtualizer.getVirtualItems()
-		// Written directly: measureElement skips rows while the list counts as scrolling, which a
-		// zoom's scroll event makes it, and those rows would settle a frame later, unanchored.
-		virtualizer.elementsCache.forEach((node) => {
-			if (node.isConnected)
-				virtualizer.resizeItem(
-					virtualizer.indexFromElement(node),
-					node.getBoundingClientRect().height,
-				)
-		})
-		if (!anchor || offset === 0) return
-		virtualizer.getVirtualItems()
-		const moved = virtualizer.measurementsCache[anchor.index]
-		if (moved) virtualizer.scrollToOffset(moved.start + Math.min(offset - anchor.start, moved.size))
-	}, [scroller, virtualizer])
-
-	const hasItems = items.length > 0
-	useLayoutEffect(() => {
-		if (hasItems) recalibrate()
-	}, [hasItems, recalibrate])
-	useEffect(() => {
-		const element = scroller.current
-		if (!element) return
-		let width = element.clientWidth
-		let timer: ReturnType<typeof setTimeout> | undefined
-		const observer = new ResizeObserver(() => {
-			if (Math.abs(element.clientWidth - width) < 1) return
-			width = element.clientWidth
-			clearTimeout(timer)
-			timer = setTimeout(recalibrate, 120)
-		})
-		observer.observe(element)
-		return () => {
-			observer.disconnect()
-			clearTimeout(timer)
-		}
-	}, [scroller, recalibrate])
-
-	const revealed = useRef(reveal)
-	useEffect(() => {
-		if (reveal === revealed.current) return
-		revealed.current = reveal
-		if (activeRow >= 0) virtualizer.scrollToIndex(activeRow, { align: 'auto' })
-	}, [reveal, activeRow, virtualizer])
 
 	const loadMore = useLatest(onLoadMore)
 	const end = virtualizer.range?.endIndex ?? -1
@@ -381,7 +235,8 @@ function SearchRows({
 							key={item.key}
 							ref={virtualizer.measureElement}
 							data-index={item.index}
-							className={cx(searchRow, 'search-row', searchGroupHeading, 'search-group-heading')}
+							className={cx(searchRow, searchGroupHeading)}
+							data-row="heading"
 							data-placeholder=""
 							role="presentation"
 							aria-hidden="true"
@@ -395,7 +250,8 @@ function SearchRows({
 						key={item.key}
 						ref={virtualizer.measureElement}
 						data-index={item.index}
-						className={cx(searchRow, 'search-row', searchEnd)}
+						className={cx(searchRow, searchEnd)}
+						data-row="end"
 						role="none"
 						style={{ transform: `translateY(${item.start}px)` }}
 					>
@@ -429,10 +285,7 @@ function SearchRows({
 						aria-hidden="true"
 						style={{ top: top.start, height: bottom.end - top.start }}
 					>
-						<div
-							className={cx(searchGroupHeading, 'search-group-heading')}
-							onMouseDown={(event) => event.preventDefault()}
-						>
+						<div className={searchGroupHeading} onMouseDown={(event) => event.preventDefault()}>
 							<Heading book={row.book} total={row.total} />
 						</div>
 					</div>

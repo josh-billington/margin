@@ -3,11 +3,14 @@
 	"version": "0.9.0-beta.2",
 	"private": true,
 	"type": "module",
+	"exports": {
+		"./main": "./src/main.tsx",
+		"./*": "./src/*.ts"
+	},
 	"scripts": {
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
-		"@floating-ui/dom": "1.8.0",
 		"@fontsource/gochi-hand": "5.3.0",
 		"@margin/contract": "workspace:*",
 		"@margin/ui": "workspace:*",

@@ -2,7 +2,6 @@ import {
 	Button,
 	ColorChoices,
 	ConfirmDialog,
-	cx,
 	Icon,
 	IconButton,
 	Popover,
@@ -12,13 +11,13 @@ import {
 	Swatch,
 	TextField,
 } from '@margin/ui'
-import { paletteColorSchema } from '@shared/study/types'
+import { paletteColorSchema } from '@margin/contract/study/types'
 import { useEffect, useState } from 'react'
 import { useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
-import type { Tag } from '@shared/study/types'
-import { countHighlightRanges } from '@shared/study/tags'
+import type { Tag } from '@margin/contract/study/types'
+import { countHighlightRanges } from '@margin/contract/study/tags'
 import { pageTags } from '../canvas/highlights/TagPopover'
 import {
 	addStarterTags,
@@ -36,7 +35,17 @@ import {
 } from '../canvas/tags/tagFocus'
 import { NewTagForm } from './NewTagForm'
 import { sectionHeading } from './Sidebar.css'
-import { tagCount, tagList, tagName, tagNav, tagPick, tagRow } from './TagsSection.css'
+import {
+	dangerItem,
+	rowAction,
+	tagCount,
+	tagList,
+	tagName,
+	tagNav,
+	tagPick,
+	tagRow,
+} from './TagsSection.css'
+import { colorPopover } from '../canvas/popoverContent.css'
 
 function EditTag({
 	editor,
@@ -57,7 +66,7 @@ function EditTag({
 					<Icon name="pencil" size="sm" aria-hidden="true" />
 				</IconButton>
 			</PopoverTrigger>
-			<PopoverContent aria-label={`Edit tag ${tag.name}`}>
+			<PopoverContent className={colorPopover} aria-label={`Edit tag ${tag.name}`}>
 				<form
 					onSubmit={(e) => {
 						e.preventDefault()
@@ -81,7 +90,7 @@ function EditTag({
 					value={tag.color}
 					onChange={(color) => updateTag(editor, tag.id, { color })}
 				/>
-				<Button variant="menu" className="menu-button-danger" onClick={onDelete}>
+				<Button variant="menu" className={dangerItem} onClick={onDelete}>
 					{count ? 'Delete tag…' : 'Delete tag'}
 				</Button>
 			</PopoverContent>
@@ -187,7 +196,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 								<Icon name="plus" size="md" aria-hidden="true" />
 							</IconButton>
 						</PopoverTrigger>
-						<PopoverContent align="start" aria-label="New tag">
+						<PopoverContent className={colorPopover} align="start" aria-label="New tag">
 							<NewTagForm
 								layout="stacked"
 								submitLabel="Create tag"
@@ -202,7 +211,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 			</div>
 			<ul className={tagList}>
 				{tags.map((tag) => (
-					<li key={tag.id} className={cx(tagRow, 'tag-row')} aria-current={selected === tag.id}>
+					<li key={tag.id} className={tagRow} aria-current={selected === tag.id}>
 						<Button
 							variant="row"
 							className={tagPick}
@@ -259,7 +268,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 					{tags.length === 0 && (
 						<Button
 							variant="row"
-							className="row-action"
+							className={rowAction}
 							onClick={() => {
 								const added = addStarterTags(editor)
 								toast.info(

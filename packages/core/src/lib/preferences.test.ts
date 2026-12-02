@@ -3,7 +3,7 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { toast } from '@margin/ui/toast'
-import type { Preferences } from '@shared/ipc/contract'
+import type { Preferences } from '@margin/contract/ipc/contract'
 import type { NoteFontChoice } from './preferences'
 
 vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
