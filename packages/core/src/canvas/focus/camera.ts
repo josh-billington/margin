@@ -1,3 +1,5 @@
+import { scriptureFontPx } from '../shapes/passage/scripture'
+
 /** Pure camera math for focus mode (SPEC §5.1). tldraw convention: screen = (page + camera) * z. */
 export interface Box {
 	x: number
@@ -17,16 +19,15 @@ export interface Camera {
 
 export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 4
-export const BASE_SCRIPTURE_PX = 28
 export const MIN_READABLE_PX = 22
 export const FOCUS_MARGIN = 48
 export const CAMERA_MS = 280
 
 export const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value))
 export const effectiveScripturePx = (fontScale: number, zoom: number) =>
-	BASE_SCRIPTURE_PX * fontScale * zoom
+	scriptureFontPx(fontScale) * zoom
 export const minReadableZoom = (fontScale: number) =>
-	clamp(MIN_READABLE_PX / (BASE_SCRIPTURE_PX * fontScale), MIN_ZOOM, MAX_ZOOM)
+	clamp(MIN_READABLE_PX / scriptureFontPx(fontScale), MIN_ZOOM, MAX_ZOOM)
 
 export const centerOn = (
 	viewport: Viewport,

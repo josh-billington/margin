@@ -1,6 +1,6 @@
-import { books } from '@margin/contract/bible/books'
+import { formatRange, formatRanges, formatVerse } from '@margin/contract/bible/labels'
 import { translationNames } from '@margin/contract/bible/translationNames'
-import type { PassageRange, Token, Verse, VerseRef } from '@margin/contract/bible/types'
+import type { Token, Verse, VerseRef } from '@margin/contract/bible/types'
 import type { WordTarget } from '@margin/contract/study/types'
 import type {
 	Attachment,
@@ -17,20 +17,10 @@ type Passage = Study['passages'][number]
 type Binding = Study['bindings'][number]
 type Point = Pick<Study['positions'][number], 'x' | 'y'>
 
-const bookName = (ref: VerseRef) => books.find((book) => book.id === ref.book)?.name ?? ref.book
-const verseNumber = (ref: VerseRef) => `${ref.chapter}:${ref.verse}`
-const verseReference = (ref: VerseRef) => `${bookName(ref)} ${verseNumber(ref)}`
 const sameVerse = (first: VerseRef, second: VerseRef) =>
 	first.book === second.book && first.chapter === second.chapter && first.verse === second.verse
 
-function rangeReference({ start, end }: PassageRange) {
-	if (sameVerse(start, end)) return verseReference(start)
-	const tail = start.chapter === end.chapter ? end.verse : verseNumber(end)
-	return `${verseReference(start)}–${tail}`
-}
-
-export const passageReference = ({ props }: Passage) =>
-	props.text.ranges.map(rangeReference).join(', ')
+export const passageReference = ({ props }: Passage) => formatRanges(props.text.ranges)
 
 const translation = ({ props }: Passage) => translationNames[props.text.edition.translationId].long
 
@@ -95,7 +85,7 @@ function outlineVerse({
 		.filter(({ start }) => start < text.length)
 		.map(({ start, end }) => ({ start, end: Math.min(end, text.length) }))
 	return {
-		reference: verseReference(verse.ref),
+		reference: formatVerse(verse.ref),
 		number: verse.ref.verse,
 		text,
 		paragraphBreakBefore: verse.paragraphBreakBefore,
@@ -131,8 +121,8 @@ function passageHighlights({ passage, tags }: { passage: Passage; tags: Study['t
 				quote,
 				reference:
 					first.book === last.book
-						? rangeReference({ start: first, end: last })
-						: `${verseReference(first)}–${verseReference(last)}`,
+						? formatRange({ start: first, end: last })
+						: `${formatVerse(first)}–${formatVerse(last)}`,
 				style,
 			},
 		]
@@ -162,7 +152,7 @@ function noteAttachment({
 	if (attached) {
 		const link = passageLink(attached)
 		return association.verse
-			? { kind: 'verse', ...link, verse: verseReference(association.verse) }
+			? { kind: 'verse', ...link, verse: formatVerse(association.verse) }
 			: { kind: 'passage', ...link }
 	}
 	const origin = point(note.id)
@@ -196,7 +186,7 @@ function arrowEndpoint({
 		if (!target) return { kind: 'passage', ...link }
 		const verse = passage.props.text.verses.find(({ ref }) => sameVerse(ref, target.verse))
 		if (!verse) return { kind: 'passage', ...link }
-		const reference = verseReference(verse.ref)
+		const reference = formatVerse(verse.ref)
 		const token = verse.tokens.find(({ i: index }) => index === target.token)
 		return token
 			? { kind: 'word', ...link, verse: reference, quote: tokenText(token) }
@@ -340,8 +330,8 @@ export function searchStudy({
 	for (const note of study.notes) addMatch({ field: 'note', text: note.props.text })
 	for (const passage of study.passages) {
 		if (addMatch({ field: 'reference', text: passageReference(passage) })) continue
-		const verse = passage.props.text.verses.find(({ ref }) => pattern.test(verseReference(ref)))
-		if (verse) addMatch({ field: 'reference', text: verseReference(verse.ref) })
+		const verse = passage.props.text.verses.find(({ ref }) => pattern.test(formatVerse(ref)))
+		if (verse) addMatch({ field: 'reference', text: formatVerse(verse.ref) })
 	}
 	return matches.length ? { id: study.id, title: study.title, matches } : null
 }

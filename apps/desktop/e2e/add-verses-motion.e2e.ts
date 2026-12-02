@@ -17,7 +17,7 @@ test('adding several verses places them evenly, selects them and frames them all
 		const { app, page } = await launch(dirs)
 		try {
 			await app.evaluate(({ BrowserWindow }) =>
-				BrowserWindow.getAllWindows()[0]?.setSize(1280, 900),
+				BrowserWindow.getAllWindows()[0]?.setSize(1280, 1100),
 			)
 			await saved(page)
 			await page.keyboard.press('Meta+Shift+F')

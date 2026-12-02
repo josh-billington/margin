@@ -1,9 +1,10 @@
 import { referenceBookName } from '@shared/bible/books'
 import { chapterLastVerses } from '@shared/bible/chapterVerses'
+import { formatRange, formatRanges, verseLabel } from '@shared/bible/labels'
 import { translationNames } from '@shared/bible/translationNames'
-import type { PassageRange, TranslationId, VerseRef } from '@shared/bible/types'
+import type { PassageRange, TranslationId } from '@shared/bible/types'
 
-export { translationNames }
+export { formatRange, formatRanges, translationNames }
 
 export const translationOrder = [
 	'kjv',
@@ -13,16 +14,6 @@ export const translationOrder = [
 	'jps1917',
 ] as const satisfies readonly TranslationId[]
 export const wholeBibleTranslations = translationOrder.filter((id) => id !== 'jps1917')
-
-const verseLabel = (ref: VerseRef) => `${ref.chapter}:${ref.verse}`
-
-export function formatRange({ start, end }: PassageRange): string {
-	const same = start.chapter === end.chapter
-	const tail = same ? (start.verse === end.verse ? '' : `–${end.verse}`) : `–${verseLabel(end)}`
-	return `${referenceBookName({ id: start.book, oneChapter: same })} ${verseLabel(start)}${tail}`
-}
-
-export const formatRanges = (ranges: readonly PassageRange[]) => ranges.map(formatRange).join(', ')
 
 export type BlockNoun = 'verse' | 'verses' | 'chapter' | 'chapters'
 

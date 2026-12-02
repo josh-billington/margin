@@ -8,6 +8,7 @@ import {
 	planFocusCamera,
 	zoomAt,
 } from './camera'
+import { SCRIPTURE_BASE_PX, scriptureFontPx } from '../shapes/passage/scripture'
 
 const viewport = { w: 1200, h: 800 }
 const toScreen = (camera: { x: number; y: number; z: number }, p: { x: number; y: number }) => ({
@@ -19,6 +20,12 @@ describe('focus camera', () => {
 	it('computes the readable zoom floor from font scale', () => {
 		expect(effectiveScripturePx(1, minReadableZoom(1))).toBeCloseTo(22)
 		expect(effectiveScripturePx(1.4, minReadableZoom(1.4))).toBeCloseTo(22)
+	})
+	it('measures readability against the size passages render at', () => {
+		expect(effectiveScripturePx(1, 1)).toBe(scriptureFontPx(1))
+		expect(effectiveScripturePx(1.4, 1)).toBe(scriptureFontPx(1.4))
+		expect(minReadableZoom(1)).toBeCloseTo(22 / SCRIPTURE_BASE_PX)
+		expect(SCRIPTURE_BASE_PX).toBe(24)
 	})
 	it('fits a short passage with margin', () => {
 		const bounds = { x: 100, y: 100, w: 720, h: 300 }
