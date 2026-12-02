@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { LENS_RIM, LENS_SHIFT, lensField } from './lensField'
 
@@ -39,4 +41,10 @@ describe('lensField', () => {
 		expect(rightX).toBeCloseTo(-leftX, 1)
 		expect(rightY).toBeCloseTo(-leftY, 1)
 	})
+})
+
+/* The site, its own pnpm workspace, keeps a copy for the glass in its header. */
+it("matches the site's copy", () => {
+	const read = (path: string) => readFileSync(join(import.meta.dirname, path), 'utf8')
+	expect(read('../../../../site/lib/lens-field.ts')).toBe(read('lensField.ts'))
 })
