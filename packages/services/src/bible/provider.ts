@@ -184,7 +184,6 @@ export class BibleService {
 		const boundaries = (translation: TranslationId, book: BookId, chapter: number) =>
 			this.providers[translation].verseNumbers(book, chapter)
 		this.maps ??= loadEditionMaps(versificationJson, this.listTranslations())
-		// Identity mappings only need the selected references; corpus coverage is verified in tests.
 		const selected = [
 			...new Map(
 				expandRanges(ranges, from, boundaries).map((ref) => [verseKey(ref), ref]),

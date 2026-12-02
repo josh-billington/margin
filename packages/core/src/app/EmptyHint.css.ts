@@ -6,7 +6,6 @@ import { canvasToolbar } from './Toolbar.css'
 export const emptyHint = style({
 	position: 'absolute',
 	left: '50%',
-	/* Sits just above the toolbar: toolbar offset + its height + one step. */
 	bottom: `calc(${vars.toolbarBottom} + ${vars.rowH} + 2 * ${vars.space2} + ${vars.space5})`,
 	transform: 'translateX(-50%)',
 	margin: 0,
@@ -16,7 +15,6 @@ export const emptyHint = style({
 	userSelect: 'none',
 	transition: `opacity ${vars.durationFast} ease`,
 })
-/* A toolbar tooltip opens in the same spot; let it have the line rather than overlap. */
 globalStyle(`${canvasArea}:has(${canvasToolbar} [data-state$='open']) ${emptyHint}`, {
 	opacity: 0,
 })

@@ -14,7 +14,6 @@ const stored: Preferences = {
 	defaultNoteFont: 'handwritten',
 	displayNotesInPlainFont: false,
 }
-/** A fresh module each test: the store and its load promise are module state. */
 const fresh = () => import('./preferences')
 beforeEach(() => vi.resetModules())
 afterEach(() => {
@@ -246,7 +245,6 @@ it('lets readers see a change saved before the preferences load, and drops it if
 	expect(currentPreference('defaultNoteFont')).toBeUndefined()
 	const first = updatePreferences({ defaultNoteFont: 'plain' })
 	const second = updatePreferences({ defaultNoteFont: 'handwritten' })
-	// Still not loaded for the components, but the readers see the latest change.
 	expect(usePreferences.getState().prefs).toBeNull()
 	expect(currentPreference('defaultNoteFont')).toBe('handwritten')
 	expect(currentPreference('highlightColor')).toBeUndefined()

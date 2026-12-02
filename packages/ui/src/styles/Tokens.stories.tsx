@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import type { CSSProperties, ReactNode } from 'react'
 import { cssName, tokens } from './tokens'
 
-/** Every token's custom property name, in tokens.ts order. */
 const names = Object.keys(tokens).map(cssName)
 
 const group = (test: (name: string) => boolean) => names.filter(test)
@@ -11,7 +10,6 @@ const isSize = (name: string) =>
 const isMotion = (name: string) => /^--(duration|ease)/.test(name)
 const isShadow = (name: string) => /^--(shadow|edge|glass-rim)/.test(name)
 const isFont = (name: string) => name.startsWith('--font')
-// Numbers and filter lengths (the glass layer's), not colours.
 const isOther = (name: string) => /opacity$|^--glass-(blur|saturate|brightness|floor)/.test(name)
 const colours = group(
 	(n) => !isSize(n) && !isMotion(n) && !isShadow(n) && !isFont(n) && !isOther(n),

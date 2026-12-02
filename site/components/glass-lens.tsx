@@ -26,7 +26,6 @@ const isChromium = () =>
 		false)
 
 function lensMap(width: number, height: number, radius: number) {
-	// Map pixels per CSS px; above 2 buys nothing on a Retina display.
 	const scale = Math.min(2, Math.max(1, window.devicePixelRatio || 1))
 	const { columns, rows, data } = lensField(width, height, radius, scale)
 	const canvas = document.createElement('canvas')
@@ -38,7 +37,6 @@ function lensMap(width: number, height: number, radius: number) {
 	return canvas.toDataURL()
 }
 
-/** Props and SVG defs that give a `.glass` element the lens, following its size. Off: nothing. */
 export function useGlassLens<T extends HTMLElement>(on: boolean) {
 	const ref = React.useRef<T>(null)
 	const [lens, setLens] = React.useState<Lens | null>(null)

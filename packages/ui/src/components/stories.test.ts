@@ -1,11 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-/**
- * Components with no story of their own. TooltipProvider renders nothing visible: every story
- * already runs inside it (.storybook/preview.tsx), and IconButton's and Tooltip's stories show it
- * at work.
- */
 const exempt = new Set(['TooltipProvider'])
 
 describe('stories', () => {

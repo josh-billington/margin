@@ -110,7 +110,6 @@ describe('Bible search over SQLite', () => {
 				...filters,
 			},
 		})
-	/** Follows the cursor to the end, as the dialog does while the reader scrolls. */
 	async function allPages(
 		query: string,
 		filters: Partial<Pick<BibleSearchRequest, 'scope' | 'translation'>> = {},
@@ -172,7 +171,6 @@ describe('Bible search over SQLite', () => {
 		expect(pages[1]?.next).toBeNull()
 		const order = pages.flatMap(({ hits }) => hits.map(position))
 		expect(order).toEqual([...new Set(order)].sort((left, right) => left - right))
-		// The cursor of the last hit, or any cursor past the end, finds nothing more.
 		const last = pages[1]?.hits.at(-1)
 		expect(await search('the', { after: last ? position(last) : 0 })).toEqual({
 			hits: [],
@@ -196,7 +194,6 @@ describe('Bible search over SQLite', () => {
 		const edition = await allPages('the', { translation: { kind: 'edition', id: 'jps1917' } })
 		expect(edition.map(({ hits }) => hits.length)).toEqual([BIBLE_SEARCH_LIMIT, 1])
 		expect(edition[0]?.counts?.total).toBe(BIBLE_SEARCH_LIMIT + 1)
-		// As the default, the New Testament falls back to the KJV.
 		const fallback = await allPages('the', { translation: { kind: 'default', id: 'jps1917' } })
 		expect(fallback.map(({ hits }) => hits.length)).toEqual([BIBLE_SEARCH_LIMIT, 2])
 		expect(ids(fallback)).toEqual([['jps1917:LEV'], ['jps1917:LEV', 'kjv:JHN']])
@@ -215,7 +212,6 @@ describe('Bible search over SQLite', () => {
 		)
 	})
 	it('ends without a cursor when the last page is exactly full', async () => {
-		// EXO 1:4 to 1:203 is exactly one page.
 		const after = position({ ref: { book: 'EXO', chapter: 1, verse: 3 } })
 		const page = await search('people', { after })
 		expect(page.hits.length).toBe(BIBLE_SEARCH_LIMIT)

@@ -48,7 +48,6 @@ export const Plain: Story = {
 	},
 }
 
-/** Choices between the description and the buttons, as when deleting a tag in use. */
 export const WithChoices: Story = {
 	render: (args) => (
 		<Controlled {...args}>
@@ -68,7 +67,6 @@ export const WithChoices: Story = {
 	},
 }
 
-/** Opened from its own button, with no open state kept outside it. */
 export const FromTrigger: Story = {
 	render: (args) => (
 		<ConfirmDialog

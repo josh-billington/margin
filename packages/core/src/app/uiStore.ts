@@ -4,7 +4,6 @@ interface UiState {
 	sidebarOpen: boolean
 	paletteOpen: boolean
 	settingsOpen: boolean
-	/** Insert-verses dialog: null when closed, otherwise the initial query. */
 	insertQuery: string | null
 	toggleSidebar: () => void
 	setPaletteOpen: (open: boolean) => void

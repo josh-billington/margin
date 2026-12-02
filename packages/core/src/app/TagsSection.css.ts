@@ -9,7 +9,6 @@ export const tagList = style({
 	gridTemplateColumns: 'minmax(0, 1fr)',
 	gap: vars.space2,
 })
-/* Same rhythm between the last tag and the actions below as between tags. */
 globalStyle(`${tagList}:not(:empty)`, {
 	marginBottom: vars.space2,
 })
@@ -46,7 +45,6 @@ export const tagNav = style({
 	fontSize: vars.textXs,
 	fontVariantNumeric: 'tabular-nums',
 })
-/* Edit appears on hover or focus, like study row actions, so the tag list stays quiet. */
 globalStyle(`${tagRow} > .row-icon-button`, {
 	opacity: 0,
 	transition: `opacity ${vars.durationFast} ease`,

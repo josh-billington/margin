@@ -9,7 +9,7 @@ import {
 	wordTerminal,
 } from './terminals'
 
-const word = { x: 100, y: 100, w: 60, h: 20 } // centre (130, 110)
+const word = { x: 100, y: 100, w: 60, h: 20 }
 
 describe('word terminals', () => {
 	it('sits gap above the word when the arrow comes from above', () => {
@@ -34,7 +34,6 @@ describe('ink box', () => {
 		expect(ink.y + ink.h).toBe(128)
 	})
 	it('keeps a 14px head out of the letters of the line above (24px text, line-height 1.55)', () => {
-		// The system font at 24px: a 28px line box, 37.2px line pitch, baseline ~5.8px above the box bottom.
 		const word = { x: 0, y: 100, w: 40, h: 28 }
 		const baselineAbove = word.y - (37.2 - 28) - 5.8
 		const tip = wordTerminal(inkBox(word), { x: 0, y: -1 }, 5, HEAD_LENGTH)
@@ -50,7 +49,6 @@ describe('head clearance (any far end: note, free point or word)', () => {
 	it('backs a level approach off so the lower wing clears the word', () => {
 		const tip = wordTerminal(word, { x: 300, y: -1 }, 5, HEAD_LENGTH)
 		expect(tip.x).toBe(160)
-		// Wing reach towards the word is L·sin(30°) ≈ 7 for a level body.
 		expect(word.y - tip.y).toBeGreaterThan(HEAD_LENGTH * Math.sin(Math.PI / 6))
 		const below = wordTerminal(word, { x: -300, y: 1 }, 5, HEAD_LENGTH)
 		expect(below.y - (word.y + word.h)).toBeGreaterThan(HEAD_LENGTH * Math.sin(Math.PI / 6))
@@ -70,10 +68,10 @@ describe('arc approach', () => {
 	it('reflects the chord across the middle to get the end tangent', () => {
 		const start = { x: 0, y: 0 },
 			end = { x: 100, y: 0 }
-		const middle = arcMiddle(start, end, -50)! // semicircle bulging up
+		const middle = arcMiddle(start, end, -50)!
 		const d = approach(end, start, middle)
 		expect(d.x).toBeCloseTo(0)
-		expect(d.y).toBeLessThan(0) // arrives straight down from above
+		expect(d.y).toBeLessThan(0)
 	})
 	it('uses the chord for straight arrows', () => {
 		expect(approach({ x: 0, y: 0 }, { x: 3, y: 4 })).toEqual({ x: 3, y: 4 })

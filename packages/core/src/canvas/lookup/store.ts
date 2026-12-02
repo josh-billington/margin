@@ -48,14 +48,11 @@ export function requestWordLookup(editor: Editor) {
 	useLookup.setState({ editor, request: { ...request } })
 }
 
-/** The in-page word menu a host without native context menus shows on long-press or right-click. */
 export interface WordMenu {
 	request: TagRequest
-	/** The word shown in "Look up “word”"; empty for a selection of several words. */
 	word: string
 }
 
-/** What a context gesture on this word acts on, as the native menu describes it. */
 function contextTarget(editor: Editor, element: HTMLElement, point: { x: number; y: number }) {
 	const shape = editor
 		.getCurrentPageShapes()
@@ -97,7 +94,6 @@ export function installLookupContextMenu(
 		})
 		return true
 	}
-	// The held word shows the press at once, as iOS does, instead of waiting for the menu (touch.css).
 	let pressed: HTMLElement | null = null
 	const longPress = createLongPress({
 		delay: editor.options.longPressDurationMs,
@@ -122,7 +118,6 @@ export function installLookupContextMenu(
 	}
 	const touchMove = (event: PointerEvent) =>
 		longPress.move({ pointerId: event.pointerId, x: event.clientX, y: event.clientY })
-	// The menu is open by now; the lift that ends the press must not also tap the word.
 	const touchUp = (event: PointerEvent) => {
 		if (!longPress.up(event.pointerId)) return
 		event.stopPropagation()

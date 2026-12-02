@@ -1,7 +1,6 @@
 'use client'
 import { useEffect } from 'react'
 
-/** Adds .is-in to [data-reveal] elements once as they enter the viewport. */
 export function Reveal() {
 	useEffect(() => {
 		const items = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))

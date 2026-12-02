@@ -3,15 +3,11 @@ import { books } from '@shared/bible/books'
 import type { BibleSearchCounts, BibleSearchHit, BibleSearchRequest } from '@shared/bible/search'
 import type { TranslationId } from '@shared/bible/types'
 
-/** Every page loaded so far for one query, in canonical order. */
 export interface SearchList {
-	/** The query key these hits belong to. */
 	key: string
 	hits: readonly BibleSearchHit[]
 	counts: BibleSearchCounts
-	/** The cursor for the next page; null once every hit is loaded. */
 	next: number | null
-	/** The state of the page after the last loaded one. */
 	more: 'idle' | 'loading' | 'error'
 }
 
@@ -21,7 +17,6 @@ export type SearchState =
 	| { kind: 'error'; message: string }
 	| { kind: 'ready'; list: SearchList }
 
-/** "all", "old", "new", or a book id: the scope menu's value. */
 export type SearchScope = string
 
 const SEARCH_FAILED = 'Search couldn’t load. Try again.'
@@ -38,12 +33,6 @@ interface Settled {
 	state: SearchState
 }
 
-/**
- * Searches as the reader types, debounced. An explicit translation searches only that edition;
- * otherwise the default applies, with the separate Old Testament default when one is set.
- * `loadMore` appends the next page at once; one page loads at a time, and a page that returns
- * after the query has changed is dropped.
- */
 export function useBibleSearch({
 	query,
 	edition,
@@ -63,8 +52,6 @@ export function useBibleSearch({
 		? [query, edition, translation, oldTestamentTranslation, scope].join('\u0000')
 		: ''
 	const [settled, setSettled] = useState<Settled>()
-	// The page request in flight, as key and cursor, so a second call before React re-renders
-	// doesn't send it twice.
 	const pending = useRef<string | null>(null)
 	useEffect(() => {
 		if (!key) return
@@ -107,7 +94,6 @@ export function useBibleSearch({
 			current = false
 			clearTimeout(timer)
 		}
-		// The key covers every input.
 	}, [key, delay])
 
 	function loadMore() {
@@ -117,7 +103,6 @@ export function useBibleSearch({
 		if (next === null || more === 'loading' || pending.current === token) return
 		pending.current = token
 		const { request } = settled
-		// Only the list this page continues takes it: a new query or an earlier reset drops it.
 		const update = (change: (list: SearchList) => SearchList) =>
 			setSettled((prev) =>
 				prev?.key === key && prev.state.kind === 'ready' && prev.state.list.next === next
@@ -148,7 +133,6 @@ export function useBibleSearch({
 
 	if (!key) return { key, state: { kind: 'idle' }, loadMore }
 	if (settled?.key === key) return { key, state: settled.state, loadMore }
-	// Earlier results stay in place while the next ones load, so the list doesn't jump per keystroke.
 	const previous = settled?.state.kind === 'ready' ? settled.state.list : undefined
 	return { key, state: { kind: 'loading', previous }, loadMore }
 }

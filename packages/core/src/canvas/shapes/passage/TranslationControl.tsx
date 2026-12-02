@@ -21,7 +21,6 @@ import {
 } from './TranslationControl.css'
 import { insertHint } from '../../../insertion/InsertPassageDialog.css'
 
-/** Unannotated blocks change translation only through the versification map, never by guessing. */
 export function TranslationControl({
 	editor,
 	shape,

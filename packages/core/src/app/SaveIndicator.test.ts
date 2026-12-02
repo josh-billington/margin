@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { nextShown, SAVE_TIMING, shownLabel } from './SaveIndicator'
 import type { SaveState, ShownSaveState } from './SaveIndicator'
 
-/** Replays real save states at the given times and records every label the title bar showed. */
 function replay(events: [atMs: number, state: SaveState][], untilMs: number) {
 	let shown: ShownSaveState = 'saved'
 	let pending: { show: ShownSaveState; at: number } | null = null
@@ -22,7 +21,6 @@ function replay(events: [atMs: number, state: SaveState][], untilMs: number) {
 	return seen
 }
 
-/** Autosave while typing: every keystroke marks unsaved; a 30ms save runs every 2s (the cap). */
 function typing(forMs: number, saveMs = 30): [number, SaveState][] {
 	const events: [number, SaveState][] = []
 	for (let t = 0; t < forMs; t += 150) events.push([t, 'unsaved'])
@@ -43,7 +41,6 @@ describe('save indicator', () => {
 				const next = nextShown(state, now)
 				expect(next.show).not.toBe('saved')
 				expect(next.later?.show).not.toBe('saved')
-				// Ordinary autosave may keep the last "Saved" up, but never brings it back after a message.
 				if (now !== 'saved' && now !== 'quiet') expect(next.show).not.toBe('quiet')
 			}
 	})

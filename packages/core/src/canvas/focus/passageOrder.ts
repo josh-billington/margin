@@ -14,7 +14,6 @@ const rank = (ref?: VerseRef) => [
 	ref?.verse ?? 0,
 ]
 
-/** Scripture order (canonical book, chapter, verse); ties fall back to reading position on the canvas. */
 export function orderPassages<T extends OrderablePassage>(passages: readonly T[]): T[] {
 	return [...passages].sort((a, b) => {
 		const ra = rank(a.first),

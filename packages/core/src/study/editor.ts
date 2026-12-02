@@ -5,7 +5,6 @@ import type { PersistedStudy } from '@shared/study/migrations'
 import { Autosave } from './autosave'
 import { limitStudyHistory } from './history'
 import { useStudySession, setBootstrap, editors, autosaves, unwrap, report, update } from './state'
-// The SDK owns these records; transport validation runs in the main IPC handler.
 export const snapshot = (editor: Editor) =>
 	getSnapshot(editor.store).document as unknown as PersistedStudy['document']
 export function attachEditor(
@@ -80,7 +79,6 @@ export function attachEditor(
 	)
 	editor.disposables.add(() => clearTimeout(cameraTimer))
 }
-// SDK loadSnapshot validates/migrates registered custom records before displaying a file.
 export function studySnapshot(study: PersistedStudy, editor: Editor) {
 	// JSON validation cannot reconstruct SDK-branded record IDs; validate with the registered SDK schema below.
 	const snapshot = study.document as unknown as TldrawDocumentSnapshot

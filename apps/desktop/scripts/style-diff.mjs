@@ -1,6 +1,3 @@
-// Compares two computed-style captures from e2e/style-snapshot.e2e.ts.
-// Usage: node scripts/style-diff.mjs <before-folder> <after-folder> [--limit 40]
-// Exits 1 when anything differs: a changed property, or an element only one side has.
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -34,8 +31,6 @@ for (const file of files) {
 	for (const [path, style] of Object.entries(a)) {
 		const next = b[path]
 		if (!next) continue
-		// A custom property changed on an ancestor shows up on every descendant that inherits it:
-		// report it once, where it changed, not on each element below.
 		const parent = path.includes('::')
 			? path.slice(0, path.indexOf('::'))
 			: path.includes('>')

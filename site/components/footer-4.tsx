@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { site } from '@/lib/site'
 
-// A quiet closing row of links and credits.
 const links = [
 	{ title: 'Privacy', href: '/privacy/' },
 	...(site.githubUrl ? [{ title: 'GitHub', href: site.githubUrl }] : []),

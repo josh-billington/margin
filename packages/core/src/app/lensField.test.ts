@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LENS_RIM, LENS_SHIFT, lensField } from './lensField'
 
-// The toolbar's size: a 406 × 38 capsule.
 const field = lensField(406, 38, 19, 1)
-/** Sample offset in CSS px at a pixel, as feDisplacementMap applies it with scale 2 × LENS_SHIFT. */
 const offset = (x: number, y: number) => {
 	const index = (y * field.columns + x) * 4
 	const shift = (value: number) => 2 * LENS_SHIFT * (value / 255 - 0.5)
@@ -31,7 +29,6 @@ describe('lensField', () => {
 		expect(bottom).toBeLessThan(-LENS_SHIFT * 0.8)
 		expect(nearTop).toBeGreaterThan(0)
 		expect(nearTop).toBeLessThan(top)
-		// The rounded ends bend toward the capsule's centre line, not straight down.
 		const [endX] = offset(0, 19)
 		expect(endX).toBeGreaterThan(LENS_SHIFT * 0.8)
 	})

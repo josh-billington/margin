@@ -27,7 +27,6 @@ function openReadOnly(path: string): Database {
 	}
 }
 
-/** Problems that would ship a reader without working Scripture, search or dictionaries. */
 export async function releaseAssetErrors(resources: string): Promise<string[]> {
 	const errors: string[] = []
 	const fail = (name: 'bible' | 'lexicon', path: string, error: unknown) =>
@@ -89,7 +88,6 @@ export function licenceErrors(env: NodeJS.ProcessEnv, root: string): string[] {
 				return [`Could not read ${name} to find ${licenceVariable}.`]
 		}
 	}
-	// The value is never echoed: only whether one is present.
 	return (env[licenceVariable] ?? fromFiles)?.trim()
 		? []
 		: [`Set ${licenceVariable} so the production canvas does not blank.`]

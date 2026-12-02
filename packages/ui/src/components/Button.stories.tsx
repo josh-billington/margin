@@ -24,7 +24,6 @@ export const PrimaryDisabled: Story = {
 export const Danger: Story = { args: { variant: 'danger', children: 'Delete tag' } }
 export const Text: Story = { args: { variant: 'text', children: 'Change translation' } }
 
-/** A full-width list row, as in the sidebar; `aria-current="page"` marks the open one. */
 export const Rows: Story = {
 	render: () => (
 		<div style={{ width: 220, display: 'grid', gap: 'var(--space-1)' }}>
@@ -40,7 +39,6 @@ export const Rows: Story = {
 	),
 }
 
-/** The dialog footer: a plain and a primary button side by side. */
 export const Actions: Story = {
 	render: () => (
 		<div style={{ display: 'flex', gap: 'var(--space-4)' }}>
@@ -50,10 +48,6 @@ export const Actions: Story = {
 	),
 }
 
-/* `popover-row` and `popover-action` sit on the popover's base for bare buttons: their stories are
-   in a popover (Floating/Popover, List rows). */
-
-/** A full-width menu item; a destructive one adds `menu-button-danger`. */
 export const MenuItems: Story = {
 	render: () => (
 		<div style={{ width: 220, display: 'grid' }}>
@@ -65,10 +59,8 @@ export const MenuItems: Story = {
 	),
 }
 
-/** No class of its own: the look comes from `className` or the surrounding feature's rules. */
 export const Bare: Story = { args: { variant: 'bare', children: 'Genesis' } }
 
-/** IconButton's two sizes without its tooltip, for a glyph button named by `aria-label` alone. */
 export const Icons: Story = {
 	render: () => (
 		<div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-4)' }}>

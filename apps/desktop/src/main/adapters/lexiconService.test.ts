@@ -5,7 +5,6 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import { expect, it } from 'vitest'
 
-// Reads the generated lexicon, which a fresh checkout (CI) does not have: `pnpm import:lexicon`.
 const lexicon = resolve('resources/lexicon/margin-lexicon.sqlite')
 
 it.skipIf(!existsSync(lexicon))('reads real offline entries and spans, refusing changed study snapshots', () => {

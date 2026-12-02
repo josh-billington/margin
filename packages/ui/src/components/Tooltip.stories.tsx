@@ -10,6 +10,5 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Hover or focus the button. */
 export const WithShortcut: Story = {}
 export const Plain: Story = { args: { shortcut: undefined, content: 'Rename' } }

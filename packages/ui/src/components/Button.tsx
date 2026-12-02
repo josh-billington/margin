@@ -4,7 +4,6 @@ import { cx } from './cx'
 
 export type { ButtonVariant }
 
-/** The class names each look has always had, which the app's CSS and the e2e tests select on. */
 const classes: Record<ButtonVariant, string> = {
 	plain: 'button',
 	primary: 'button button-primary',
@@ -37,7 +36,6 @@ export function Button({ variant = 'plain', className, type = 'button', ...props
 	return (
 		<button
 			type={type}
-			// `bare` stays classless unless given one, as a raw button is.
 			className={
 				cx(classes[variant], variant !== 'bare' && button({ variant }), className) || undefined
 			}

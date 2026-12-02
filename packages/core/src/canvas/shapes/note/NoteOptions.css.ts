@@ -1,7 +1,6 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
 
-/* The same borderless 22px trigger as the verse block header; only its place differs. */
 export const noteOptionsTrigger = style({
 	position: 'absolute',
 	right: `calc(-1 * (${vars.controlHSm} + ${vars.space2}))`,

@@ -41,7 +41,6 @@ it('retains the latest 1,000 document undo transactions and resets on external r
 	expect(editor.getCanUndo()).toBe(true)
 	editor.undo()
 	expect(editor.getCanUndo()).toBe(false)
-	// Branching must not expose the truncated history again.
 	editor.markHistoryStoppingPoint()
 	native++
 	edited()

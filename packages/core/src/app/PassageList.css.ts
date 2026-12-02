@@ -15,7 +15,6 @@ export const passageListRow = style({
 	alignItems: 'center',
 	gap: vars.space2,
 })
-/* Focus appears on hover or keyboard focus, like the study and tag row actions. */
 globalStyle(`${passageListRow} > .row-icon-button`, {
 	opacity: 0,
 	transition: `opacity ${vars.durationFast} ease`,

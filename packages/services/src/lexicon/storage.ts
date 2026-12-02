@@ -7,7 +7,6 @@ import type { SourceSpan } from '@margin/contract/lexicon/types'
 
 export const LEXICON_STORAGE_VERSION = 3
 
-// Hash the complete token structure, including indices, punctuation, whitespace and italics.
 export function tokenFingerprint(tokens: readonly Token[], hash: Hasher = hasher): string {
 	return hash.sha256Hex(JSON.stringify(tokens)).slice(0, 32)
 }

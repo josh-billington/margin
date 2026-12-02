@@ -25,7 +25,6 @@ function assign<T>(ref: Ref<T> | undefined, element: T | null) {
 /** The floating panel, in a portal, with the shared popover surface. Placement is Radix's. */
 export function PopoverContent({ motion, className, ref, ...props }: PopoverContentProps) {
 	const { ref: motionRef, ...motionProps } = motion?.contentProps ?? {}
-	// Both the motion and the caller get the element.
 	const merged = useCallback(
 		(element: HTMLDivElement | null) => {
 			assign(motionRef, element)

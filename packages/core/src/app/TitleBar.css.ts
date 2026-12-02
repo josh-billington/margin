@@ -80,7 +80,6 @@ export const titleActions = style({
 	justifyContent: 'flex-end',
 	gap: vars.space2,
 })
-/* Title-bar glyphs sit a step back from the title, like native toolbar items. */
 globalStyle(`${titleBar} .icon-button`, {
 	color: vars.textMuted,
 })

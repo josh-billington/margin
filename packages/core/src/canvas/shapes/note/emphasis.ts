@@ -3,7 +3,6 @@ export interface NoteSegment {
 	emphasis: boolean
 }
 
-/** Splits `*emphasis*` runs; unmatched or empty asterisks stay literal. */
 export function parseEmphasis(text: string): NoteSegment[] {
 	const segments: NoteSegment[] = []
 	const pattern = /\*(?!\s)([^*\n]*[^*\s])\*/g

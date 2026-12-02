@@ -43,18 +43,14 @@ export const searchOptionId = (index: number) => `search-hit-${index}`
 
 export type SearchPick = { index: number; kind: 'select' | 'toggle' | 'range' | 'add' }
 
-/** The next page loads once the rendered rows come this close to the last loaded one. */
 const PREFETCH_ROWS = 50
 const OVERSCAN = 8
 
 type Row =
-	/** `last` is the row of the book's last loaded hit, where its sticky heading lets go. */
 	| { kind: 'heading'; book: BookId; total: number; last: number }
 	| { kind: 'hit'; hit: number; heading: number }
-	/** Holds the spinner or retry while more pages remain. */
 	| { kind: 'end' }
 
-/** One flat list: a heading wherever the book changes, so a page boundary never repeats one. */
 function flatten(
 	hits: SearchList['hits'],
 	counts: SearchList['counts'],
@@ -95,7 +91,6 @@ function Heading({ book, total }: { book: BookId; total: number }) {
 	)
 }
 
-/** Sizes for rows not yet measured, read from a rendered row so they follow width and text size. */
 interface Metrics {
 	charWidth: number
 	lineHeight: number
@@ -134,7 +129,6 @@ function readMetrics(scroller: HTMLElement): Metrics | undefined {
 		lineHeight: Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.45,
 		padding: parseFloat(style.paddingTop) + parseFloat(style.paddingBottom),
 		minHeight: parseFloat(style.minHeight) || 0,
-		// Word wrap leaves ragged line ends: count a line as a little shorter than the row.
 		lineWidth:
 			(row.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) * 0.94,
 		heading: heading?.offsetHeight || fallbackMetrics.heading,
@@ -149,13 +143,11 @@ interface HitRowProps {
 	setSize: number
 	selected: boolean
 	active: boolean
-	/** Set when the row's translation differs from the one the picker shows. */
 	translation: string | undefined
 	onPick: (pick: SearchPick) => void
 	measure: (node: HTMLElement | null) => void
 }
 
-/** Memoized: scrolling re-renders the list's range, not every visible verse. */
 const HitRow = memo(function HitRow({
 	hit,
 	index,
@@ -212,7 +204,6 @@ interface RowsProps {
 	list: SearchList
 	scroller: RefObject<HTMLDivElement | null>
 	active: number
-	/** Bumped each time the active row should be scrolled into view. */
 	reveal: number
 	selected: ReadonlySet<number>
 	translation: TranslationId
@@ -220,11 +211,6 @@ interface RowsProps {
 	onLoadMore: () => void
 }
 
-/**
- * The virtualized rows of one query's results. Keyed by the query, so a new query starts with a
- * fresh measurement cache at the top of the list. Pages only append, so hit indices (and the
- * selection, which holds them) stay put while more load.
- */
 function SearchRows({
 	list,
 	scroller,
@@ -237,9 +223,7 @@ function SearchRows({
 }: RowsProps) {
 	const { hits, counts } = list
 	const more = list.next !== null
-	// Rebuilt per page, not per scroll frame: rows only change when hits append.
 	const { rows, rowOfHit } = useMemo(() => flatten(hits, counts, more), [hits, counts, more])
-	// A new query starts at the top; the listbox is shared with the previous query's rows.
 	useLayoutEffect(() => {
 		scroller.current?.scrollTo({ top: 0 })
 	}, [scroller])
@@ -261,7 +245,6 @@ function SearchRows({
 			if (row?.kind === 'heading') return heading
 			if (row?.kind !== 'hit') return Math.max(minHeight, lineHeight + padding)
 			const hit = hits[row.hit]
-			// The reference ("Genesis 1:1") is bold and leads the first line.
 			const chars = (hit?.text.length ?? 0) + 14
 			const lines = Math.max(1, Math.ceil((chars * charWidth) / Math.max(lineWidth, 1)))
 			return Math.max(minHeight, Math.round(lines * lineHeight + padding))
@@ -282,16 +265,12 @@ function SearchRows({
 		overscan: OVERSCAN,
 		rangeExtractor,
 		initialOffset: 0,
-		// Arrowing up to a book's first verse brings its heading into view too.
 		scrollPaddingStart: metrics.current.heading,
 		getItemKey,
 	})
 	const items = virtualizer.getVirtualItems()
 	const measurements = virtualizer.measurementsCache
 
-	// Unmeasured rows are estimated from the real type and width. Re-estimate when the width
-	// changes (the dialog widens with results, the window resizes or zooms), keeping the top row
-	// where it was.
 	const recalibrate = useCallback(() => {
 		const element = scroller.current
 		const next = element && readMetrics(element)
@@ -307,8 +286,6 @@ function SearchRows({
 		const offset = element.scrollTop
 		const anchor = virtualizer.getVirtualItemForOffset(offset)
 		virtualizer.measure()
-		// Rebuild positions from the new estimates first: a rendered row is re-measured against them,
-		// and one compared with its stale size would look unchanged and keep the estimate.
 		virtualizer.getVirtualItems()
 		// Written directly: measureElement skips rows while the list counts as scrolling, which a
 		// zoom's scroll event makes it, and those rows would settle a frame later, unanchored.
@@ -337,7 +314,6 @@ function SearchRows({
 		const observer = new ResizeObserver(() => {
 			if (Math.abs(element.clientWidth - width) < 1) return
 			width = element.clientWidth
-			// Visible rows re-measure themselves at once; the estimates wait for the width to settle.
 			clearTimeout(timer)
 			timer = setTimeout(recalibrate, 120)
 		})
@@ -348,8 +324,6 @@ function SearchRows({
 		}
 	}, [scroller, recalibrate])
 
-	// Moving the active row (arrows, Home/End, a click) scrolls through the virtualizer, which
-	// knows where unrendered rows are. A new list opens at the top instead.
 	const revealed = useRef(reveal)
 	useEffect(() => {
 		if (reveal === revealed.current) return
@@ -367,8 +341,6 @@ function SearchRows({
 	const latestPick = useLatest(onPick)
 	const pick = useCallback((value: SearchPick) => latestPick.current(value), [latestPick])
 
-	// A sticky heading lives in a box spanning its book's rows, so the next book's heading pushes
-	// it off the top just like a native list.
 	const sections = new Set<number>()
 	for (const item of items) {
 		const row = rows[item.index]
@@ -470,10 +442,6 @@ function SearchRows({
 	)
 }
 
-/**
- * The listbox of matching verses. It is also the scroll container the rows virtualize against,
- * and it stays mounted (closed) so the dialog's height can ease open when results arrive.
- */
 export function BibleSearchResults({
 	listRef,
 	list,
@@ -494,7 +462,6 @@ export function BibleSearchResults({
 	active: number
 	reveal: number
 	selected: ReadonlySet<number>
-	/** The translation the picker shows; rows name theirs only when it differs. */
 	translation: TranslationId
 	onPick: (pick: SearchPick) => void
 	onLoadMore: () => void

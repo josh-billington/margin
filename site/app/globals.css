@@ -3,7 +3,6 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource/gochi-hand/400.css";
 
-/* Margin brand tokens (docs/SPEC.md §2.1). Dark by default; light (paper) follows the system below. */
 :root {
   --night: #141115;
   --chrome: #1c191d;
@@ -17,12 +16,9 @@
   --violet: #a78bff;
   --amber: #f2a23a;
   --green: #30b377;
-  /* Hand-drawn marks (arrows, handwritten notes). Same as ink in dark, graphite in light. */
   --pen: #fafafa;
   --on-sky: var(--night);
   --sky-hover: #33b5ff;
-  /* Glass, from the app's canvas toolbar (packages/core/src/styles/shell.css): a tint that keeps
-     text readable, a thin rim catching light from above, and the toolbar's floating shadow. */
   --glass-fill: rgb(38 34 40 / 0.6);
   --glass-fill-hover: rgb(58 53 61 / 0.66);
   --glass-rim: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 1px 0.5px rgb(255 255 255 / 0.22),
@@ -47,7 +43,6 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
-  /* shadcn roles mapped onto the brand */
   --background: var(--night);
   --foreground: var(--ink);
   --card: var(--chrome);
@@ -71,8 +66,6 @@
   color-scheme: dark;
 }
 
-/* Light ("paper"), the app's light appearance (src/renderer/src/styles/tokens.css). WCAG AA on
-   paper, chrome and surface: ink 16:1, scripture 13:1, muted 5.2:1, tags 4.6:1 or better. */
 @media (prefers-color-scheme: light) {
   :root {
     --night: #f7f4f0;
@@ -185,9 +178,6 @@
   }
 }
 
-/* Glass surfaces: the download buttons and the scrolled header. Chromium also bends what is behind
-   the header at its rim (components/glass-lens.tsx sets --glass-lens); other browsers frost it.
-   Reduce Transparency and Increase Contrast get a solid surface, as in the app. */
 .glass {
   color: var(--ink);
   background-color: var(--glass-fill);
@@ -209,8 +199,6 @@
   }
 }
 
-/* The primary button: a solid keycap with a soft bevel (light on the dark page, dark on the light
-   page), so the one action reads first without a brand colour. */
 .keycap {
   color: var(--keycap-ink);
   background: linear-gradient(to bottom, var(--keycap-top), var(--keycap-bottom));
@@ -224,7 +212,6 @@
   background: linear-gradient(to bottom, var(--keycap-top-hover), var(--keycap-top));
 }
 
-/* The header bar keeps one size and place; once the page scrolls its glass layer fades in. */
 .header-bar {
   max-width: min(72rem, calc(100% - 24px));
 }
@@ -236,8 +223,6 @@
   opacity: 1;
 }
 
-/* Phone menu: the icons swap with a short scale and blur, and the panel grows from the button's
-   corner. display animates discretely so the panel can fade out before it is removed. */
 .menu-icon {
   /* Tailwind's scale-* utilities set the scale property, not transform. */
   transition:
@@ -297,9 +282,6 @@
   transition: transform 200ms var(--ease-out);
 }
 
-/* The hero stage: the page colour at the top, deepening into a wash of the app's blue at the bottom,
-   with paper grain that gathers as it deepens. The grain is fractal noise, blended so it reads on night
-   and on paper. */
 .hero-stage {
   background:
     radial-gradient(70% 45% at 50% 100%, color-mix(in oklab, var(--sky) 20%, transparent), transparent 75%),
@@ -324,8 +306,6 @@
   opacity: var(--landscape-opacity);
   mix-blend-mode: var(--landscape-blend);
 }
-/* The live painting (components/hills-shader.tsx) sits exactly where the still one is drawn. Once its
-   first frame is up it fades in over the still, so the mist rolls in, and then the still is dropped. */
 .hero-landscape[data-live] .hero-hills-canvas {
   opacity: 1;
 }
@@ -343,7 +323,6 @@
 }
 @media (max-width: 640px) {
   .hero-landscape {
-    /* One side's hills only, so the faded centre doesn't leave an empty band. */
     background-size: 240% auto;
     background-position: 0% bottom;
   }
@@ -359,7 +338,6 @@
     0 30px 70px -20px rgb(0 0 0 / var(--shot-shadow));
 }
 
-/* Press feedback for anything pressable (Emil: scale 0.97, fast ease-out). */
 .pressable {
   transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
 }
@@ -367,7 +345,6 @@
   transform: scale(0.97);
 }
 
-/* Section entrances. Content is visible without script; html.js opts into the motion. */
 .js [data-reveal] {
   opacity: 0;
   transform: translateY(12px);
@@ -385,7 +362,6 @@
   html {
     scroll-behavior: auto;
   }
-    /* Fewer, gentler: sections still fade in, they just don't rise. */
   .js [data-reveal] {
     transform: none;
     transition: opacity 250ms ease;

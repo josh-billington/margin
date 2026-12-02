@@ -29,7 +29,6 @@ export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
 	return result.success ? result.data.tags : []
 }
-/** Keep clear of the title bar and the floating canvas toolbar, plus a little air. */
 function chromePadding() {
 	const gap = 8
 	const titleBar = document.querySelector('.title-bar')?.getBoundingClientRect()
@@ -42,7 +41,6 @@ function chromePadding() {
 	}
 }
 
-/** Up and Down step through the popover's rows, as in a menu; the name field keeps its own keys. */
 function stepRows(event: KeyboardEvent<HTMLDivElement>) {
 	const down = event.key === 'ArrowDown'
 	if ((!down && event.key !== 'ArrowUp') || event.target instanceof HTMLInputElement) return
@@ -55,11 +53,6 @@ function stepRows(event: KeyboardEvent<HTMLDivElement>) {
 	rows[next]?.focus()
 }
 
-/**
- * Highlight and tag popover, laid out like a macOS menu: the plain highlight colours in one row, the
- * study's tags to apply with one click or tap, "New tag…" opening the name field in place, and
- * Remove highlight set apart at the bottom.
- */
 export function TagPopover({
 	editor,
 	shape,
@@ -70,7 +63,6 @@ export function TagPopover({
 	editor: Editor
 	shape: PassageShape
 	range: { start: WordTarget; end: WordTarget; x: number; y: number }
-	/** Screen rect of the words being tagged; null when they are not laid out. */
 	selectionRect: () => DOMRect | null
 	close: () => void
 }) {
@@ -78,7 +70,6 @@ export function TagPopover({
 	const liveExisting = shape.props.highlights.find(
 		(h) => wordKey(h.start) === wordKey(range.start) && wordKey(h.end) === wordKey(range.end),
 	)
-	// While it leaves, it keeps showing what it showed: applying a tag must not reflow it as it goes.
 	const [frozen, setFrozen] = useState<{
 		range: typeof range
 		tags: Tag[]
@@ -88,7 +79,6 @@ export function TagPopover({
 		frozen?.range === range ? frozen : { tags: liveTags, existing: liveExisting }
 	const [creating, setCreating] = useState(false)
 	const newId = useMemo(() => ulid(), [])
-	// Opening focuses the current tag (or the first, or New tag…), as a menu does, never a swatch.
 	const focusTagId = tags.some((tag) => tag.id === existing?.tagId) ? existing?.tagId : tags[0]?.id
 	const firstRow = useRef<HTMLButtonElement>(null)
 	const newTagRow = useRef<HTMLButtonElement>(null)
@@ -98,7 +88,6 @@ export function TagPopover({
 		collapsedByKey.current = false
 		newTagRow.current?.focus()
 	}, [creating])
-	// Anchor to the selected words, so the popover sits below (or above) them and never covers them.
 	const rectOf = useRef(selectionRect)
 	rectOf.current = selectionRect
 	const anchor = useMemo(
@@ -158,7 +147,6 @@ export function TagPopover({
 					e.preventDefault()
 					;(firstRow.current ?? newTagRow.current)?.focus()
 				}}
-				// Escape first folds the name field back into its row; the next one closes.
 				onEscapeKeyDown={(e) => {
 					if (!creating) return
 					e.preventDefault()

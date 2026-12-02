@@ -32,8 +32,6 @@ test('tag sidebar: create, rename, recolor, delete with reassign', async () => {
 		await create.getByRole('button', { name: /^(Create|Add)/ }).click()
 		await expect(sidebar.getByRole('button', { name: 'Mercy. Show 0 highlights' })).toBeVisible()
 
-		// Creating closes the New tag popover, as the canvas one does; opening Edit tag must not blank
-		// the canvas. Rename and recolor.
 		await expect(create).toBeHidden()
 		await sidebar.getByRole('button', { name: 'Edit tag Judgment' }).click()
 		const edit = page.getByRole('dialog', { name: 'Edit tag Judgment' })
@@ -51,7 +49,6 @@ test('tag sidebar: create, rename, recolor, delete with reassign', async () => {
 		await expect(word).toHaveCSS('color', /.+/)
 		expect(await word.evaluate((el) => (el as HTMLElement).style.color)).toBe('var(--rose)')
 
-		// Delete with reassign.
 		await page
 			.getByRole('dialog', { name: 'Edit tag Wrath' })
 			.getByRole('button', { name: /^Delete tag/ })
@@ -83,7 +80,6 @@ test('Highlight mode applies a plain highlight at once; a click recolours it', a
 		await page.mouse.down()
 		await page.mouse.move(to.x, to.y, { steps: 8 })
 		await page.mouse.up()
-		// No popover and no tag: the words are simply highlighted.
 		await expect(page.locator('[data-word][data-tag-name="Highlight"]')).toHaveCount(3)
 		await expect(page.getByRole('dialog')).toHaveCount(0)
 		await expect(wordAt(page, 0)).toHaveCSS('color', /.+/)
@@ -100,7 +96,6 @@ test('Highlight mode applies a plain highlight at once; a click recolours it', a
 		await expect.poll(async () => (await passage())?.props.highlights[0]?.color).toBe('amber')
 		expect((await passage()).props.highlights[0].tagId).toBeUndefined()
 
-		// Clicking the highlight opens the small popover; a swatch recolours it.
 		await page.mouse.click(from.x, from.y)
 		const dialog = page.getByRole('dialog', { name: 'Highlight' })
 		await dialog.getByRole('button', { name: 'Rose' }).click()
@@ -169,7 +164,6 @@ test('tag popover: New tag… opens in place, Escape folds it, Return creates an
 		await expect(dialog).toBeHidden()
 		await expect(page.locator('[data-word][data-tag-name="Judgment"]')).toHaveCount(2)
 
-		// The study's tags are rows: the first has focus, Down reaches New tag…, Up comes back.
 		await page.keyboard.press('Escape')
 		await selectWords(page, 0)
 		await page.keyboard.press('ArrowRight')

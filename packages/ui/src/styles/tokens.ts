@@ -1,13 +1,3 @@
-/*
- * Margin's design tokens as typed values, in three independent layers (docs/plans/design-system.md,
- * "Scale, not platform" and "Glass"): the colour theme (`dark`, with `light` overriding it), the
- * size scale (`regular`, with `touch` overriding it) and the glass opacity (`glass`), plus the
- * tokens no layer changes. theme.css.ts emits
- * them as the same CSS custom properties as before (`canvasBg` is `--canvas-bg`), so plain CSS keeps
- * reading `var(--canvas-bg)` and `.css.ts` files read `vars` from @margin/ui.
- */
-
-/** The dark appearance, the default. */
 export const dark = {
 	night: '#141115',
 	canvasBg: '#141115',
@@ -130,7 +120,6 @@ export const light = {
 	inkWash: 'rgba(28, 25, 29, 0.09)',
 	inkWashStrong: 'rgba(28, 25, 29, 0.2)',
 	inkWashFlash: 'rgba(28, 25, 29, 0.4)',
-	/* Warm graphite rather than near-black, so pen marks sit under the scripture instead of over it. */
 	pen: '#3a3540',
 	textMutedOnGlass: '#5a555f',
 	glassBrightness: '1.05',
@@ -154,16 +143,13 @@ export const light = {
 	knob: '#fff',
 } satisfies Partial<Theme>
 
-/** The regular scale (compact macOS density), the default. Canvas shapes always use it. */
 export const regular = {
-	/* Type. */
 	text2xs: '10px',
 	textXs: '11px',
 	textSm: '12px',
 	textMd: '13px',
 	textLg: '15px',
 
-	/* Space, size and radius scale. */
 	strokeHairline: '1px',
 	space1: '2px',
 	space2: '4px',
@@ -224,7 +210,6 @@ export const glass = {
 	glassOpacity: '0.15',
 }
 
-/** Tokens no layer changes. */
 export const constant = {
 	/* Type: Apple system font everywhere; Gochi Hand only for handwritten notes. */
 	fontUi: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif",
@@ -232,7 +217,6 @@ export const constant = {
 	/* One dimming for every unavailable control, menu item and palette row. */
 	disabledOpacity: '0.45',
 
-	/* Motion. */
 	durationFast: '120ms',
 	durationBase: '150ms',
 	durationSlow: '180ms',

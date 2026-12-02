@@ -45,7 +45,6 @@ interface Props {
 	onTranslationChange: (translation: TranslationId) => void
 }
 
-/** Shown while the reference is still being typed; the parser's own message waits for Enter. */
 const TYPING_HINT = 'Enter a book and chapter.'
 const PASSAGE_FETCH_BATCH = 8
 
@@ -56,7 +55,6 @@ function PreviewBody({
 }: {
 	state: PreviewState
 	onPick: (value: string) => void
-	/** The reader pressed Enter on an unresolved reference: show the error as an error. */
 	insist: boolean
 }) {
 	switch (state.status) {
@@ -75,7 +73,6 @@ function PreviewBody({
 				</p>
 			)
 		case 'error':
-			// Half-typed references are normal: a quiet hint until the reader commits with Enter.
 			if (!insist && state.error.code === 'INVALID_SYNTAX')
 				return <p className={cx(insertHint, 'insert-hint')}>{TYPING_HINT}</p>
 			return (
@@ -98,7 +95,6 @@ function PreviewBody({
 			)
 		case 'resolved': {
 			const { preview, equivalent } = state
-			// Only mention the other translation when its numbering actually differs.
 			const other =
 				equivalent && equivalent.kind !== 'incomplete' && equivalent.ranges.length > 0
 					? formatRanges(equivalent.ranges)
@@ -121,7 +117,6 @@ function PreviewBody({
 	}
 }
 
-/** "Joh" finds no verses, but it may be the start of a reference: say how to finish one. */
 const startsBookName = (query: string) => {
 	const typed = normalizeBookAlias(query)
 	return (
@@ -138,7 +133,6 @@ function describeSearch({
 	state: SearchState
 	shown: number
 	query: string
-	/** The first results have taken long enough to say so; a fast search never flashes it. */
 	slow: boolean
 }) {
 	switch (state.kind) {
@@ -165,10 +159,6 @@ function describeTotal({ total, shown, query }: { total: number; shown: number; 
 	return shown < total ? `Showing ${shown} of ${count} verses` : `${count} verses found`
 }
 
-/**
- * One block per run of consecutive verses (hits arrive in canonical order), so Psalm 25:6 and
- * Psalm 51:1 land as two blocks rather than reading as one passage.
- */
 function passageRequests(hits: readonly BibleSearchHit[]) {
 	const requests: { translationId: TranslationId; ranges: [PassageRange] }[] = []
 	for (const { translationId, ref } of hits) {
@@ -219,16 +209,9 @@ export function InsertPassageDialog({
 	}
 	const [insist, setInsist] = useState(false)
 	useEffect(() => setInsist(false), [query, open])
-	// The dialog widens the first time results show and stays wide until it closes, so editing
-	// the query never flips its width back and forth.
 	const [wide, setWide] = useState(false)
-	// A translation picked from the pop-up outranks the Old Testament default (a qualifier still
-	// outranks both).
 	const [chosen, setChosen] = useState<TranslationId | null>(null)
-	// Scope narrows a search; it starts at the whole Bible each time the dialog opens.
 	const [scope, setScope] = useState('all')
-	// Each opening starts fresh, reset while rendering so its first frame never shows the last
-	// session's query, results or width. Closing changes nothing: the dialog leaves as it was.
 	const [session, setSession] = useState({ open, initialQuery })
 	if (session.open !== open || (open && session.initialQuery !== initialQuery)) {
 		setSession({ open, initialQuery })
@@ -239,7 +222,6 @@ export function InsertPassageDialog({
 			setScope('all')
 		}
 	}
-	// A reference ("John 3", "Amos 1:3–5") previews as before; anything else searches.
 	const mode = !query.trim() ? 'empty' : looksLikeReference(query) ? 'reference' : 'search'
 	const state = usePreview(
 		mode === 'reference' ? query : '',
@@ -247,7 +229,6 @@ export function InsertPassageDialog({
 		chosen ? undefined : oldTestamentTranslation,
 	)
 	const resolved = state.status === 'resolved' ? state.preview : null
-	// A fallback notice (JPS + NT) asks the reader to confirm the actual translation.
 	const switched = !!resolved?.notice && resolved.translation !== (chosen ?? translation)
 
 	const search = useBibleSearch({
@@ -264,18 +245,13 @@ export function InsertPassageDialog({
 				? search.state.previous
 				: undefined
 	const hits = list?.hits ?? []
-	// More pages remain for the query on screen (not one still being typed).
 	const more = search.state.kind === 'ready' && search.state.list.next !== null
-	// The selection follows the active row (click, arrows) until ⌘-click, ⇧ or Space starts marking
-	// rows; from then on the arrows only move the active row. Return adds whatever is selected.
 	const [active, setActive] = useState(0)
 	const [selected, setSelected] = useState<ReadonlySet<number>>(new Set([0]))
 	const [marking, setMarking] = useState(false)
 	const anchor = useRef(0)
 	const listbox = useRef<HTMLDivElement>(null)
 	const input = useRef<HTMLInputElement>(null)
-	// End, or ArrowDown on the last loaded row, waits for the next page and then carries on: to
-	// the new last row (End keeps loading until the end), or one row on.
 	const follow = useRef<{ to: 'end' | 'next'; from: number; kind: 'select' | 'range' | 'move' }>(
 		null,
 	)
@@ -287,15 +263,12 @@ export function InsertPassageDialog({
 		anchor.current = 0
 		follow.current = null
 	}, [search.key])
-	// Hits only ever append, so selected indices stay valid while pages load; they're added in
-	// canonical order even when their rows are scrolled out of the rendered range.
 	const chosenHits = [...selected]
 		.sort((left, right) => left - right)
 		.flatMap((index) => hits[index] ?? [])
 	const searchReady = search.state.kind === 'ready'
 	const searchSlow = useLingering(search.state.kind === 'loading' && !list, 300)
 
-	// The list scrolls to the active row itself, since the row may not be rendered yet.
 	const [reveal, setReveal] = useState(0)
 	function moveTo(index: number) {
 		setActive(index)
@@ -336,7 +309,6 @@ export function InsertPassageDialog({
 			setMarking(false)
 			return setSelected(new Set([index]))
 		}
-		// The first mark keeps what is already selected, so it never drops the row it started from.
 		const next = new Set(selected)
 		if (!marking) next.add(index)
 		else if (!next.delete(index)) next.add(index)
@@ -373,7 +345,6 @@ export function InsertPassageDialog({
 			event.preventDefault()
 			void confirm()
 		} else if (event.key.length === 1 && !event.metaKey && !event.ctrlKey) {
-			// Typing goes back to the field, which receives the key.
 			input.current?.focus()
 		}
 	}
@@ -430,8 +401,6 @@ export function InsertPassageDialog({
 		}
 	}
 
-	// Adding is usually quicker than a frame or two: the button only says so when it isn't, so it
-	// never flickers on the way out.
 	const adding = useLingering(busy)
 	const addLabel = adding
 		? 'Adding…'
@@ -449,7 +418,6 @@ export function InsertPassageDialog({
 			? searchReady && chosenHits.length > 0
 			: !!resolved && !(state.status === 'resolved' && state.stale))
 	const showResults = mode === 'search' && hits.length > 0
-	// Set while rendering, so the dialog starts widening in the frame the results first show.
 	if (open && showResults && !wide) setWide(true)
 
 	return (

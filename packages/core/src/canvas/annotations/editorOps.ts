@@ -56,7 +56,6 @@ export function confirmDeletion() {
 }
 export const cancelDeletion = () => useDeleteRequest.setState({ editor: null, ids: [], plan: null })
 
-/** Deletes the selection, asking once when passages (and their annotations) are involved. */
 export function requestDeleteSelection(editor: Editor) {
 	const ids = [...editor.getSelectedShapeIds()]
 	if (!ids.length || editor.getIsReadonly()) return
@@ -68,7 +67,6 @@ export function requestDeleteSelection(editor: Editor) {
 	}
 }
 
-/** ⌘D: new shape and highlight IDs; tags reused; outside arrow targets become free points. */
 export function duplicateSelection(editor: Editor) {
 	const ids = [...editor.getSelectedShapeIds()]
 	if (!ids.length || editor.getIsReadonly()) return
@@ -97,10 +95,6 @@ export function duplicateSelection(editor: Editor) {
 
 type MarginContent = TLContent & { marginTags?: unknown }
 
-/**
- * Deleting passages or notes always cascades (incident arrows, associations) in one
- * transaction, whichever path triggered it; copy carries the tag catalog; paste imports it.
- */
 export function installAnnotationBehavior(editor: Editor) {
 	const deleteShapes = editor.deleteShapes.bind(editor)
 	editor.deleteShapes = (shapes) => {
@@ -137,7 +131,6 @@ export function installAnnotationBehavior(editor: Editor) {
 	}
 }
 
-/** Copy payload hook: attach the tags the copied highlights reference. */
 export function withReferencedTags(editor: Editor, content: TLContent): TLContent {
 	const used = new Set(
 		referencedTagIds(

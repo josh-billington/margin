@@ -76,7 +76,6 @@ export const lookupTransliteration = style({
 export const lookupEnglish = style({
 	color: vars.ink,
 })
-/* Words the translators supplied are italic in the KJV; keep that cue here. */
 export const lookupSupplied = style({
 	fontStyle: 'italic',
 })
@@ -119,7 +118,6 @@ export const lookupCollapsed = style({
 	WebkitLineClamp: '2',
 	overflow: 'hidden',
 })
-/* Its own line under the renderings, expanded or not, never run on after the last word. */
 globalStyle(`${lookupFacts} .text-button`, {
 	display: 'block',
 	height: 'auto',
@@ -127,7 +125,6 @@ globalStyle(`${lookupFacts} .text-button`, {
 	padding: 0,
 	fontSize: vars.textSm,
 })
-/* A Strong's cross-reference: reads as a link, opens that entry in the same popover. */
 export const lookupRef = style({})
 globalStyle(`.margin-popover ${lookupRef}`, {
 	display: 'inline',
@@ -203,17 +200,14 @@ globalStyle(`${lookupManual} input, ${lookupManual} select`, {
 globalStyle(`${lookupManual} .popover-action`, {
 	marginTop: 0,
 })
-/* The word being looked up stays marked while its popover is open. */
 export const lookupTarget = style({
 	background: vars.inkWashStrong,
 	borderRadius: vars.radiusXs,
 })
-/* Dictionary switcher: only shown when more than one dictionary covers the entry. */
 export const lookupDictionaries = style({
 	flexShrink: 0,
 	margin: `0 ${vars.space6} ${vars.space4}`,
 })
-/* A body that is still loading: one centred spinner, no text. */
 export const lookupLoading = style({
 	display: 'flex',
 	justifyContent: 'center',

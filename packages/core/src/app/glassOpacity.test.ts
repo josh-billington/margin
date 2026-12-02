@@ -11,8 +11,6 @@ import {
 	parseGlassOpacity,
 } from '@shared/ipc/contract'
 
-// The glass value crosses three places: main (the native tint), the contract (the launch value)
-// and @margin/ui's tokens (the CSS). Core uses all three, so it checks they agree.
 describe('glass opacity', () => {
 	it('has one default and one chrome floor in the contract and the tokens', () => {
 		expect(Number(tokens.glassOpacity)).toBe(GLASS_OPACITY_DEFAULT)
@@ -37,7 +35,6 @@ describe('glass tint', () => {
 		expect(glassOpacityForTint(0)).toBe(GLASS_OPACITY_DEFAULT)
 		expect(glassOpacityForTint(1)).toBe(GLASS_OPACITY_TINTED)
 		expect(glassOpacityForTint(0.5)).toBe(0.45)
-		// Never solid: opacity 1 is glass off, which only a relaunch can switch.
 		expect(GLASS_OPACITY_TINTED).toBeLessThan(1)
 		expect(glassOpacityForTint(-1)).toBe(GLASS_OPACITY_DEFAULT)
 		expect(glassOpacityForTint(2)).toBe(GLASS_OPACITY_TINTED)

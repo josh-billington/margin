@@ -32,11 +32,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
-      # The ui stories run as tests in headless Chromium, checked by axe (packages/ui/vitest.config.ts).
       - run: pnpm --filter @margin/ui exec playwright install --only-shell chromium
-      # Corpus tests skip here: the Bible and lexicon databases are generated locally, not committed.
       - run: pnpm test
-      # The iPad bundle embeds the generated Bible database, so it only builds where the corpora exist.
       - run: pnpm exec nx run-many -t build --exclude=@margin/ipad
 
   site:

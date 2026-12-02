@@ -27,22 +27,12 @@ export type CommandId =
 export interface AppCommand {
 	id: CommandId
 	title: string
-	/** A title that tracks state ("Hide sidebar" / "Show sidebar"), as native menus do. */
 	label?: () => string
 	group: 'Study' | 'Selection' | 'Workspace' | 'View'
-	/** Keycap label shown in the palette and tooltips. */
 	shortcut?: string
-	/** Bound globally by useGlobalShortcuts (⌘ + key). Canvas-scoped shortcuts omit this. */
 	binding?: { key: string; shift?: boolean; ctrl?: boolean }
-	/** Listed in the command palette (on every host, or on hosts that pass the check). */
 	palette?: boolean | ((host: Platform) => boolean)
-	/** Listed in the palette only on a host with no menu bar to carry it, so a keyboard reaches it. */
 	paletteWithoutMenuBar?: boolean
-	/**
-	 * Whether the palette row is available, read when the palette renders (selection was captured as
-	 * it opened). Rows that can't act are dimmed, as in native menus. The menu and the shortcut still
-	 * run the command, which explains what to select.
-	 */
 	available?: () => boolean
 	enabled?: () => boolean
 	run: () => void
@@ -187,8 +177,6 @@ export const commands: AppCommand[] = [
 		paletteWithoutMenuBar: true,
 		run: () => (isEditingText() ? document.execCommand('redo') : getActiveEditor()?.redo()),
 	},
-	// macOS: ⌘0 is Actual Size (Preview, Safari, Pages). Canvas apps such as Sketch then use ⌘1 to
-	// fit everything and ⌘2 to fit the selection, the same 0 / 1 / 2 order as tldraw's ⇧ keys.
 	{
 		id: 'view.actualSize',
 		title: 'Actual size',
@@ -236,7 +224,6 @@ export const commands: AppCommand[] = [
 		group: 'View',
 		run: () => void updatePreferences({ appearance: 'dark' }),
 	},
-	// Temporary, development builds only: compares the prototype popover motion with the current one.
 	{
 		id: 'dev.fluidPopoverMotion',
 		title: 'Toggle fluid popover motion',
@@ -249,7 +236,6 @@ export const commands: AppCommand[] = [
 
 const byId = new Map(commands.map((command) => [command.id, command]))
 export const shortcutFor = (id: CommandId) => byId.get(id)?.shortcut
-/** The one name for a command, shared by tooltips and the palette (tooltips drop the ellipsis). */
 export const labelFor = (command: AppCommand) => command.label?.() ?? command.title
 export const titleFor = (id: CommandId) => {
 	const command = byId.get(id)

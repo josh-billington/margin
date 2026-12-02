@@ -1,10 +1,3 @@
-/*
- * The touch scale (docs/plans/design-system.md, "Scale, not platform"). The app sets
- * `data-scale="touch"` on <html> for a host without the Mac's menu bar or with a finger for a
- * pointer; components stay the same and the touch scale's token overrides (tokens.ts) size them.
- * Canvas shapes keep the regular sizes (canvas.css).
- */
-
 /* Dynamic Type: the iPad's text-size setting arrives as the system body size (17px by default),
    which the touch type scale is expressed against. */
 :root[data-scale='touch'] {

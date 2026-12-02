@@ -5,8 +5,6 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import { expect, it } from 'vitest'
 
-// verify-corpus parses data/raw; with a file missing the loader would try to download it, and
-// tests must not touch the network. Restore sources with `pnpm import:bible`.
 const pins = z
 	.object({ sources: z.array(z.object({ filename: z.string() })) })
 	.parse(JSON.parse(readFileSync(resolve('data/sources.json'), 'utf8')))
@@ -30,7 +28,6 @@ it.skipIf(missing.length > 0)(
 	60_000,
 )
 
-// The mapping check reads the generated database, which a fresh checkout (CI) does not have.
 const bible = resolve('resources/bible/margin-bible.sqlite')
 
 it.skipIf(!existsSync(bible))('matches the original whole-corpus algorithm for every edition pair and chapter, including partial split/merge groups', () => {

@@ -2,21 +2,6 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-/*
- * Core's CSS against @margin/ui's class names (docs/plans/design-system.md, "Before 2b").
- *
- * ui's components style themselves with vanilla-extract classes, and still emit their old class
- * names (`button button-primary`, `field`, `segmented`…), which core's CSS and the e2e tests select
- * on. Two things keep that safe, and this checks both:
- *
- * - Core's rules on those names win ties with ui's rules by coming later. ui's styles load first
- *   (main.tsx imports them before core's stylesheet, and components.ts gathers every component's
- *   styles so none arrives later in a lazy chunk). The list of core selectors that reach a ui class
- *   name is kept below, so a new one is a reviewed change, not a silent one.
- * - Only ui puts its class names on elements. A core element wearing one (`className="tag-swatch"`)
- *   gets none of ui's styles, which live on the hashed class the component adds.
- */
-
 const src = join(import.meta.dirname, '..')
 const ui = join(import.meta.dirname, '../../../ui/src')
 
@@ -27,7 +12,6 @@ const files = (dir: string, test: (name: string) => boolean): string[] =>
 		return test(entry.name) ? [path] : []
 	})
 
-/** The text between `open` at `start` and its matching close. */
 function balanced(text: string, start: number, open: string, close: string) {
 	let depth = 0
 	for (let i = start; i < text.length; i++) {
@@ -37,8 +21,6 @@ function balanced(text: string, start: number, open: string, close: string) {
 	return ''
 }
 
-/** `code` without the string literals that are not class names: operands of `===`/`!==` and values
- * in a recipe call's object (`button({ variant: 'icon' })`, `cx` and `classes` aside). */
 function withoutNonClassLiterals(code: string) {
 	const literal = String.raw`(['"\x60])(?:\\.|(?!\%d)[^\\])*\%d`
 	const compared = new RegExp(
@@ -55,7 +37,6 @@ function withoutNonClassLiterals(code: string) {
 	}
 }
 
-/** Class-name-like words in the string literals of `code`, template holes left out. */
 function literalWords(code: string) {
 	const words: string[] = []
 	for (const [, , body] of withoutNonClassLiterals(code).matchAll(
@@ -65,7 +46,6 @@ function literalWords(code: string) {
 	return words.filter((word) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(word))
 }
 
-/** `text` split at its top-level commas. */
 function splitTopLevel(text: string) {
 	const parts = ['']
 	let depth = 0
@@ -78,8 +58,6 @@ function splitTopLevel(text: string) {
 	return parts
 }
 
-/** The expressions of a file that build class names: `className` values, `cx(…)` and `classes(…)`
- * arguments, the values of a `classes` map, and the values of a Sonner `classNames` object. */
 function classExpressions(code: string) {
 	const parts: { kind: 'expression' | 'map'; code: string }[] = []
 	const expression = (text: string) => parts.push({ kind: 'expression', code: text })
@@ -103,7 +81,6 @@ function classExpressions(code: string) {
 	return parts
 }
 
-/** The class names a component file puts on elements. */
 function emittedClasses(code: string) {
 	return literalWords(
 		classExpressions(code)
@@ -119,7 +96,6 @@ const uiClasses = new Set(
 	),
 )
 
-/** A selector list's selectors, split at its own commas, not those inside `:is(…)`. */
 function splitList(list: string) {
 	const parts = ['']
 	let depth = 0
@@ -132,7 +108,6 @@ function splitList(list: string) {
 	return parts
 }
 
-/** Every style rule's selectors, at-rule blocks entered, keyframes and comments skipped. */
 function selectors(css: string) {
 	const found: string[] = []
 	const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
@@ -156,8 +131,6 @@ function selectors(css: string) {
 	return found
 }
 
-/** The selectors of a `.css.ts` file: its string literals (`${…}` holes kept), split at commas. Only
- * those naming a ui class are kept, so values and import paths drop out. */
 function styleSelectors(code: string) {
 	return [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)]
 		.flatMap(([, , body]) => splitList(body!))
@@ -183,7 +156,6 @@ describe('core and ui class names', () => {
 			'margin-menu-scroll',
 		])
 			expect(uiClasses).toContain(name)
-		// Variant names, not class names: compared against, or passed to a recipe.
 		for (const name of ['plain', 'bare', 'icon', 'row-icon']) expect(uiClasses).not.toContain(name)
 	})
 
@@ -193,14 +165,12 @@ describe('core and ui class names', () => {
 			(name) => /\.tsx?$/.test(name) && !/\.(css|stories|test)\.tsx?$/.test(name),
 		).flatMap((file) => {
 			const code = readFileSync(file, 'utf8')
-			// Identifiers imported from `.css` modules: named imports, or a namespace (`styles.field`).
 			const hashed = [...code.matchAll(/^import\s+(.+?)\s+from\s+'[^']*\.css'/gms)].flatMap(
 				([, clause]) =>
 					[...clause!.matchAll(/\*\s+as\s+(\w+)|(?<!type\s)\b(\w+)\s*(?:,|\}|$)/g)].map(
 						(m) => m[1] ?? m[2]!,
 					),
 			)
-			// Looked for in code, not in the words of a string: `'button'` is not the `button` recipe.
 			const hasHashed = (text: string) => {
 				const code = text
 					.replace(/(['"])(?:\\.|(?!\1)[^\\])*\1/g, ' ')
@@ -210,7 +180,6 @@ describe('core and ui class names', () => {
 				return hashed.some((name) => new RegExp(`\\b${name}\\b`).test(code))
 			}
 			const parts = classExpressions(code)
-			// A `classes` map is joined with the hashed class where it is used: `cx(classes[variant], …)`.
 			const mapUses = parts.filter(
 				(part) => part.kind === 'expression' && /\bclasses\[/.test(part.code),
 			)
@@ -234,7 +203,6 @@ describe('core and ui class names', () => {
 				.filter((selector) => classesIn(selector).some((name) => uiClasses.has(name)))
 				.map((selector) => `${relative(src, file)}: ${selector}`)
 		})
-		// Each wins against ui's rules by specificity, or by loading after them on a tie.
 		expect(reaching).toMatchInlineSnapshot(`
 			[
 			  "app/AppShell.css.ts: .tooltip",

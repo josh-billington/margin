@@ -39,9 +39,7 @@ describe('focus brightness', () => {
 		const bright = computeBrightSet(model, { level: 'passage', passageId: 'p1' })
 		expect(bright.has('n-far')).toBe(false)
 		expect(bright.has('p2')).toBe(false)
-		// The arrow directly meets focused content; its far passage stays dim.
 		expect(bright.has('crossPassage')).toBe(true)
-		// An arrow between a bright note and a dim note is the bright note's direct arrow.
 		expect(bright.has('chain')).toBe(true)
 	})
 	it('verse focus keeps that verse, its notes, and whole-passage notes', () => {

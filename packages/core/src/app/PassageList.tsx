@@ -9,7 +9,6 @@ import { runCommand, titleFor } from './commands'
 import { sectionHeading, sidebarHint } from './Sidebar.css'
 import { passageList, passageListRow } from './PassageList.css'
 
-/** SPEC §6.2: passages in scripture order (not canvas order) for keyboard and screen-reader use. */
 export function PassageList({ editor }: { editor: Editor | null }) {
 	const items = useValue(
 		'passage list',

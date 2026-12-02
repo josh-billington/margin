@@ -81,7 +81,6 @@ async function verify() {
 					book.verses,
 				)
 			}
-			// Every persisted verse must decode to exactly the tokens re-imported from the raw source.
 			const stored = new Map(
 				z
 					.array(
@@ -119,7 +118,6 @@ async function verify() {
 					JSON.stringify(verse.tokens),
 					`${translation} ${ref.book} ${ref.chapter}:${ref.verse}`,
 				)
-				// Validate token index contiguity and absence of source markup.
 				assert(tokens.length > 0)
 				assert.deepEqual(
 					tokens.map((token) => token.i),
@@ -229,7 +227,6 @@ async function verify() {
 			verse: 2,
 		})
 		assert.equal(mapped('Psalm 3:1', 'jps1917').kind, 'incomplete')
-		// The service wrapper the renderer reaches over IPC must agree with the direct mapping.
 		const malachi = bible.resolveReference('Malachi 4:1-6', 'kjv')
 		if (malachi.kind !== 'resolved') throw new Error(malachi.message)
 		assert.deepEqual(

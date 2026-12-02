@@ -46,11 +46,6 @@ function searchWindows({ scope, translation }: BibleSearchRequest) {
 	return windows
 }
 
-/**
- * One page of hits in canonical order. Rowids encode book, chapter and verse, and the windows
- * cover ascending, disjoint rowid ranges, so the last rowid of a page is a cursor that crosses
- * windows without counting what came before it.
- */
 export async function searchBible({
 	db,
 	request,
@@ -84,7 +79,6 @@ export async function searchBible({
 			}
 		}
 	}
-	// One row past the page says whether another page follows.
 	const rows: { rowid: number; hit: BibleSearchHit }[] = []
 	for (const { first, end, id } of windows) {
 		const from = Math.max(first * BOOK_STRIDE, (request.after ?? -1) + 1)

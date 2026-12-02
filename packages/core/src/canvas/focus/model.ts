@@ -2,7 +2,6 @@ import type { Editor } from 'tldraw'
 import { wordBindingMetadataSchema } from '@shared/study/types'
 import type { DimModel } from './dimming'
 
-/** Reads notes and arrow terminals from the live document for the pure brightness function. */
 export function dimModel(editor: Editor): DimModel {
 	const shapes = editor.getCurrentPageShapes()
 	return {

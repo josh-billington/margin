@@ -2,7 +2,6 @@ import { ulid } from 'ulid'
 import type { PassageText, VerseRef } from '@shared/bible/types'
 import type { Highlight, PaletteColor, WordTarget } from '@shared/study/types'
 
-/** What a highlight is painted with: a tag, or a plain colour. */
 export type Paint = { tagId: string } | { color: PaletteColor }
 export const paintOf = (h: Pick<Highlight, 'tagId' | 'color'>): Paint =>
 	h.tagId ? { tagId: h.tagId } : { color: h.color ?? 'amber' }
@@ -27,7 +26,6 @@ export function highlightAt(text: PassageText, highlights: Highlight[], target: 
 	)
 }
 
-/** Inclusive replacement in snapshot order; null removes only the selected range. */
 export function replaceRange(
 	text: PassageText,
 	highlights: Highlight[],
@@ -73,7 +71,6 @@ export function replaceRange(
 	})
 }
 
-/** Moves every highlight of one tag to another (or removes them), merging newly adjacent ranges. */
 export function retagHighlights(
 	text: PassageText,
 	highlights: Highlight[],
@@ -106,7 +103,6 @@ export function retagHighlights(
 	})
 }
 
-/** Matches of one tag in reading order: top-to-bottom, left-to-right passages, then word order. */
 export function orderTagMatches(
 	passages: { id: string; x: number; y: number; text: PassageText; highlights: Highlight[] }[],
 	tagId: string,

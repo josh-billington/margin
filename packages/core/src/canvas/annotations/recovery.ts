@@ -15,11 +15,6 @@ interface Invalid {
 	target?: unknown
 }
 
-/**
- * SPEC §7.4: validate every highlight and word binding against its owning snapshot.
- * Invalid highlights move into page meta `invalidAnnotations` (not attached to other words);
- * invalid bindings are recorded and left untouched. The user is told how many were affected.
- */
 export function validateLoadedAnnotations(editor: Editor) {
 	const found: Invalid[] = []
 	const passages = editor.getCurrentPageShapes().filter((s) => s.type === 'passage')

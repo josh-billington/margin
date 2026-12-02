@@ -32,8 +32,6 @@ function NewTag() {
 	)
 }
 
-/** The tag picker's rows (`popover-row`), the applied tag pressed, then a destructive row and an
- * action (`popover-action`). The picker's own layout (width, inset) is the app's. */
 function Rows() {
 	return (
 		<Popover defaultOpen>
@@ -73,8 +71,6 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The sidebar's New tag popover: a field, the swatches and a primary button. */
 export const Form: Story = { render: () => <NewTag /> }
 
-/** Rows in a popover's list, and its footer action. */
 export const ListRows: Story = { render: () => <Rows /> }

@@ -12,8 +12,6 @@ const version = (input: unknown) =>
 	z.object({ schemaVersion: z.number().int().nonnegative() }).parse(input).schemaVersion
 export type StudyMigration = (input: unknown) => unknown
 
-// Each entry upgrades exactly one app-owned schema version. Historical migrations
-// remain here when future versions ship; SDK record migration stays with tldraw.
 export function migrateVersioned(
 	input: unknown,
 	current: number,

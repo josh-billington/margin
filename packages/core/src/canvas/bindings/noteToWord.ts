@@ -7,7 +7,6 @@ import { normalizedWordCenter, wordAnchorForElement } from './words'
 const NOTE_GAP = 64
 const STACK_GAP = 16
 
-/** Right of the passage at the word's height, nudged down past notes already sitting there. */
 function notePosition(editor: Editor, passage: PassageShape, wordTop: number, width: number) {
 	const bounds = editor.getShapePageBounds(passage)!
 	const spot = new Box(bounds.maxX + NOTE_GAP, wordTop, width, 40)
@@ -24,10 +23,6 @@ function notePosition(editor: Editor, passage: PassageShape, wordTop: number, wi
 	return { x: spot.x, y: spot.y, passageRight: bounds.maxX }
 }
 
-/**
- * Creates a note beside a passage and an arrow from the note to one word, bound at both ends,
- * as a single undo step. Returns the note id.
- */
 export function createNoteForWord(
 	editor: Editor,
 	passage: PassageShape,
@@ -92,7 +87,6 @@ export function createNoteForWord(
 	return noteId
 }
 
-/** The word an arrow should point at for a selected range: the middle word of the phrase. */
 export function phraseAnchorWord(editor: Editor, passageId: string, start: Element, end: Element) {
 	const words = [
 		...editor

@@ -58,12 +58,9 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** The palette's list, outside its dialog. Type to filter. */
 export const List: Story = {
 	render: () => <Palette />,
 	parameters: {
-		// The highlighted row's text is under 4.5:1 on the opaque palette. Palette colours are
-		// deferred by the owner; turn this back on when they're reworked.
 		a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } },
 	},
 }

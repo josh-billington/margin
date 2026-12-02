@@ -1,6 +1,5 @@
 name: deploy site
 
-# main deploys to production (margin-bible.pages.dev); a PR gets a Cloudflare preview of its branch.
 on:
   push:
     branches: [main]

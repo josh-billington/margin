@@ -4,12 +4,6 @@ import { popoverTags } from './highlights/TagPopover.css'
 import { lookupRef } from './lookup/LookupPopover.css'
 import { translationChange, translationControl } from './shapes/passage/TranslationControl.css'
 
-/* What the canvas puts inside @margin/ui's popovers (PopoverContent's `.margin-popover`): groups,
-   headings, rules and text links shared by the passage, note, tag and lookup popovers. */
-
-/* A labelled control group (Size, Font, Colour): label above, control below, like a field. The
-   translation control and the tag popover's two rows (dots, tag list) lay themselves out
-   (TagPopover.css), so they are left out here rather than won by cascade order. */
 globalStyle(
 	`.margin-popover > div[role='group']:not(${translationControl}, .color-choices, ${popoverTags})`,
 	{
@@ -29,8 +23,6 @@ globalStyle('.margin-popover hr', {
 	border: 0,
 	background: vars.hairline,
 })
-/* Text links (Change to, Show more, a Strong's number) take no fill from the popover's bare-button
-   base; a press dims them instead, like .text-button. */
 globalStyle(
 	`.margin-popover :is(${translationChange}, .text-button, ${lookupRef}):not(:disabled):is(:hover, :active)`,
 	{

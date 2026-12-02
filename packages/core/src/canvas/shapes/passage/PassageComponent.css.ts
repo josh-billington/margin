@@ -15,12 +15,8 @@ export const passageBlock = style({
 		'--tl-text-outline-reference': 'none',
 	},
 	color: vars.textScripture,
-	/* Inner gutter so the title and scripture never touch the selection outline. */
 	padding: `${vars.space5} 18px ${vars.space6}`,
 })
-/* A block just added stays unseen until it has measured and been placed by its real height, then
-   fades in where it landed while the view moves to it (tools/commands.ts). A plain fade, so Reduce
-   Motion keeps it. */
 globalStyle(`${passageBlock}[data-arrival='pending']`, {
 	opacity: 0,
 })
@@ -47,7 +43,6 @@ globalStyle(`${passageHeader} > span:first-child`, {
 })
 export const passageHeaderActions = style({
 	display: 'inline-flex',
-	/* Optically align the glyph, not the button's hover box, with the text edge. */
 	marginRight: '-6px',
 })
 globalStyle(`${passageHeader} button`, {
@@ -111,7 +106,6 @@ export const verseLine = style({
 	display: 'block',
 	marginBottom: '0.4em',
 })
-/* Temporary drag/tag selection: one band per line, painted under the text like a native selection. */
 export const rangePreview = style({
 	position: 'absolute',
 	zIndex: -1,
@@ -156,7 +150,6 @@ globalStyle(`${word}[data-tag-name]:focus-visible::after`, {
 	zIndex: 3,
 	pointerEvents: 'none',
 })
-/* Tag emphasis: underline + background so matching never depends on hue alone. */
 export const tagEmphasis = style({})
 globalStyle(`${word}${tagEmphasis}`, {
 	textDecoration: 'underline',

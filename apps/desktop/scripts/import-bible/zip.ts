@@ -1,6 +1,5 @@
 import { inflateRawSync } from 'node:zlib'
 
-/** Read the pinned ZIP's central directory without invoking a platform unzip binary. */
 export function readZip(buffer: Buffer): Map<string, Buffer> {
 	let end = buffer.length - 22
 	while (end >= Math.max(0, buffer.length - 65557) && buffer.readUInt32LE(end) !== 0x06054b50) end--

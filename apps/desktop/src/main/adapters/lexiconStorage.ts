@@ -8,7 +8,6 @@ export {
 	LEXICON_STORAGE_VERSION,
 } from '@margin/services/lexicon/storage'
 
-/** Keep exact source text only where it cannot be recovered from the verified snapshot. */
 export function encodeSpans(spans: readonly SourceSpan[], tokens: readonly Token[]): Buffer {
 	return deflateRawSync(
 		Buffer.from(

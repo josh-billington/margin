@@ -4,11 +4,6 @@ export interface GesturePoint {
 	y: number
 }
 
-/**
- * A finger held still on one spot. It fires once the hold time passes, and is cancelled by moving
- * past the slop, lifting early or a second finger, so pans, pinches and taps stay with tldraw.
- * `onPressStart` and `onPressEnd` bracket the whole touch, held or not, for press feedback.
- */
 export function createLongPress({
 	delay,
 	slop,
@@ -53,7 +48,6 @@ export function createLongPress({
 			if (pending?.pointerId !== point.pointerId) return
 			if (Math.hypot(point.x - pending.x, point.y - pending.y) > slop) cancel()
 		},
-		/** Ends the press; true when it had already fired, so the caller can swallow the release. */
 		up(pointerId: number) {
 			if (pending?.pointerId === pointerId) cancel()
 			const fired = firedFor === pointerId
@@ -65,10 +59,6 @@ export function createLongPress({
 	}
 }
 
-/**
- * Two taps of a finger or pencil close together in time and place. A mouse is left alone: its
- * double click arrives as `dblclick`.
- */
 export function createDoubleTap({
 	onDoubleTap,
 	interval = 450,

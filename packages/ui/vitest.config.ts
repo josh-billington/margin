@@ -2,13 +2,11 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin'
 import { playwright } from '@vitest/browser-playwright'
 import { defineConfig } from 'vitest/config'
 
-/*
- * Runs every story as a test in headless Chromium: it must render, and the accessibility add-on
- * checks it with axe (`a11y: { test: 'error' }` in .storybook/preview.tsx), so a violation fails.
- * The package's plain unit tests (*.test.ts) run with the rest of the workspace's, under Node.
- */
 export default defineConfig({
 	plugins: [storybookTest({ configDir: '.storybook' })],
+	// vanilla-extract adds this import when it compiles `recipe()` calls, so Vite's pre-bundle scan
+	// of the source never sees it; found mid-run, it re-optimizes and reloads the browser tests.
+	optimizeDeps: { include: ['@vanilla-extract/recipes/createRuntimeFn'] },
 	test: {
 		name: 'storybook',
 		browser: {

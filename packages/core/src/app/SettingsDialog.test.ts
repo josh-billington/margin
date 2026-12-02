@@ -7,7 +7,6 @@ import type { GlassMode, Preferences } from '@shared/ipc/contract'
 import type { SliderProps } from '@margin/ui'
 import type * as PreferencesModule from '../lib/preferences'
 
-// Settings with its controls stubbed: the Tint slider's handlers are called directly, as Radix would.
 const host = vi.hoisted(() => ({
 	prefs: null as Preferences | null,
 	update: vi.fn(),
@@ -106,7 +105,6 @@ it('does not cut off a drag that starts within the delay of a commit', async () 
 	await act(() => slider().onCommit?.(0.5))
 	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS - 100))
 	await act(() => slider().onChange(0.7))
-	// The old save would fire mid-drag and snap the thumb back to 0.5.
 	await act(() => vi.advanceTimersByTime(TINT_SAVE_DELAY_MS))
 	expect(host.update).not.toHaveBeenCalled()
 	expect(slider().value).toBe(0.7)

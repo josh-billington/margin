@@ -6,8 +6,6 @@ export const insertDialog = style({
 	padding: vars.space6,
 	fontSize: vars.textMd,
 })
-/* On the Mac, results read better wide: verses wrap to two lines instead of four. The width eases
-   out alongside the list's height. iPad sheets keep their size. */
 globalStyle(`:root:not([data-platform='ipad']) ${insertDialog}`, {
 	transition: `width ${vars.durationSlow} ${vars.easeOut}`,
 })
@@ -31,7 +29,6 @@ export const insertTitle = style({
 	fontWeight: 600,
 	lineHeight: 1.3,
 })
-/* The field takes the width; the translation pop-up sits at its end, on the field's baseline. */
 export const insertRow = style({
 	display: 'grid',
 	gridTemplateColumns: 'minmax(0, 1fr) auto',
@@ -117,7 +114,6 @@ export const insertActions = style({
 	justifyContent: 'flex-end',
 	gap: vars.space4,
 })
-/* Search: the same field searches when its text isn't a reference. */
 export const searchStatus = style({
 	display: 'flex',
 	alignItems: 'center',
@@ -131,7 +127,6 @@ globalStyle(`${searchStatus} p`, {
 	margin: 0,
 	minWidth: 0,
 })
-/* A borderless pop-up (search scope, translation) drawn with its own down chevron. */
 export const plainPopup = style({
 	position: 'relative',
 	display: 'inline-flex',
@@ -153,8 +148,6 @@ globalStyle(`${plainPopup} select`, {
 	borderRadius: vars.radiusSm,
 	transition: `background-color ${vars.durationFast} ease, color ${vars.durationFast} ease`,
 })
-/* Its own chevron replaces the one every pop-up draws, which the light appearance re-applies with
-   a more specific rule. */
 globalStyle(`:root[data-appearance] ${plainPopup} select`, {
 	backgroundImage: 'none',
 })
@@ -163,18 +156,14 @@ globalStyle(`${plainPopup} svg`, {
 	right: vars.space3,
 	pointerEvents: 'none',
 })
-/* It answers the press, not the hover, like the other menus. */
 globalStyle(`${plainPopup} select:active`, {
 	color: vars.ink,
 	background: vars.pressed,
 })
-/* Beside the field, the translation pop-up takes the field's height. */
 export const insertTranslation = style({})
 globalStyle(`${insertTranslation} select`, {
 	height: vars.rowH,
 })
-/* Grows only while results are shown; the dialog keeps the Add verses size otherwise. It opens
-   with the widening and closes faster, as exits do. */
 export const searchResults = style({
 	maxHeight: 0,
 	margin: `calc(-1 * ${vars.space5}) calc(-1 * ${vars.space6}) 0`,
@@ -191,7 +180,6 @@ globalStyle(`${searchResults}[data-open='true']`, {
 	borderBlock: `${vars.strokeHairline} solid ${vars.hairline}`,
 })
 globalStyle(`${searchResults}:focus-visible`, {
-	/* Like a macOS list, the keyboard row's wash shows focus; the list itself takes no ring. */
 	outline: 'none',
 })
 globalStyle(`${searchResults}`, {
@@ -205,7 +193,6 @@ export const searchRows = style({
 	position: 'relative',
 	width: '100%',
 })
-/* Rows are virtualized: each is placed by the list and measured as it renders. */
 export const searchRow = style({
 	position: 'absolute',
 	top: 0,
@@ -225,8 +212,6 @@ globalStyle(`${searchGroupHeading} span`, {
 	fontWeight: 400,
 	fontVariantNumeric: 'tabular-nums',
 })
-/* The row keeps the heading's place; the visible heading is the sticky one in its book's box,
-   which spans the book's rows so the next heading pushes it off the top. */
 globalStyle(`${searchRow}${searchGroupHeading}`, {
 	visibility: 'hidden',
 })
@@ -266,8 +251,6 @@ export const searchHit = style({
 globalStyle(`${searchHit}[aria-selected='true']`, {
 	background: vars.selected,
 })
-/* The keyboard row takes a menu-style wash rather than a ring, over the selection when it's
-   one of the selected rows. */
 globalStyle(`${searchResults}:focus-visible ${searchHit}[data-active='true']`, {
 	background: vars.hover,
 })
@@ -295,7 +278,6 @@ globalStyle(`${searchHitRef} span`, {
 export const searchHitText = style({
 	color: vars.textScripture,
 })
-/* Matched words get the canvas's ink wash; a phrase is one continuous wash. */
 globalStyle(`${searchHit} mark`, {
 	color: 'inherit',
 	background: vars.inkWashStrong,

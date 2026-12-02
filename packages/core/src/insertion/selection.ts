@@ -4,7 +4,6 @@ import { formatScriptureCopy } from './copy'
 import type { CopiedWord } from './copy'
 import { translationNames } from './labels'
 
-/** Collects the selected words in `root` in scripture order; null when no scripture is selected. */
 export function copySelectedScripture(
 	root: HTMLElement | null,
 	translationId: TranslationId,

@@ -1,6 +1,5 @@
 import { DownloadButton, FollowLink } from '@/components/download-button'
 
-// Closing call to action: one line and the same two actions as the hero.
 export default function CallToAction() {
 	return (
 		<section id="follow" aria-labelledby="follow-title" className="scroll-mt-8 py-28 md:py-44">

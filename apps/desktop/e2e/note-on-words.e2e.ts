@@ -15,18 +15,15 @@ test('note on selected words: T or the Note button adds a note already arrowed t
 	const dirs = await makeDirs()
 	try {
 		const { app, page } = await launch(dirs)
-		// Narrow enough that the margin beside the block starts off-screen.
 		await (await app.browserWindow(page)).evaluate((window) => window.setSize(900, 700))
 		await addAmos(page)
 		await page.keyboard.press('Escape')
 
-		// Keyboard: select a phrase, press T, type, Escape.
 		await selectWords(page, 2)
 		await page.keyboard.press('t')
 		const input = page.getByLabel('Note text')
 		await expect(input).toBeFocused()
 		await page.keyboard.type('Three transgressions')
-		// The camera brings the new note fully into view.
 		await expect
 			.poll(async () => {
 				const box = await input.boundingBox()
@@ -36,7 +33,6 @@ test('note on selected words: T or the Note button adds a note already arrowed t
 			.toBe(true)
 		await page.keyboard.press('Escape')
 
-		// Mouse: double-click a word to select it, click the toolbar Note button, type.
 		const word = page.locator('[data-word]').nth(20)
 		await word.dblclick()
 		await page
@@ -65,7 +61,6 @@ test('note on selected words: T or the Note button adds a note already arrowed t
 			.poll(state)
 			.toEqual({ texts: ['One word', 'Three transgressions'], wordBindings: 2, noteBindings: 2 })
 
-		// One undo removes the note and its arrow together.
 		await app.evaluate(({ Menu }) =>
 			Menu.getApplicationMenu()?.getMenuItemById('edit.undo')?.click(),
 		)

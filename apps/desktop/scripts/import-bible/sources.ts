@@ -33,7 +33,6 @@ export function verifyChecksum(data: Buffer, pin: Pick<SourcePin, 'sha256' | 'fi
 	return data
 }
 
-/** Called only by the explicit import command. Cached corruption never triggers a replacement download. */
 export async function readSource(
 	pin: Pick<SourcePin, 'filename' | 'sha256' | 'url'> & Partial<SourcePin>,
 	rawDirectory: string,

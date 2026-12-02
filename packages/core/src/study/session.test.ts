@@ -315,7 +315,6 @@ it('restores editing and retries conflict recovery after a bridge rejection', as
 		getCurrentPageShapes: () => [],
 	} as unknown as Editor
 	editors.set(id, editor)
-	// Keep the copy identical so this test exercises reopening the original.
 	const copy = studyFileEnvelopeSchema.parse({
 		...makeStudy('Copy', copyId),
 		document: editor.store.getStoreSnapshot(),

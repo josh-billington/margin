@@ -85,7 +85,6 @@ export function parseReference(
 			'UNKNOWN_BOOK',
 			'Margin doesn’t recognize this book name. Check the name and try again.',
 		)
-	// An unqualified Old Testament reference uses the separate OT default when one is set.
 	if (!qualifier && book.testament === 'old' && oldTestamentTranslation)
 		translation = oldTestamentTranslation
 	const notice =

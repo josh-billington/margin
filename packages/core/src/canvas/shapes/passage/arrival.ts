@@ -1,10 +1,6 @@
 import { atom } from 'tldraw'
 import type { TLShapeId } from 'tldraw'
 
-/**
- * Blocks that were just added. `pending` keeps a block unseen until it has measured and been put
- * in its place; `in` fades it in there (canvas.css). Never written to the document.
- */
 export type Arrival = 'pending' | 'in'
 
 export const arrivals = atom<ReadonlyMap<TLShapeId, Arrival>>('arrivals', new Map())

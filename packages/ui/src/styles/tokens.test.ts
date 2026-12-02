@@ -19,7 +19,6 @@ const luminance = (hex: string) => {
 		0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
 	)
 }
-/** WCAG 2.x contrast ratio between two #rrggbb colors. */
 function contrast(a: string, b: string) {
 	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
 	return (hi + 0.05) / (lo + 0.05)
@@ -29,7 +28,6 @@ const tags = ['sky', 'violet', 'rose', 'coral', 'amber', 'green']
 const themes = { dark, light }
 
 describe.each(Object.entries(themes))('%s tokens', (_name, tokens) => {
-	// Scripture text and chrome copy sit on the canvas, the chrome background, or a floating surface.
 	const backgrounds = ['canvasBg', 'chromeBg', 'surface']
 	it.each(backgrounds)('tag colors reach 4.5:1 on %s', (bg) => {
 		for (const tag of tags)

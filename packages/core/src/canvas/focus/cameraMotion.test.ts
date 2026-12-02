@@ -19,25 +19,20 @@ describe('camera motion', () => {
 	})
 
 	it('reverses an interrupted move without a velocity cut', () => {
-		// Zooming in (0 → 100), interrupted at 100ms and sent back to 0.
 		const zooming = run(easeMotion([0], [100]), 100).at(-1)!
 		const before = velocity(zooming)
 		expect(before).toBeGreaterThan(0)
 		const back = retarget(zooming, [0])
 		expect(velocity(back)).toBe(before)
 		const frames = run(back, 1000)
-		// The first frame still moves forward a little, slower: it decelerates, then turns.
 		expect(at(frames[0]!)).toBeGreaterThan(at(zooming))
 		expect(velocity(frames[0]!)).toBeLessThan(before)
-		// Restarting an ease-out back to 0 (the old behaviour) jumps from +v to full speed backwards
-		// in one frame. The spring's largest change in one frame is under half of that.
 		const hardCut = before + (3 * at(zooming)) / 0.28
 		let last = before
 		for (const frame of frames.slice(0, 20)) {
 			expect(Math.abs(velocity(frame) - last)).toBeLessThan(hardCut / 2)
 			last = velocity(frame)
 		}
-		// Settles at the new target without overshoot past it.
 		const settledAt = frames.findIndex((frame) => settled(frame, 1))
 		expect(settledAt).toBeGreaterThan(0)
 		expect(settledAt * 16).toBeLessThan(800)

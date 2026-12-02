@@ -16,7 +16,6 @@ import { buildSearchIndex } from './search-index'
 import { translationIdSchema } from '@shared/bible/types'
 import type { TranslationId } from '@shared/bible/types'
 
-/** Parses the pinned raw sources in data/raw. Shared by the build and by corpus verification. */
 export async function loadRawCorpus(root: string) {
 	const pins = sourceFileSchema.parse(
 		JSON.parse(await readFile(join(root, 'data/sources.json'), 'utf8')),
@@ -145,7 +144,6 @@ export async function buildBible(root: string) {
 					)
 					for (const verse of book.verses) {
 						const content = encodeVerseRuns(verse.tokens)
-						// Refuse to publish any verse whose stored form would not decode to the same tokens.
 						if (JSON.stringify(decodeVerseTokens(content)) !== JSON.stringify(verse.tokens))
 							throw new Error(
 								`Verse ${book.id} ${verse.ref.chapter}:${verse.ref.verse} does not round-trip`,

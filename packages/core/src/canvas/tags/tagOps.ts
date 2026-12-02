@@ -38,7 +38,6 @@ export function updateTag(editor: Editor, id: string, patch: Partial<Pick<Tag, '
 		),
 	)
 }
-/** Adds starter tags that are not already present; never applied to text. */
 export function addStarterTags(editor: Editor) {
 	const tags = pageTags(editor)
 	const missing = starterTags.filter(
@@ -51,7 +50,6 @@ export function addStarterTags(editor: Editor) {
 	return missing.length
 }
 
-/** Deleting a tag: reassign its highlights to another tag, or remove them. One undo step. */
 export function deleteTag(editor: Editor, id: string, reassignTo: string | null) {
 	edit(editor, 'delete tag', () => {
 		for (const passage of pagePassages(editor)) {

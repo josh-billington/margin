@@ -57,7 +57,6 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 		const steps = [...new Set((await zoomP).map((r) => r.split(':')[1]))]
 		expect(steps.length, 'zoom passes through intermediate values').toBeGreaterThan(3)
 
-		// ⌘+ and ⌘− are keyboard actions: they land in one step, with no animation.
 		for (const [key, from, to] of [
 			['Meta+=', '100%', '150%'],
 			['Meta+-', '150%', '100%'],

@@ -11,18 +11,6 @@ const principles = [
 		title: 'If you don’t like something, fork it',
 		body: 'Steal our code (legally). Change anything and everything to make it perfect for you.',
 	},
- 	/* {
-		title: 'Your studies are files',
-		body: 'Each study is a JSON file in a folder in your documents. Back it up, sync it with iCloud, or open it with the other tools you already use.',
-	}, */
-  /* {
-		title: 'Made for the keyboard',
-		body: 'V, T, A and H switch tools. F focuses. ⌃⌘D looks up a word. ⌘K finds verses and commands.',
-	}, */
-	/* {
-		title: 'Saves as you go',
-		body: 'Every change is saved. If a save fails, or another program changes the file, Margin keeps your work and tells you.',
-	}, */
 ]
 
 export default function Principles() {

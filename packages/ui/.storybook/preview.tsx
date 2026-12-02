@@ -5,13 +5,6 @@ import '../src/styles/components'
 import '../src/styles/index.css'
 import './preview.css'
 
-/*
- * The app sets its appearance, scale and glass on <html> (data-appearance, data-scale, data-glass
- * and --glass-opacity) and the ui stylesheets read them. The toolbar switches do the same here, so
- * every story can be checked in light and dark, at the regular and touch scales, and with glass at
- * its default, at its clearest or off. Hit areas follow the real pointer, not the
- * scale: check them with a coarse pointer emulated in the browser's dev tools.
- */
 const preview: Preview = {
 	globalTypes: {
 		appearance: {
@@ -63,7 +56,6 @@ const preview: Preview = {
 			const opacity = document.documentElement.style
 			if (globals.glass === 'clearest') opacity.setProperty('--glass-opacity', '0')
 			else opacity.removeProperty('--glass-opacity')
-			// The app's own tooltip provider, so tooltips time the same.
 			return (
 				<TooltipProvider>
 					<Story />

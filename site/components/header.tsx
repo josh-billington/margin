@@ -7,8 +7,6 @@ import { DownloadButton } from '@/components/download-button'
 import { cn } from '@/lib/utils'
 import { useGlassLens } from '@/components/glass-lens'
 
-// A plain bar at the top of the page. Once the page scrolls it floats as a glass capsule, like the
-// app's canvas toolbar, over whatever scrolls beneath it.
 const menuItems = [
 	{ name: 'Questions', href: '/#faq' },
 ]
@@ -23,9 +21,7 @@ export const HeroHeader = () => {
 		window.addEventListener('scroll', onScroll, { passive: true })
 		return () => window.removeEventListener('scroll', onScroll)
 	}, [])
-	// The open phone menu floats too, so its links sit on glass rather than on the page.
 	const floating = scrolled || menuState
-	// The glass layer keeps one size, so its lens is measured once, not on every frame of a change.
 	const lens = useGlassLens<HTMLDivElement>(true)
 	React.useEffect(() => {
 		if (!menuState) return
@@ -45,8 +41,6 @@ export const HeroHeader = () => {
 				className="relative z-20 flow-root w-full"
 			>
 				{lens.defs}
-				{/* The bar never changes size or position; scrolling only fades its glass in, so nothing
-				    reflows and the blur, rim and shadow arrive together. */}
 				<div className="header-bar relative mx-auto mt-3 px-3 md:pr-2.5 md:pl-4">
 					<div
 						aria-hidden

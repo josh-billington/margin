@@ -14,7 +14,6 @@ export const canvasToolbar = style([
 		padding: vars.space2,
 		background: vars.surface,
 		border: `1px solid ${vars.border}`,
-		/* Concentric with the buttons: outer radius = inner radius + padding + border. */
 		borderRadius: `calc(${vars.radiusSm} + ${vars.space2} + ${vars.strokeHairline})`,
 		boxShadow: vars.shadowToolbar,
 	},
@@ -35,7 +34,6 @@ globalStyle(`${canvasToolbar} ${zoomButton}`, {
 	fontSize: vars.textXs,
 	fontVariantNumeric: 'tabular-nums',
 })
-/* The SVG lens's holder (toolbarGlass.tsx); the toolbar's glass is @margin/ui's glassToolbar. */
 export const toolbarLensDefs = style({
 	position: 'absolute',
 	width: 0,

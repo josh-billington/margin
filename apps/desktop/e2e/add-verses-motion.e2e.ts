@@ -8,7 +8,6 @@ async function search(page: Page, query: string) {
 	return dialog
 }
 
-/** Blocks still waiting to be placed are unseen; once none are, every block is where it stays. */
 const arrived = (page: Page) =>
 	expect(page.locator('.passage-block[data-arrival="pending"]')).toHaveCount(0)
 
@@ -21,7 +20,6 @@ test('adding several verses places them evenly, selects them and frames them all
 				BrowserWindow.getAllWindows()[0]?.setSize(1280, 900),
 			)
 			await saved(page)
-			// A long chapter fills the middle of the view, so the verses land below it, out of view.
 			await page.keyboard.press('Meta+Shift+F')
 			let dialog = await search(page, 'Psalm 119')
 			await expect(dialog.locator('.insert-preview')).toContainText('Psalm 119')
@@ -47,7 +45,6 @@ test('adding several verses places them evenly, selects them and frames them all
 			)
 			const canvas = (await page.getByRole('main', { name: 'Study canvas' }).boundingBox())!
 			const toolbar = (await page.getByRole('toolbar', { name: 'Canvas tools' }).boundingBox())!
-			// The view moves to them (an eased camera move): wait until it rests with all of them in it.
 			await expect
 				.poll(async () => {
 					const boxes = await Promise.all(blocks.map((block) => block.boundingBox()))
@@ -61,7 +58,6 @@ test('adding several verses places them evenly, selects them and frames them all
 					)
 				})
 				.toBe(true)
-			// In reading order, one under another, the same gap apart.
 			const boxes = (await Promise.all(blocks.map((block) => block.boundingBox()))).map(
 				(box) => box!,
 			)
@@ -70,7 +66,6 @@ test('adding several verses places them evenly, selects them and frames them all
 				.map((box, index) => box.y - boxes[index]!.y - boxes[index]!.height)
 			for (const gap of gaps) expect(gap).toBeGreaterThan(20)
 			expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(2)
-			// Every added block is selected, not only the last.
 			await expect(page.locator('.passage-resize-left')).toHaveCount(4)
 		} finally {
 			await closeApp(app)
@@ -87,7 +82,6 @@ test('Reduce Motion leaves Add verses with nothing moving', async () => {
 		try {
 			await page.emulateMedia({ reducedMotion: 'reduce' })
 			await saved(page)
-			// Every frame: the properties animating in the dialog and its overlay, and whether results show.
 			await page.evaluate(() => {
 				const frames: { results: boolean; animating: string[] }[] = []
 				Object.assign(window, { __frames: frames })
@@ -114,7 +108,6 @@ test('Reduce Motion leaves Add verses with nothing moving', async () => {
 				}
 				tick()
 			})
-			// The pointer opens it with motion; the keyboard would open it instantly anyway.
 			await page.getByRole('button', { name: 'Add verses' }).first().click()
 			const opened = page.getByRole('dialog', { name: 'Add verses' })
 			await opened.evaluate((element) =>
@@ -132,9 +125,7 @@ test('Reduce Motion leaves Add verses with nothing moving', async () => {
 			await page.keyboard.press('Enter')
 			await expect(dialog).toBeHidden()
 			const all = await frames()
-			// Opening and closing fade at most: nothing scales, slides or resizes.
 			expect(new Set(all.flatMap((frame) => frame.animating))).toEqual(new Set(['opacity']))
-			// From the first results until Add, nothing animates at all: no widening, no list growing.
 			const shown = all.findIndex((frame) => frame.results)
 			expect(shown).toBeGreaterThan(-1)
 			expect(all.slice(shown, adding).flatMap((frame) => frame.animating)).toEqual([])

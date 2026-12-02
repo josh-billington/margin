@@ -1,7 +1,6 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '../styles/theme.css'
 
-/* A label with its value, and a track with one knob. */
 export const field = style({ display: 'grid', gap: vars.space2 })
 
 export const label = style({
@@ -21,7 +20,6 @@ export const root = style({
 	height: '20px',
 	width: '100%',
 	touchAction: 'none',
-	// Like a disabled checkbox: the control dims, its label stays readable.
 	selectors: { '&[data-disabled]': { opacity: vars.disabledOpacity } },
 })
 
@@ -40,7 +38,6 @@ export const range = style({
 	borderRadius: vars.space1,
 })
 
-/** The native knob: a light disc with a hairline and a small contact shadow. */
 export const thumb = style({
 	display: 'block',
 	width: '16px',
@@ -50,7 +47,6 @@ export const thumb = style({
 	border: `${vars.strokeHairline} solid ${vars.border}`,
 	boxShadow: vars.shadowSegment,
 	'@media': {
-		// An invisible 44pt square centred on the knob.
 		'(pointer: coarse)': {
 			position: 'relative',
 			selectors: {

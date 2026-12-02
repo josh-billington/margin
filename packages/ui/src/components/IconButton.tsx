@@ -33,7 +33,6 @@ export function IconButton({
 					className,
 				)}
 				aria-label={label}
-				// Keep keyboard focus on the canvas so Space-to-pan and tool keys keep working.
 				onMouseDown={(e) => e.preventDefault()}
 				{...props}
 			>

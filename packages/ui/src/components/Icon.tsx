@@ -47,10 +47,6 @@ import {
 	type LucideProps,
 } from 'lucide-react'
 
-/*
- * Every glyph the app draws, by name. A static map, so the bundle keeps only these; a change of
- * icon library is this file alone (docs/plans/design-system.md, "Icons").
- */
 const glyphs = {
 	'book-a': BookA,
 	'book-open': BookOpen,

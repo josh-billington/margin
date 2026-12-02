@@ -26,7 +26,6 @@ test('M0: highlight + word-bound arrow survive close and relaunch', async () => 
 		await createTagFromPopover(page, 'Judgment')
 		await expect(page.locator('[data-word][data-tag-name="Judgment"]')).toHaveCount(3)
 
-		// Word-bound arrow: Arrow tool, drag from empty canvas onto a word.
 		const target = wordAt(page, 20)
 		const targetText = (await target.textContent())!.trim()
 		const to = await center(target)
@@ -38,7 +37,6 @@ test('M0: highlight + word-bound arrow survive close and relaunch', async () => 
 		await page.mouse.move(to.x, to.y, { steps: 5 })
 		await expect(page.locator('.word-anchor-preview')).toHaveCount(1)
 		await page.mouse.up()
-		// The temporary target-word underline ends with the arrow interaction.
 		await expect(page.locator('.word-anchor-preview')).toHaveCount(0)
 		await saved(page)
 		await closeApp(app)
@@ -70,7 +68,6 @@ test('M0: a study keeps its stored snapshot when the bundled corpus differs', as
 		await saved(page)
 		await closeApp(app)
 
-		// Simulate a study saved against an older corpus: different revision and different stored text.
 		const file = await firstStudyFile(dirs)
 		const study = await readStudy(file)
 		const passage = records(study).find((r) => r.typeName === 'shape' && r.type === 'passage')

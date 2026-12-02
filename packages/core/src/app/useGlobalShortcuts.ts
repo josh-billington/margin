@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { commands, runCommand } from './commands'
 
-/** One keydown listener for every ⌘-bound command in the registry. Registered once. */
 export function useGlobalShortcuts() {
 	useEffect(() => {
 		function onKeyDown(event: KeyboardEvent) {
@@ -16,7 +15,6 @@ export function useGlobalShortcuts() {
 			)
 			if (!match) return
 			event.preventDefault()
-			// Holding ⌘N makes one study, not one per key repeat.
 			if (event.repeat && match.id === 'study.new') return
 			if (match.id === 'word.lookup') event.stopImmediatePropagation()
 			runCommand(match.id)

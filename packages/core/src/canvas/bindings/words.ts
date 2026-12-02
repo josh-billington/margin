@@ -46,11 +46,6 @@ function normalize(shape: PassageShape, local: Point) {
 	return { x: round(local.x / shape.props.width), y: round(local.y / shape.props.h) }
 }
 
-/**
- * Word boxes in passage space, refreshed whenever a block lays out. Terminals are recomputed from
- * them while the block is dragged, before its DOM has moved. A box is only trusted for the props it
- * was measured with; after a reflow it waits for the next measure (culled blocks keep geometry).
- */
 const wordBoxes = new WeakMap<Editor, Map<string, { box: Box; props: PassageShape['props'] }>>()
 const boxKey = (shapeId: TLShapeId, target: WordTarget) => `${shapeId}|${wordKey(target)}`
 function measureWord(editor: Editor, shape: PassageShape, element: Element): Box {
@@ -76,7 +71,6 @@ function wordBox(editor: Editor, binding: TLArrowBinding) {
 		: undefined
 }
 
-/** Where the arrow aims from this terminal's side: word centre, bound-shape anchor, or free point. */
 function reference(
 	editor: Editor,
 	arrow: TLArrowShape,
@@ -99,10 +93,6 @@ function reference(
 	return editor.getShapePageTransform(target).applyToPoint(local)
 }
 
-/**
- * Normalized anchor that puts this word-bound terminal just outside its word, on the side the
- * arrow's body arrives from. `bend` overrides the arrow's own (used while it is being created).
- */
 export function wordAnchor(
 	editor: Editor,
 	arrow: TLArrowShape,
@@ -126,7 +116,6 @@ export function wordAnchor(
 		const [start, end] = terminal === 'start' ? [centre, far] : [far, centre]
 		direction = approach(centre, far, arc(arrow, bend) ? arcMiddle(start, end, bend) : undefined)
 	}
-	// Page-space direction to passage space (passages are unrotated, but stay honest).
 	const rotation = page.rotation()
 	const local = {
 		x: direction.x * Math.cos(-rotation) - direction.y * Math.sin(-rotation),
@@ -140,7 +129,6 @@ export function wordAnchor(
 const arc = (arrow: TLArrowShape, bend: number) =>
 	arrow.props.kind !== 'elbow' && Math.abs(bend) >= 8 * arrow.props.scale
 
-/** Creation-time bend: same magnitude, bulging away from the block's centre towards its margin. */
 export function outwardWordBend(
 	editor: Editor,
 	arrow: TLArrowShape,
@@ -215,7 +203,6 @@ function inkWordPoint({
 	)
 }
 
-/** Recompute word-bound terminals for `arrowIds`; batched, rounded, identical writes skipped. */
 export function syncWordArrows(editor: Editor, arrowIds: Iterable<TLShapeId>) {
 	const updates: {
 		id: TLArrowBinding['id']
@@ -228,7 +215,7 @@ export function syncWordArrows(editor: Editor, arrowIds: Iterable<TLShapeId>) {
 		for (const binding of editor.getBindingsFromShape<TLArrowBinding>(id, 'arrow')) {
 			const passage = editor.getShape(binding.toId)
 			const box = wordBox(editor, binding)
-			if (passage?.type !== 'passage' || !box) continue // Unmeasured: keep last good geometry.
+			if (passage?.type !== 'passage' || !box) continue
 			const anchor = wordAnchor(editor, arrow, binding.props.terminal, passage, box)
 			if (
 				anchor.x !== binding.props.normalizedAnchor.x ||
@@ -258,7 +245,7 @@ export function reconcileWords(editor: Editor, shape: PassageShape, root: HTMLEl
 		const metadata = wordBindingMetadataSchema.safeParse(binding.meta)
 		if (!metadata.success) continue
 		const element = elements.get(wordKey(metadata.data.target))
-		if (!element) continue // Culling keeps the last good geometry until remount.
+		if (!element) continue
 		measureWord(editor, shape, element)
 		arrows.add(binding.fromId)
 	}
@@ -282,7 +269,6 @@ export function reconcileWords(editor: Editor, shape: PassageShape, root: HTMLEl
 	if (inkUpdates.length) derived(editor, () => editor.updateBindings(inkUpdates))
 }
 
-/** Arrows with a word terminal whose approach may have changed. */
 function wordArrowsTouching(editor: Editor, shapeId: TLShapeId, into: Set<TLShapeId>) {
 	const shape = editor.getShape(shapeId)
 	if (!shape) return
@@ -299,10 +285,6 @@ function wordArrowsTouching(editor: Editor, shapeId: TLShapeId, into: Set<TLShap
 			into.add(id)
 }
 
-/**
- * Keep word terminals on the approach side as either end, the arrow's bend, or a bound block moves.
- * Coalesced into one derived write per microtask, so drags don't add history or autosave noise.
- */
 export function installWordTerminals(editor: Editor) {
 	const pending = new Set<TLShapeId>()
 	let queued = false

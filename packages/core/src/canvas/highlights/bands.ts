@@ -1,12 +1,9 @@
-/** A box in the passage's own (unzoomed) CSS pixels, relative to `container`. */
 export type Band = { x: number; y: number; w: number; h: number }
 
-/** Word elements whose index (in `words()` order) lies in [lo, hi]; DOM order matches that order. */
 export function wordElements(root: ParentNode, lo: number, hi: number) {
 	return Array.from(root.querySelectorAll('[data-word]')).slice(lo, hi + 1)
 }
 
-/** Screen rect covering every given element; null if none are laid out. */
 export function unionRect(elements: Element[]) {
 	let left = Infinity,
 		top = Infinity,
@@ -23,10 +20,6 @@ export function unionRect(elements: Element[]) {
 	return left === Infinity ? null : new DOMRect(left, top, right - left, bottom - top)
 }
 
-/**
- * One continuous band per line across the given words, bridging the spaces and verse numbers
- * between them (like a native text selection, unlike per-word backgrounds).
- */
 export function lineBands(container: HTMLElement, elements: Element[]): Band[] {
 	const origin = container.getBoundingClientRect()
 	if (!origin.width) return []

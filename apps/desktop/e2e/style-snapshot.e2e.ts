@@ -5,22 +5,11 @@ import { join } from 'node:path'
 import { addAmos, closeApp, launch, makeDirs, removeDirs, selectWords } from './harness'
 import type { Dirs } from './harness'
 
-/*
- * Computed-style capture for the design-system work (docs/plans/design-system.md, "Proving each
- * PR"). Off unless STYLE_SNAPSHOT names an output folder. It walks the app through a fixed set of
- * states, on the Mac and iPad hosts in dark and light, and writes every element's computed style
- * (plus ::before and ::after) to one JSON file per state. Run it before and after a change, then
- * compare the folders with scripts/style-diff.mjs: a refactor that claims no visible change should
- * produce no difference.
- */
-
 const out = process.env.STYLE_SNAPSHOT
 test.skip(!out, 'Set STYLE_SNAPSHOT=<folder> to capture computed styles')
 test.setTimeout(240_000)
 
-/** Every element's computed style, keyed by a structural path that ignores class names. */
 async function capture(page: Page) {
-	// Let transitions and entry animations settle so the capture is the resting state.
 	await page.evaluate(() =>
 		Promise.all(
 			document
@@ -63,7 +52,6 @@ async function capture(page: Page) {
 		]) {
 			const path = el === document.documentElement ? 'html' : pathOf(el)
 			styles[path] = read(getComputedStyle(el))
-			// Not a style, but it changes every measured size: a capture from another display says so.
 			if (path === 'html') styles[path]['(device-pixel-ratio)'] = String(devicePixelRatio)
 			for (const pseudo of ['::before', '::after'] as const) {
 				const style = getComputedStyle(el, pseudo)
@@ -135,8 +123,6 @@ for (const host of ['mac', 'ipad'] as const) {
 		const dirs: Dirs = await makeDirs()
 		const { app, page } = await launch(dirs, host === 'ipad' ? { MARGIN_PLATFORM: 'ipad' } : {})
 		try {
-			// The same size on the primary display every run: a window that opens on a second display
-			// with another pixel ratio (or too narrow for it) measures text and layout differently.
 			await app.evaluate(({ BrowserWindow, screen }) => {
 				const { x, y } = screen.getPrimaryDisplay().workArea
 				BrowserWindow.getAllWindows()[0]?.setBounds({ x, y, width: 1280, height: 860 })

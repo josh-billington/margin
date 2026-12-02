@@ -1,26 +1,20 @@
 import type { BlockNoun } from '../../insertion/labels'
 
 export interface DeletionModel {
-	/** Shape IDs the user chose to delete. */
 	selected: readonly string[]
 	passages: readonly { id: string; highlights: number; noun?: BlockNoun }[]
 	notes: readonly { id: string; association?: string }[]
-	/** Every arrow with the shape IDs its terminals are bound to. */
 	arrows: readonly { id: string; boundTo: readonly string[] }[]
 }
 
 export interface DeletionPlan {
-	/** Selected shapes plus incident arrows. */
 	deleteIds: string[]
-	/** Surviving notes whose passage association must be cleared. */
 	clearAssociationIds: string[]
 	counts: {
 		passages: number
-		/** What the single deleted block holds; null when several blocks are deleted. */
 		passageNoun: BlockNoun | null
 		notes: number
 		highlights: number
-		/** Arrows removed only because an endpoint was deleted. */
 		incidentArrows: number
 		arrows: number
 		clearedAssociations: number
@@ -69,7 +63,6 @@ export function describeImpact(counts: DeletionPlan['counts']) {
 	if (counts.highlights) parts.push(noun(counts.highlights, 'highlight'))
 	if (counts.arrows) parts.push(noun(counts.arrows, 'arrow'))
 	const list = new Intl.ListFormat('en', { type: 'conjunction' }).format(parts)
-	// The title already names the verses; only list them when other things go too.
 	const lines = parts.length > 1 ? [`Margin will delete ${list}.`] : []
 	if (counts.clearedAssociations)
 		lines.push(

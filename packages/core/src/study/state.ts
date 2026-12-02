@@ -21,7 +21,6 @@ interface StudyState {
 	studies: StudySummary[]
 	sessions: Record<string, Session>
 	readOnly: boolean
-	/** Another computer holds the library lock; the reader may take it over. */
 	lock: LockNotice | null
 	ready: boolean
 	closing: boolean

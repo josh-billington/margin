@@ -24,7 +24,6 @@ const arrowBinding = z.object({
 	meta: z.object({ target: wordTargetSchema.optional() }),
 })
 const inkArrow = z.object({ kind: z.enum(['ink', 'arrow']) })
-// Pencil ink bindings keep their word target under `anchor`; read them in the arrow binding's shape.
 const inkBinding = z
 	.object({
 		fromId: z.string(),

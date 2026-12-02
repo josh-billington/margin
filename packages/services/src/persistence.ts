@@ -21,7 +21,6 @@ const FILE_ERRORS: Record<string, string> = {
 }
 const SAVE_FALLBACK =
 	'Margin couldn’t save your changes. Try again or save a copy before closing or switching studies.'
-/** File-system failures in words a reader can act on; other errors only show if written for the user. */
 export function errorMessage(error: unknown, fallback = SAVE_FALLBACK): string {
 	const code = error instanceof FileError ? error.kind : undefined
 	if (code && FILE_ERRORS[code]) return FILE_ERRORS[code]
@@ -75,7 +74,6 @@ export async function createPersistence({
 		library.onEvent = (event) => ui.emit(event)
 	}
 	notify()
-	// Only a lock from another computer is surfaced; a live same-host owner stays a plain read-only open.
 	const describe = () => ({
 		path: library.path,
 		folder: ui.describeFolder(library.path),

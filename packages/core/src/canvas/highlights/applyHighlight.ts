@@ -5,7 +5,6 @@ import { getHighlightColor } from './highlightColor'
 import { replaceRange } from './ranges'
 import type { Paint } from './ranges'
 
-/** Paints (or, with null, clears) a word range as one undo step. */
 export function paintRange(
 	editor: Editor,
 	shape: PassageShape,
@@ -26,7 +25,6 @@ export function paintRange(
 	})
 }
 
-/** Highlight mode: apply a plain highlight in the current colour right away. */
 export const applyPlainHighlight = (
 	editor: Editor,
 	shape: PassageShape,

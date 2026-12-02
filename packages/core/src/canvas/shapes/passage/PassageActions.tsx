@@ -17,10 +17,6 @@ import { verseKey } from '../../highlights/ranges'
 import { blockNoun, blockTitle } from '../../../insertion/labels'
 import type { PassageShape } from '../types'
 
-/**
- * The block's single header menu (SPEC §6.2): focus and pull-out actions, plus the options panel.
- * Verse actions stay reachable when verse numbers are hidden.
- */
 export function PassageActions({
 	editor,
 	shape,
@@ -34,7 +30,6 @@ export function PassageActions({
 	const noun = blockNoun(shape.props.text.ranges, shape.props.text.edition.translationId)
 	const title = blockTitle(shape.props.text.ranges, shape.props.text.edition.translationId)
 	const readOnly = editor.getIsReadonly()
-	/** Set by "Options…"; the panel opens once the menu has finished closing and released focus. */
 	const openOptions = useRef(false)
 	const verseItems = (run: (verse: (typeof verses)[number]['ref']) => void) =>
 		verses.map((verse) => (
@@ -48,7 +43,6 @@ export function PassageActions({
 				className="passage-menu-trigger"
 				aria-label={`Actions for ${title}`}
 				onPointerDown={(e) => {
-					// Keep any word selection so "Tag selected words" in the options panel can use it.
 					captureTextSelection(editor)
 					e.stopPropagation()
 				}}

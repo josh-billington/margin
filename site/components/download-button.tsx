@@ -2,7 +2,6 @@ import { Button, type ButtonProps } from '@/components/ui/button'
 import { site } from '@/lib/site'
 import { FaApple, FaGithub } from 'react-icons/fa'
 
-/** "Download for Mac". Until there is a build to download, it says so instead of linking anywhere. */
 export function DownloadButton({
 	size = 'default',
 	className,

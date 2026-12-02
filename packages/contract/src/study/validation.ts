@@ -33,8 +33,6 @@ const binding = base.extend({
 	toId: z.string().startsWith('shape:'),
 	props: z.record(z.string(), z.unknown()),
 })
-// SDK migrations and registered shape validators still run in loadSnapshot. These
-// checks reject malformed documents before they can enter the library index.
 export function validateDocument(document: z.infer<typeof studyFileEnvelopeSchema>['document']) {
 	z.object({
 		schemaVersion: z.literal(2),

@@ -24,7 +24,6 @@ const viewportOf = (editor: Editor) => {
 	return { w, h }
 }
 
-/** Page-space bounds of a verse: measured DOM when mounted, otherwise proportional to length. */
 export function verseBounds(editor: Editor, shape: PassageShape, verse: VerseRef): Box {
 	const block = blockBounds(shape)
 	const element = editor
@@ -40,10 +39,6 @@ export function verseBounds(editor: Editor, shape: PassageShape, verse: VerseRef
 	}
 	return estimatedVerseBounds(shape, verse)
 }
-/**
- * Page-space verse bounds measured against the block's own element, so the result does not depend
- * on the camera (safe inside reactive computations); falls back to the estimate when unmounted.
- */
 export function laidOutVerseBounds(editor: Editor, shape: PassageShape, verse: VerseRef): Box {
 	const element = editor
 		.getContainer()
@@ -62,7 +57,6 @@ export function laidOutVerseBounds(editor: Editor, shape: PassageShape, verse: V
 		h: rect.height * scale,
 	}
 }
-/** Length-proportional verse bounds; independent of the camera and the DOM. */
 export function estimatedVerseBounds(shape: PassageShape, verse: VerseRef): Box {
 	const verses = shape.props.text.verses
 	const index = Math.max(
@@ -94,10 +88,6 @@ export function verseCamera(editor: Editor, shape: PassageShape, verse: VerseRef
 	}).camera
 }
 
-/**
- * 280ms ease-out; a move that interrupts another turns with a spring that keeps its velocity
- * (cameraMotion.ts). Immediate under the OS reduced-motion setting.
- */
 export function moveCamera(editor: Editor, camera: Camera) {
 	const current = editor.getCamera()
 	if (
@@ -112,10 +102,8 @@ export function moveCamera(editor: Editor, camera: Camera) {
 	else animateCamera(editor, camera)
 }
 
-/** Screen padding kept around a shape that is panned into view. */
 const REVEAL_PAD = 32
 
-/** Pans the least distance that brings a shape fully into view; no zoom change. */
 export function revealShape(editor: Editor, id: TLShapeId) {
 	const bounds = editor.getShapePageBounds(id)
 	if (!bounds) return
@@ -137,7 +125,6 @@ export function focusPassage(editor: Editor, passageId: string) {
 	const shape = passageOf(editor, passageId)
 	if (!shape) return
 	const state = focusFor(editor)
-	// Replacing the focused passage keeps the original canvas return point.
 	const canvasCamera = state?.canvasCamera ?? editor.getCamera()
 	useFocus.setState({
 		editor,
@@ -171,7 +158,6 @@ export function focusVerse(editor: Editor, passageId: string, verse: VerseRef) {
 	moveCamera(editor, verseCamera(editor, shape, verse))
 }
 
-/** ↑/↓: from passage focus enters the first (↓) or last (↑) verse; otherwise steps and clamps. */
 export function stepVerse(editor: Editor, delta: 1 | -1) {
 	const state = focusFor(editor)
 	const target = state?.target
@@ -193,7 +179,6 @@ export function stepVerse(editor: Editor, delta: 1 | -1) {
 	if (verse) focusVerse(editor, shape.id, verse)
 }
 
-/** Esc: verse -> passage -> canvas, restoring the camera saved for the level being left. */
 export function exitFocusLevel(editor: Editor) {
 	const state = focusFor(editor)
 	const target = state?.target
@@ -211,13 +196,11 @@ export function exitFocusLevel(editor: Editor) {
 	return true
 }
 
-/** The verse a header action or ⇧F should act on. */
 export function activeVerse(editor: Editor, passageId: string): VerseRef | null {
 	const target = focusFor(editor)?.target
 	return target?.level === 'verse' && target.passageId === passageId ? target.verse : null
 }
 
-/** One undo transaction; notes and arrows stay with the source. Focuses the new block. */
 export function pullOutVerse(editor: Editor, passageId: string, verse: VerseRef) {
 	const source = passageOf(editor, passageId)
 	if (!source || editor.getIsReadonly()) return null
