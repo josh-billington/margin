@@ -171,8 +171,8 @@ const popoverRow = style({
 	fontSize: vars.textMd,
 	cursor: 'default',
 	selectors: {
-		'&:not(:disabled):focus-visible': { outline: 'none', background: vars.selected },
-		'&:not(:disabled):active': { transform: 'none', background: vars.pressed },
+		'&:focus-visible': { outline: 'none', background: vars.selected },
+		'&:active': { transform: 'none', background: vars.pressed },
 	},
 })
 globalStyle(`${popoverRow} > svg`, { color: vars.textMuted })

@@ -38,8 +38,10 @@ globalStyle(input, {
 })
 globalStyle(`${input}:focus-visible`, { borderColor: vars.border })
 
-const bare = `:where(${popover} button)`
-globalStyle(bare, {
+/* Defaults for a button in a popover, and its hover and press, all without specificity: any class
+   a button brings (a Button variant, core's) overrides them. */
+const bare = (state = '') => `:where(${popover} button${state})`
+globalStyle(bare(), {
 	height: vars.controlH,
 	padding: `0 ${vars.space4}`,
 	border: 0,
@@ -49,8 +51,8 @@ globalStyle(bare, {
 	borderRadius: vars.radiusSm,
 	transition: `background-color ${vars.durationFast} ease, transform ${vars.durationFast} ${vars.easeOut}`,
 })
-globalStyle(`${bare}:not(:disabled):active`, { transform: 'scale(0.97)' })
-globalStyle(`${bare}:not(:disabled):hover`, {
+globalStyle(bare(':not(:disabled):active'), { transform: 'scale(0.97)' })
+globalStyle(bare(':not(:disabled):hover'), {
 	'@media': { '(hover: hover) and (pointer: fine)': { background: vars.hover } },
 })
 globalStyle(`${popover} label:has(input[type='checkbox'])`, {
@@ -58,4 +60,4 @@ globalStyle(`${popover} label:has(input[type='checkbox'])`, {
 	alignItems: 'center',
 	gap: vars.space3,
 })
-globalStyle(`${bare}:disabled`, { opacity: vars.disabledOpacity })
+globalStyle(`${bare()}:disabled`, { opacity: vars.disabledOpacity })
