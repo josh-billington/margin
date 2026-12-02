@@ -70,8 +70,6 @@ const glassFlag = (extraEnv: Record<string, string>) =>
 
 function withUrlFlags(url: string, extraEnv: Record<string, string>) {
 	const flags = new URLSearchParams()
-	const fluid = extraEnv.MARGIN_E2E_FLUID_POPOVERS ?? process.env.MARGIN_E2E_FLUID_POPOVERS
-	if (fluid === '1' || fluid === '0') flags.set('fluidPopovers', fluid)
 	const glass = glassFlag(extraEnv)
 	if (glass) flags.set('glass', glass)
 	return flags.size ? `${url}?${flags}` : url

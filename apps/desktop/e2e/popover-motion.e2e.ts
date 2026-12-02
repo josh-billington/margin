@@ -50,10 +50,10 @@ const clickWord = async (page: Page, index: number) => {
 	await page.mouse.click(x, y)
 }
 
-test('fluid popover grows from the click, and reverses from mid-motion either way', async () => {
+test('popover grows from the click, and reverses from mid-motion either way', async () => {
 	const dirs = await makeDirs()
 	try {
-		const { app, page } = await launch(dirs, { MARGIN_E2E_FLUID_POPOVERS: '1' })
+		const { app, page } = await launch(dirs)
 		try {
 			const at = await highlighted(page)
 			await page.mouse.click(at.x, at.y)
@@ -107,10 +107,10 @@ test('fluid popover grows from the click, and reverses from mid-motion either wa
 	}
 })
 
-test('fluid popover under Reduce Motion only fades', async () => {
+test('popover under Reduce Motion only fades', async () => {
 	const dirs = await makeDirs()
 	try {
-		const { app, page } = await launch(dirs, { MARGIN_E2E_FLUID_POPOVERS: '1' })
+		const { app, page } = await launch(dirs)
 		try {
 			await page.emulateMedia({ reducedMotion: 'reduce' })
 			const at = await highlighted(page)
@@ -120,24 +120,6 @@ test('fluid popover under Reduce Motion only fades', async () => {
 			await clickWord(page, 6)
 			expect((await animations(page)).map((a) => a.props)).toEqual([['opacity']])
 			await expect(popover(page)).toHaveCount(0)
-		} finally {
-			await closeApp(app)
-		}
-	} finally {
-		await removeDirs(dirs)
-	}
-})
-
-test('with the switch off, the popover keeps its current pop-in', async () => {
-	const dirs = await makeDirs()
-	try {
-		const { app, page } = await launch(dirs, { MARGIN_E2E_FLUID_POPOVERS: '0' })
-		try {
-			const at = await highlighted(page)
-			await page.mouse.click(at.x, at.y)
-			await expect(popover(page)).toBeVisible()
-			await expect(popover(page)).not.toHaveAttribute('data-fluid')
-			expect((await animations(page)).map((a) => a.name)).toEqual(['pop-in'])
 		} finally {
 			await closeApp(app)
 		}
