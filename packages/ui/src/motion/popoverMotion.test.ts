@@ -23,7 +23,6 @@ describe('popover enter spring', () => {
 		}
 		expect(settled(0.01)).toBeGreaterThan(200)
 		expect(settled(0.01)).toBeLessThan(300)
-		// The easing runs on until the spring is within 0.1%, far below a pixel, so it ends unseen.
 		expect(curve.durationMs).toBe(settled(0.001))
 	})
 

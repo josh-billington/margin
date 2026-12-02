@@ -12,11 +12,6 @@ import { toolbarDivider } from '../../app/Toolbar.css'
 const DIM = 'var(--focus-dim-opacity, 0.22)'
 const OTHER_VERSE = 0.25
 
-/**
- * Runtime-only focus rendering (SPEC §5.2, §9.3): a stylesheet scoped to this canvas dims
- * shapes and non-active verses, so no opacity or highlight prop is ever written. Also draws
- * the faint pulled-out connectors, which are derived from `pulledFrom` and not stored shapes.
- */
 export function FocusLayer() {
 	const editor = useEditor()
 	const scope = useId()
@@ -24,7 +19,6 @@ export function FocusLayer() {
 	useEffect(() => {
 		const container = editor.getContainer()
 		container.setAttribute('data-focus-scope', scope)
-		// New input interrupts a camera move (SPEC §5.1).
 		const interrupt = () => editor.stopCameraAnimation()
 		container.addEventListener('wheel', interrupt, { capture: true, passive: true })
 		container.addEventListener('pointerdown', interrupt, true)
@@ -47,16 +41,10 @@ export function FocusLayer() {
 		'focus rules',
 		() => {
 			const prefix = `[data-focus-scope="${scope}"]`
-			// The dim is an opacity fade, which Reduce Motion keeps (only the camera goes immediate), so
-			// it is !important over the global rule that shortens every transition under that setting.
-			// Kept after focus ends so the undim fades too, a little faster than the dim.
 			if (!target || gone)
 				return `${prefix} .tl-shape,${prefix} .scripture-verse{transition:opacity 150ms ease-out !important}`
 			const bright = computeBrightSet(dimModel(editor), target)
 			const out = [`${prefix} .tl-shape{transition:opacity 200ms ease-out !important}`]
-			// Reading chrome: while only the focused block is selected (focus selects it), its selection
-			// outline and header menu step away from the text. They return on Esc, or as soon as the
-			// reader selects something else.
 			const selected = editor.getSelectedShapeIds()
 			if (selected.length === 1 && selected[0] === target.passageId)
 				out.push(
@@ -77,7 +65,7 @@ export function FocusLayer() {
 	const connectors = useValue(
 		'pull-out connectors',
 		() => {
-			passageLayout.get() // Re-measure source verses after any block lays out.
+			passageLayout.get()
 			const bright = target && !gone ? computeBrightSet(dimModel(editor), target) : null
 			return editor.getCurrentPageShapes().flatMap((shape) => {
 				if (shape.type !== 'passage' || !shape.props.pulledFrom) return []
@@ -135,10 +123,6 @@ export function FocusLayer() {
 	)
 }
 
-/**
- * ↑ ↓ and Esc on screen, for reading focus without a keyboard: a finger, or a host whose menu bar
- * does not carry them.
- */
 export function FocusControls() {
 	const editor = useEditor()
 	const coarse = useCoarsePointer()

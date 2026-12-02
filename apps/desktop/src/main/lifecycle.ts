@@ -30,10 +30,8 @@ function showWindow() {
 	mainWindow?.focus()
 }
 
-/** Single-instance lock, startup order, and macOS activate / quit behavior. */
 export function runApp() {
 	app.setName('Margin')
-	// Test-only redirect so automated runs never touch the real app data or library.
 	if (process.env.MARGIN_USER_DATA_DIR) app.setPath('userData', process.env.MARGIN_USER_DATA_DIR)
 	if (process.env.MARGIN_USER_DATA_DIR)
 		app.setAppLogsPath(join(process.env.MARGIN_USER_DATA_DIR, 'logs'))

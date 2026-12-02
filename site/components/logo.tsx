@@ -1,6 +1,5 @@
 import { cn } from '@/lib/utils'
 
-/** The keycap mark, contrasting with the page like the download button: light on dark, dark on light. */
 const LogoIcon = () => (
 	<picture className="flex shrink-0">
 		<source srcSet="/logo-keycap-light.svg" media="(prefers-color-scheme: dark)" />

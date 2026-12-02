@@ -51,7 +51,6 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A passage's actions: shortcuts, a submenu, a disabled row and a separator. */
 export const Actions: Story = {
 	render: () => <PassageMenu />,
 	parameters: {

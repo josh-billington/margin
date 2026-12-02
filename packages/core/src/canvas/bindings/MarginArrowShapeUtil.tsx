@@ -93,7 +93,6 @@ export class MarginArrowShapeUtil extends ArrowShapeUtil {
 		})
 		return heads.length ? new Group2d({ children: [...geometry.children, ...heads] }) : geometry
 	}
-	/** Hover and selection outline trace the drawn 14px head, not tldraw's 7.5px one. */
 	override getIndicatorPath(shape: TLArrowShape): ReturnType<ArrowShapeUtil['getIndicatorPath']> {
 		const base = super.getIndicatorPath(shape)
 		const heads = this.headPaths(shape).map((d) => new Path2D(d))
@@ -183,7 +182,6 @@ export class MarginArrowShapeUtil extends ArrowShapeUtil {
 			.getBindingsFromShape<TLArrowBinding>(shape.id, 'arrow')
 			.find((b) => b.props.terminal === terminal)
 		if (hit) {
-			// A new arrow arcs towards the block margin rather than into the text; edited arrows keep theirs.
 			const bend = info.isCreatingShape
 				? outwardWordBend(this.editor, shape, terminal, hit.shape, hit.element)
 				: shape.props.bend

@@ -130,8 +130,6 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** Dark, every surface at its clearest. */
 export const Dark: Story = { globals: { appearance: 'dark', glass: 'clearest' } }
 
-/** Light, every surface at its clearest. */
 export const Light: Story = { globals: { appearance: 'light', glass: 'clearest' } }

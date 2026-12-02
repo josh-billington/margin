@@ -225,7 +225,6 @@ test('selection shortcut and palette, phrase chooser, supplied words, manual IDs
 		await expect(lookup(page).getByRole('button', { name: /seek ye.*G2212/ })).toBeVisible()
 		await page.keyboard.press('Escape')
 
-		// A tag is not a selection: right-clicking one word inside a tag looks up that word.
 		await addVerse(page, 'Amos 1:3')
 		const amos = (text: string) =>
 			page

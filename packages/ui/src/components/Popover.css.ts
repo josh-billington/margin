@@ -3,7 +3,6 @@ import { glassSurface } from '../styles/glass'
 import { popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
-/* The floating surface every anchored panel shares (PopoverContent). */
 export const popover = style({
 	display: 'grid',
 	gap: vars.space5,
@@ -11,7 +10,6 @@ export const popover = style({
 	maxWidth: '300px',
 	maxHeight: '70vh',
 	overflow: 'auto',
-	// Scrolling past either end stays in the popover instead of bouncing the app on iPad.
 	overscrollBehavior: 'contain',
 	zIndex: 1000,
 	background: vars.surface,
@@ -27,7 +25,6 @@ export const popover = style({
 		"&[data-state='closed']": {
 			animation: `${popOut} ${vars.durationFast} ${vars.easeOut} forwards`,
 		},
-		// Prototype fluid motion (motion/popoverMotion.ts) runs through the Web Animations API instead.
 		'&[data-fluid]': { animation: 'none' },
 	},
 })
@@ -36,7 +33,6 @@ glassSurface(popover, 'popover')
 
 globalStyle(`${popover} form, ${popover} label`, { display: 'grid', gap: vars.space4 })
 
-/* Bare text inputs in popovers read as fields; selects already share the global field look. */
 const input = `${popover} input:not([type='checkbox'], [type='radio'])`
 globalStyle(input, {
 	color: vars.ink,
@@ -46,13 +42,8 @@ globalStyle(input, {
 	height: vars.controlH,
 	padding: `0 ${vars.space4}`,
 })
-/* Focused, they keep that border. As plain CSS this rule followed base.css and won its tie with
-   the focus tint (`input:not(…):focus-visible`, the same specificity); it now comes first, so it
-   says so itself. */
 globalStyle(`${input}:focus-visible`, { borderColor: vars.border })
 
-/* Zero specificity: a base for bare buttons that never overrides a component class (swatches,
-   the primary button). */
 const bare = `:where(${popover} button)`
 globalStyle(bare, {
 	height: vars.controlH,

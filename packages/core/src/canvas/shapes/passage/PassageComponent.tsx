@@ -40,7 +40,6 @@ import {
 	word as wordClass,
 } from './PassageComponent.css'
 
-/** Scripture size at 100% scale; the per-block fontScale multiplies it. */
 const SCRIPTURE_BASE_PX = 24
 type Range = { start: WordTarget; end: WordTarget; x: number; y: number }
 export function PassageComponent({ shape, editor }: { shape: PassageShape; editor: Editor }) {
@@ -96,13 +95,11 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 		}
 		return result
 	}, [props.highlights, indexedWords, indices])
-	// Keep the words marked while the tag popover is open, so it is clear what is being tagged.
 	const marked = preview ?? range
 	const previewStart = marked ? wordIndex(props.text, marked.start) : -1
 	const previewEnd = marked ? wordIndex(props.text, marked.end) : -1
 	const markedLo = Math.min(previewStart, previewEnd),
 		markedHi = Math.max(previewStart, previewEnd)
-	// The marked words as one band per line, measured from layout (re-measured on reflow).
 	useLayoutEffect(() => {
 		const text = textRoot.current
 		if (!text || markedLo < 0) return setBands([])
@@ -122,7 +119,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 				const current = editor.getShape(shape.id)
 				if (current?.type !== 'passage') return
 				const h = Math.ceil(element.offsetHeight)
-				if (!h) return // Hidden/culling DOM must retain its last measured anchor.
+				if (!h) return
 				if (h > 0 && h !== current.props.h)
 					derived(editor, () => editor.updateShape({ id: shape.id, type: 'passage', props: { h } }))
 				const latest = editor.getShape(shape.id)
@@ -162,7 +159,6 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 	const tagSelection = () => {
 		requestTagSelection(editor)
 	}
-	/** Keyboard route into text selection: arrows step by word, Shift extends (SPEC §4.4). */
 	const selectByKeyboard = (e: React.KeyboardEvent) => {
 		if (e.metaKey || e.ctrlKey || e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight'))
 			return false
@@ -281,7 +277,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 					style={{ fontSize: SCRIPTURE_BASE_PX * props.fontScale }}
 					onCopy={(e) => {
 						const copied = copySelectedScripture(root.current, props.text.edition.translationId)
-						if (!copied) return // Nothing selected: let the canvas copy the shape.
+						if (!copied) return
 						e.preventDefault()
 						e.stopPropagation()
 						e.clipboardData.setData('text/plain', copied)
@@ -332,7 +328,6 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						const highlight = highlightAt(props.text, props.highlights, current.start)
 						const moved = Math.hypot(e.clientX - current.x, e.clientY - current.y) >= 4
 						if (tool === 'select' && e.altKey && moved)
-							// Optional ⌥+drag shortcut; same command as the toolbar button.
 							requestAnimationFrame(() => requestTagSelection(editor))
 						if (tool === 'highlight') {
 							e.stopPropagation()

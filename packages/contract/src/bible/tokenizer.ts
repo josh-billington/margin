@@ -18,7 +18,6 @@ export function tokenize(input: string | readonly TextRun[]): Token[] {
 		const end = start + word[0].length
 		const next = words[index + 1]
 		const gap = text.slice(end, next?.index ?? text.length)
-		// Opening punctuation belongs to the next word, including without an intervening space.
 		const split = next ? /^(.*?)(\s*)([“‘"'([{]*)$/su.exec(gap) : null
 		const trailing = split ? (split[1] ?? '') : gap.replace(/\s+$/u, '')
 		const spaceAfter = split ? (split[2] ?? '') : (gap.match(/\s+$/u)?.[0] ?? '')

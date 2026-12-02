@@ -12,10 +12,8 @@ import {
 import { centerOn, fitCamera } from './camera'
 import { focusFor } from './store'
 
-/** ⌘+ / ⌘− are pressed many times in a row, so they never animate; toolbar clicks do (Toolbar.tsx). */
 export const KEYBOARD_ZOOM = { animation: { duration: 0 } }
 
-/** Fit-all / fit-selection never magnify past this (a lone note would otherwise fill the screen). */
 const FIT_MAX_ZOOM = 2
 const isVisible = (editor: Editor) =>
 	getComputedStyle(editor.getContainer()).visibility !== 'hidden'
@@ -43,10 +41,6 @@ const swallow = (event: KeyboardEvent) => {
 	event.stopImmediatePropagation()
 }
 
-/**
- * SPEC §5 and §6.1: F / ⇧F / Esc / ↑ ↓ and ⌘0 (actual size) ⌘1 (fit) ⌘2 (fit selection). Text fields, note editors, text selection,
- * IME composition and popovers keep their keys; Esc ends those before changing reading focus.
- */
 export function installFocusShortcuts(editor: Editor) {
 	const onKeyDown = (event: KeyboardEvent) => {
 		if (!isVisible(editor) || event.isComposing || event.keyCode === 229) return
@@ -66,7 +60,6 @@ export function installFocusShortcuts(editor: Editor) {
 			if (!focus?.target) return
 			if (context.editingShape || context.inInteractiveSurface || context.popoverOpen) return
 			if (context.textSelected) {
-				// A text interaction ends first; the next Esc steps back.
 				window.getSelection()?.removeAllRanges()
 				swallow(event)
 				return

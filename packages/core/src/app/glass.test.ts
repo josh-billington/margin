@@ -12,7 +12,6 @@ const stored: Preferences = {
 	displayNotesInPlainFont: false,
 }
 
-/** A host like the desktop preload: main's launch values, and its two glass channels. */
 function stubHost({ opacity, systemTint }: { opacity?: number; systemTint: number }) {
 	const mode = new Set<(mode: GlassMode) => void>()
 	const tint = new Set<(tint: number) => void>()
@@ -65,7 +64,6 @@ it('follows main at launch, then the preference store, the system tint and the p
 	const { usePreferences } = await import('../lib/preferences')
 	const stop = syncGlassMode()
 	try {
-		// Before the preferences load: what main resolved at launch.
 		expect(opacity()).toBe('0.3')
 		expect(glassData()).toBe('native')
 		usePreferences.setState({ prefs: stored })
@@ -74,7 +72,6 @@ it('follows main at launch, then the preference store, the system tint and the p
 		expect(opacity()).toBe(String(GLASS_OPACITY_TINTED))
 		usePreferences.setState({ prefs: { ...stored, glassTintAmount: 0 } })
 		expect(opacity()).toBe(String(GLASS_OPACITY_DEFAULT))
-		// Margin's own value ignores the system.
 		host.setSystemTint(0.5)
 		expect(opacity()).toBe(String(GLASS_OPACITY_DEFAULT))
 		previewGlassTint(1)

@@ -26,10 +26,8 @@ export function PassageOptions({
 	tagSelection: () => void
 	open: boolean
 	onOpenChange: (open: boolean) => void
-	/** The header menu trigger; the panel anchors to it so there is one control, not two. */
 	children: ReactNode
 }) {
-	// One undo step per drag: mark history when a drag starts, then update live as the text reflows.
 	const sizing = useRef(false)
 	const title = blockTitle(shape.props.text.ranges, shape.props.text.edition.translationId)
 	const lockReason = useValue(
@@ -55,7 +53,6 @@ export function PassageOptions({
 				align="end"
 				sideOffset={4}
 				tabIndex={-1}
-				// Focus the panel itself so no control wears a focus ring it did not ask for.
 				onOpenAutoFocus={(e) => {
 					e.preventDefault()
 					;(e.currentTarget as HTMLElement | null)?.focus()

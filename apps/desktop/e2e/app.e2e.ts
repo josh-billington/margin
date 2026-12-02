@@ -73,12 +73,8 @@ test('keyboard: tool shortcuts, palette, sidebar, focus mode, word selection', a
 	await page.keyboard.press('Control+Meta+s')
 	await expect(sidebar).toBeVisible()
 
-	// Select the passage, F enters reading focus, Esc leaves it.
 	await page.locator('.passage-header').click()
 	const zoom = page.getByRole('button', { name: 'Actual size' })
-	// The sidebar toggle resizes the canvas and inserting a passage animates the camera; wait for
-	// both to settle before taking the baseline (a zoom animation started while the viewport is
-	// still resizing ends at the wrong zoom).
 	const readState = async () =>
 		`${await zoom.textContent()}|${await page.locator('.tl-container').evaluate((el) => el.getBoundingClientRect().width)}`
 	let before = ''
@@ -98,7 +94,6 @@ test('keyboard: tool shortcuts, palette, sidebar, focus mode, word selection', a
 	await page.keyboard.press('Escape')
 	await expect(zoom).toHaveText(baseline!)
 
-	// Keyboard word selection: Right moves, Shift+Right extends.
 	await selectWords(page, 0)
 	const selected = () => page.evaluate(() => String(getSelection()).trim())
 	const one = await selected()
@@ -141,7 +136,6 @@ test('palette: typing a reference offers Add verses for it', async () => {
 	await page.keyboard.press('Meta+k')
 	const input = page.locator('[cmdk-input]')
 	await expect(input).toBeVisible()
-	// With nothing selected, selection commands are listed but dimmed, as in native menus.
 	await expect(page.getByRole('option', { name: /Delete selection/ })).toHaveAttribute(
 		'aria-disabled',
 		'true',
@@ -150,12 +144,10 @@ test('palette: typing a reference offers Add verses for it', async () => {
 		await input.fill(reference)
 		const row = page.getByRole('option', { name: new RegExp(`Add verses\\s*${reference}`) })
 		await expect(row).toBeVisible()
-		// It is the only row, and the one Enter runs.
 		await expect(row).toHaveAttribute('aria-selected', 'true')
 		await expect(page.getByRole('option')).toHaveCount(1)
 		await expect(page.getByText('No matching commands.')).toHaveCount(0)
 	}
-	// A word that names a command still leads with the command.
 	await input.fill('new')
 	await expect(page.getByRole('option').first()).toHaveText(/New study/)
 	await expect(page.getByRole('option').first()).toHaveAttribute('aria-selected', 'true')
@@ -187,7 +179,6 @@ test('note: create, edit text, options popover size and font', async () => {
 		.click()
 	await options.getByRole('radio', { name: 'System' }).or(options.getByText('System')).click()
 	await page.keyboard.press('Escape')
-	// Double-click reopens the note for editing and keeps focus in the text.
 	await page.mouse.click(box.x + 20, box.y + box.height - 20)
 	await noteText.dblclick()
 	await expect(input).toBeFocused()
@@ -213,7 +204,6 @@ test('holding ⌘N creates one study, not one per key repeat', async () => {
 		for (let i = 0; i < 20; i++) send(true)
 	})
 	await expect(page.getByLabel('Library').getByText('Untitled study')).toHaveCount(2)
-	// Numbered like new macOS documents, so the two rows read differently.
 	await expect(
 		page.getByLabel('Library').getByText('Untitled study 2', { exact: true }),
 	).toBeVisible()
@@ -307,7 +297,6 @@ test('add verses: a half-typed reference gets a quiet hint; Enter turns it into 
 	const { app, page } = await launch(dirs)
 	await page.getByRole('button', { name: 'Add verses' }).first().click()
 	const dialog = page.getByRole('dialog', { name: 'Add verses' })
-	// A bare book name searches; finding nothing, it says how to finish the reference.
 	await page.getByLabel('Reference').fill('Joh')
 	await expect(dialog.getByRole('status')).toContainText('Enter a book and chapter.')
 	await page.getByLabel('Reference').fill('John 3:')

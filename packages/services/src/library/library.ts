@@ -13,12 +13,10 @@ import { UserFacingError, userMessage } from '@margin/contract/errors'
 import type { LibraryEvent } from '@margin/contract/ipc/contract'
 export type { LibraryEvent } from '@margin/contract/ipc/contract'
 const absent = (error: unknown) => error instanceof FileError && error.kind === 'missing'
-/** Recovery snapshots are throttled per study; each save inside this window skips its snapshot. */
 const RECOVERY_INTERVAL_MS = 5 * 60 * 1000
 class ChangedBeforeReplace extends Error {}
 export class Library {
 	readOnly = true
-	/** Set when another owner holds the lock; the renderer shows who and since when. */
 	lockOwner: LibraryLockOwner | null = null
 	private lock: LibraryLock | null = null
 	private release = async () => {}
@@ -136,7 +134,6 @@ export class Library {
 				'Another copy of Margin has this library open. Close it to save changes here.',
 			)
 	}
-	/** Replaces a lock held by another host. Same-host owners are refused, so a live writer is never displaced. */
 	async takeOver() {
 		if (!this.readOnly || !this.lock)
 			throw new UserFacingError(
@@ -206,7 +203,6 @@ export class Library {
 			throw error
 		})
 		this.acceptExternal(id, disk)
-		// The first save after opening always snapshots the file it replaces.
 		this.recovered.delete(id)
 		this.sequences.delete(id)
 		this.staged.delete(id)
@@ -315,7 +311,6 @@ export class Library {
 		try {
 			await this.list()
 		} catch {
-			// The authoritative study already reached disk; an index failure cannot undo that save.
 			this.onEvent({
 				kind: 'error',
 				studyId: '',
@@ -391,7 +386,6 @@ export class Library {
 			this.onEvent({ kind: 'list' })
 		})
 	}
-	/** Snapshots at most once per RECOVERY_INTERVAL_MS per study. Conflicts, reloads, and deletes always snapshot. */
 	private async recoverThrottled(study: PersistedStudy) {
 		const last = this.recovered.get(study.id)
 		if (last !== undefined && this.ports.clock.now() - last < RECOVERY_INTERVAL_MS) return
@@ -418,11 +412,11 @@ export class Library {
 		const names = await this.ports.appData.list(folder).catch(() => [])
 		const versions: PersistedStudy[] = []
 		for (const name of names) {
-			try {
-				versions.push(migrateStudy(JSON.parse(await this.ports.appData.read(join(folder, name)))))
-			} catch {
-				/* A corrupt recovery must not hide a valid version. */
-			}
+			const version = await this.ports.appData
+				.read(join(folder, name))
+				.then((content) => migrateStudy(JSON.parse(content)))
+				.catch(() => null)
+			if (version) versions.push(version)
 		}
 		return (
 			versions
@@ -445,10 +439,6 @@ export class Library {
 		this.known.delete(id)
 		this.baselines.delete(id)
 	}
-	/**
-	 * Writes every unsaved change to the app-data recovery folder, newer than the file on disk,
-	 * so the next open offers it. Used when the user quits while the study folder can't be written.
-	 */
 	async preserveUnsaved() {
 		const preserved: string[] = []
 		const failed: { id: string; title: string }[] = []

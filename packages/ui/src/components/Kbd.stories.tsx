@@ -11,7 +11,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/** After a menu or palette row's title. */
 export const InARow: Story = {
 	render: () => (
 		<div style={{ display: 'flex', justifyContent: 'space-between', width: 220 }}>

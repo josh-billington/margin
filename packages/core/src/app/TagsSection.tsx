@@ -174,7 +174,6 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 	useEffect(() => {
 		if (editor && selected && !tags.some((t) => t.id === selected)) clearTagFocus()
 	}, [editor, selected, tags])
-	// Like the verse list: with no study open there is nothing to list, so no orphan heading.
 	if (!editor) return null
 	const readOnly = editor.getIsReadonly()
 	return (
@@ -216,7 +215,6 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 						>
 							<Swatch color={tag.color} />
 							<span className={tagName}>{tag.name}</span>
-							{/* A column of zeros is noise; the count appears once the tag is used. */}
 							{!!counts[tag.id] && <span className={tagCount}>{counts[tag.id]}</span>}
 						</Button>
 						{!readOnly && (

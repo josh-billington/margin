@@ -11,7 +11,6 @@ export const sidebar = style({
 	borderRight: `1px solid ${vars.border}`,
 	overflow: 'hidden auto',
 	overscrollBehavior: 'contain',
-	/* Scrolls by trackpad or wheel without ever drawing a scroll bar. */
 	scrollbarWidth: 'none',
 })
 globalStyle(`${sidebar}::-webkit-scrollbar`, {
@@ -72,11 +71,9 @@ export const studyTitleInput = style({
 	width: '100%',
 	fontSize: vars.textMd,
 })
-/* Leave room for the revealed actions so a long title ellipsizes before them. */
 globalStyle(`${libraryStudyRow}:is(:hover, :focus-within) .row-button`, {
 	paddingRight: `calc(2 * ${vars.controlHSm} + ${vars.space1} + ${vars.space3})`,
 })
-/* Rename and delete appear on hover or keyboard focus, so rows stay quiet. */
 export const rowActions = style({
 	position: 'absolute',
 	right: vars.space2,

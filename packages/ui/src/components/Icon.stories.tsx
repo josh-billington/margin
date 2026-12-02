@@ -16,7 +16,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/** Every glyph the app uses, at the three sizes. */
 export const All: Story = {
 	render: () => (
 		<div style={{ display: 'grid', gap: 'var(--space-5)' }}>

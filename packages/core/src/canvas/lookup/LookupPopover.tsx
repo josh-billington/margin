@@ -94,7 +94,6 @@ function LookupPopover({
 	const [busy, setBusy] = useState(true)
 	const [dictionaryId, setDictionaryId] = useState(strongsTab.id)
 	const body = useRef<HTMLDivElement>(null)
-	/** Entries left by following a cross-reference, newest last. */
 	const [trail, setTrail] = useState<LexiconEntry[]>([])
 	const sequence = useRef(0)
 	const target = selected ? { verse: selected.ref, token: selected.first } : request.start
@@ -207,7 +206,6 @@ function LookupPopover({
 			active = false
 			sequence.current++
 		}
-		// The request key remounts this component for every new lookup.
 	}, [])
 	const token = shape.props.text.verses.find(
 		(verse) =>

@@ -1,9 +1,3 @@
-/**
- * Rebuild the app and website icons from the two sources in resources/icon:
- * margin.svg (paper tile) and margin-dark.svg (night tile).
- * Run: node apps/desktop/scripts/export-icon.mjs [path/to/node_modules/sharp]
- * Sharp is not a project dependency; pass its path or set SHARP_PATH.
- */
 import { createRequire } from 'node:module'
 import process from 'node:process'
 import console from 'node:console'
@@ -27,7 +21,6 @@ for (const [name, input] of icons)
 			.resize(size, size)
 			.png()
 			.toFile(join(root, `resources/icon/${name}-${size}.png`))
-// The website uses the night tile.
 await copyFile(join(root, 'resources/icon/margin-dark.svg'), join(root, '../../site/app/icon.svg'))
 
 if (process.platform === 'darwin') {

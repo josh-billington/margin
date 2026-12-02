@@ -12,7 +12,6 @@ type Story = StoryObj<typeof meta>
 export const Checked: Story = {}
 export const Unchecked: Story = { args: { defaultChecked: false } }
 
-/** Unavailable, with the reason under the label. */
 export const DisabledWithNote: Story = {
 	args: {
 		defaultChecked: false,

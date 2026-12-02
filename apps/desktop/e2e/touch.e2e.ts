@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { CDPSession, Locator } from '@playwright/test'
 import { addAmos, center, closeApp, launch, makeDirs, removeDirs } from './harness'
 
-/** A finger, through Chromium's own touch input: pointer events arrive with pointerType "touch". */
 function finger(cdp: CDPSession) {
 	const touch = (type: 'touchStart' | 'touchEnd', point?: { x: number; y: number }) =>
 		cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] })
@@ -26,7 +25,6 @@ test('iPad host: long-press Look Up, double tap note, note options, toolbar undo
 	page.on('pageerror', (error) => console.error('Renderer error:', error))
 	try {
 		await expect(page.locator('html')).toHaveAttribute('data-platform', 'ipad')
-		// The library lives in the app's own Documents folder; there is no folder to choose.
 		await expect(page.getByRole('button', { name: /Library folder/ })).toHaveCount(0)
 		const cdp = await page.context().newCDPSession(page)
 		await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
@@ -47,7 +45,6 @@ test('iPad host: long-press Look Up, double tap note, note options, toolbar undo
 		await expect(page.getByRole('textbox', { name: 'Note text', exact: true })).toBeFocused()
 		await page.keyboard.type('Touch note')
 		await page.keyboard.press('Escape')
-		// A tap on the options button's own box, not its glyph, still opens the panel.
 		const options = page.getByRole('button', { name: 'Note options' })
 		const optionsBox = (await options.boundingBox())!
 		await touch.tap({ x: optionsBox.x + 2, y: optionsBox.y + 2 })

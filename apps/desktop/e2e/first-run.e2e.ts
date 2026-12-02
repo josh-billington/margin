@@ -32,7 +32,6 @@ test('first launch sets the translation and never shows setup again', async () =
 		await expect(access(dirs.library)).rejects.toThrow()
 		expect(await studyFiles(dirs)).toEqual([])
 		await setup.getByLabel('Default translation').selectOption('bsb')
-		// One choice at setup covers the Old Testament too.
 		await expect
 			.poll(async () => {
 				const prefs = await page.evaluate(() => window.margin.prefs.get())
@@ -112,7 +111,6 @@ test('malformed preferences are kept aside while setup remains usable', async ()
 		await mkdir(dirs.userData, { recursive: true })
 		await writeFile(join(dirs.userData, 'prefs.json'), '{broken')
 		running = await launch(dirs, {}, { firstRun: true })
-		// Defaults again, as for a new install: setup opens.
 		const setup = running.page.getByRole('dialog', { name: 'Set up Margin' })
 		await expect(setup).toBeVisible()
 		const backup = (await readdir(dirs.userData)).find((name) => name.startsWith('prefs.json.bad-'))

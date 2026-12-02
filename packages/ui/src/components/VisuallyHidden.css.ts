@@ -1,6 +1,5 @@
 import { style } from '@vanilla-extract/css'
 
-/** Read out, never drawn. */
 export const visuallyHidden = style({
 	position: 'absolute',
 	width: '1px',

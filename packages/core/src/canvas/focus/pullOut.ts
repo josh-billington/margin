@@ -6,7 +6,6 @@ import { paintOf, verseKey, wordKey, words } from '../highlights/ranges'
 export const PULL_OUT_SCALE = 1.4
 export const MAX_FONT_SCALE = 4
 
-/** Highlights clipped to one verse, with fresh IDs (SPEC §4.6). Tags are shared by ID. */
 export function highlightsForVerse(
 	source: PassageProps,
 	verse: VerseRef,
@@ -30,7 +29,6 @@ export function highlightsForVerse(
 	return result
 }
 
-/** Props for a block holding just `verse` from the source snapshot; null if the verse is absent. */
 export function pulledOutProps(
 	source: PassageProps,
 	sourceId: string,

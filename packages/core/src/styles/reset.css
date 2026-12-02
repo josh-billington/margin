@@ -1,16 +1,8 @@
-/*
- * The element reset: the parts of Tailwind's preflight that the app's own elements, tldraw's and
- * the libraries' rely on, and no more. It sits in `@layer base`, as preflight did, so any
- * unlayered rule beats it whatever its specificity; @margin/ui's zero-specificity
- * `:where(${popover} button)` base (Popover.css.ts) depends on that. Element fonts, focus rings and disabled
- * looks are @margin/ui's base.css.
- */
 @layer base {
 	*,
 	::before,
 	::after {
 		box-sizing: border-box;
-		/* `solid`, so a rule that sets only a border width draws a line (the hr below). */
 		border: 0 solid;
 		margin: 0;
 		padding: 0;
@@ -19,7 +11,6 @@
 		/* WebKit on the iPad otherwise enlarges text when the device rotates. */
 		-webkit-text-size-adjust: 100%;
 		tab-size: 4;
-		/* No grey flash over whatever a finger taps. */
 		-webkit-tap-highlight-color: transparent;
 	}
 	hr {
@@ -42,7 +33,6 @@
 	small {
 		font-size: 80%;
 	}
-	/* Verse numbers: raised without opening up the line they sit on. */
 	sup {
 		position: relative;
 		top: -0.5em;
@@ -54,8 +44,6 @@
 	ul {
 		list-style: none;
 	}
-	/* Lucide icons, tldraw's canvases and its bookmark, video, embed and image shapes lay out as
-	   boxes, not as text on a baseline. */
 	img,
 	svg,
 	video,

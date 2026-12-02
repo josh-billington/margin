@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { addAmos, center, closeApp, launch, makeDirs, removeDirs, wordAt } from './harness'
 
-/** Amos with its first three words highlighted, back in the Select tool. */
 async function highlighted(page: Page) {
 	await addAmos(page)
 	await page.keyboard.press('Escape')
@@ -20,7 +19,6 @@ async function highlighted(page: Page) {
 
 const popover = (page: Page) => page.locator('.tag-popover')
 
-/** What the popover is animating: each animation's properties and its first and last frames. */
 const animations = (page: Page) =>
 	popover(page).evaluate((el) =>
 		el.getAnimations().map((animation) => {
@@ -37,7 +35,6 @@ const animations = (page: Page) =>
 		}),
 	)
 
-/** Holds the popover part way through what it is doing, so the next step starts from mid-motion. */
 const holdAt = (page: Page, ms: number) =>
 	popover(page).evaluate((el, at) => {
 		for (const animation of el.getAnimations()) {
@@ -46,7 +43,6 @@ const holdAt = (page: Page, ms: number) =>
 		}
 	}, ms)
 
-/** The scale in a keyframe's `translate(…) scale(s)`. */
 const scaleOf = (transform: unknown) => Number(/scale\(([\d.]+)\)/.exec(String(transform))?.[1])
 
 const clickWord = async (page: Page, index: number) => {
@@ -64,7 +60,6 @@ test('fluid popover grows from the click, and reverses from mid-motion either wa
 			await expect(popover(page)).toHaveAttribute('data-fluid', '')
 			const opening = await animations(page)
 			expect(opening.map((a) => a.props).sort()).toEqual([['opacity'], ['transform']])
-			// Grows from the click, along the edge of the words that faces it (it opened below them).
 			const origin = await popover(page).evaluate((el) => {
 				const box = el.parentElement!.getBoundingClientRect()
 				const [x, y] = getComputedStyle(el).transformOrigin.split(' ').map(parseFloat)
@@ -75,7 +70,6 @@ test('fluid popover grows from the click, and reverses from mid-motion either wa
 			expect(Math.abs(origin.x - at.x)).toBeLessThan(1)
 			expect(Math.abs(origin.y - (word.y + word.height))).toBeLessThan(2)
 
-			// Dismissed mid-open: it leaves from where it was, not from fully open.
 			await holdAt(page, 60)
 			await clickWord(page, 6)
 			const leaving = await animations(page)
@@ -85,7 +79,6 @@ test('fluid popover grows from the click, and reverses from mid-motion either wa
 			expect(scaleOf(shrink.last.transform)).toBeCloseTo(0.94, 3)
 			await expect(popover(page)).toHaveCount(0)
 
-			// Asked again while leaving: it comes back from where it is, never finishing the exit.
 			await page.mouse.click(at.x, at.y)
 			await expect.poll(async () => (await animations(page)).length).toBe(0)
 			await clickWord(page, 6)
@@ -99,7 +92,6 @@ test('fluid popover grows from the click, and reverses from mid-motion either wa
 			await expect(popover(page)).toBeVisible()
 			await expect(popover(page)).toHaveCSS('pointer-events', 'auto')
 
-			// From the keyboard it appears at once, focused, with nothing animating.
 			await page.keyboard.press('Escape')
 			await expect(popover(page)).toHaveCount(0)
 			await page.locator('[data-word][data-tag-name="Highlight"]').first().focus()

@@ -34,8 +34,6 @@ export class Autosave {
 			this.pending = false
 			this.running = this.running.catch(() => {}).then(this.save)
 		} else {
-			// An earlier failed run (since retried or superseded elsewhere) must not fail every later flush;
-			// the session's save state, not this stale promise, says whether anything is unsaved.
 			await this.running.catch(() => {})
 			return
 		}

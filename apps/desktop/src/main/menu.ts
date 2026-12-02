@@ -9,7 +9,6 @@ import { feedbackUrl, openLink, revealLogs, WEBSITE } from './help'
 let sidebarShown = true
 let reinstall: (() => void) | null = null
 
-/** The View menu names the sidebar action for the state it will change, like Finder and Mail. */
 export function setSidebarShown(shown: boolean) {
 	if (shown === sidebarShown) return
 	sidebarShown = shown
@@ -110,8 +109,6 @@ export function installAppMenu(
 				{ type: 'separator' },
 				command(sidebarShown ? 'Hide Sidebar' : 'Show Sidebar', 'sidebar.toggle', 'Ctrl+Cmd+S'),
 				{ type: 'separator' },
-				// ⌘0 is Actual Size across macOS (Preview, Safari, Pages); canvas apps such as Sketch add
-				// ⌘1 Zoom to Fit and ⌘2 Zoom to Selection.
 				command('Actual Size', 'view.actualSize', 'Cmd+0'),
 				command('Zoom to Fit', 'view.fit', 'Cmd+1'),
 				command('Zoom In', 'view.zoomIn', 'Cmd+Plus'),

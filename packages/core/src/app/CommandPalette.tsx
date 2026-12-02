@@ -11,7 +11,6 @@ interface CommandPaletteProps {
 	onOpenChange: (open: boolean) => void
 }
 
-/** Every listed command has a glyph, so titles line up in one column. */
 const icons: Record<Exclude<CommandId, 'palette.toggle'>, IconName> = {
 	'passage.add': 'book-open',
 	'bible.search': 'search',
@@ -41,7 +40,6 @@ const paletteCommands = commands.filter(
 const groups = (['Study', 'Selection', 'Workspace', 'View'] as const).filter((group) =>
 	paletteCommands.some((command) => command.group === group),
 )
-/** Undo and redo act on what has focus, so they wait for the palette to hand it back. */
 const runsAfterClose = new Set<CommandId>(['word.lookup', 'edit.undo', 'edit.redo'])
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
@@ -87,7 +85,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 					<Kbd aria-hidden="true">Esc</Kbd>
 				</div>
 				<Command.List>
-					{/* A typed query always offers "Add verses ‹query›", so it is never empty then. */}
 					{!typed && <Command.Empty>No matching commands.</Command.Empty>}
 					{/* Outside the groups: cmdk hides a group with no matching items (forced ones too), and
 					    forcing the group would force every command in it. */}

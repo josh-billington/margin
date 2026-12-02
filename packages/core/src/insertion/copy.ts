@@ -7,7 +7,6 @@ export interface CopiedWord {
 	verse: VerseRef
 }
 
-/** Selected scripture words followed by their reference and the translation name (SPEC §6.2). */
 export function formatScriptureCopy(words: readonly CopiedWord[], translationName: string): string {
 	if (!words.length) return ''
 	const body = words

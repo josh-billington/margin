@@ -49,7 +49,6 @@ const components = {
 	),
 	InFrontOfTheCanvas: FocusControls,
 }
-/** Hairline selection: the default 1.5px box plus 1.5px indicator read as a heavy 2px frame on text. */
 const overlayUtils = [
 	ShapeIndicatorOverlayUtil.configure({ lineWidth: 1, hintedLineWidth: 1.5 }),
 	SelectionForegroundOverlayUtil.configure({ lineWidth: 1 }),

@@ -13,7 +13,6 @@ export interface ColorChoicesProps<C extends string> {
 	ink?: { pressed: boolean; onClick: () => void }
 }
 
-/** A row of colour swatches, one pressed. */
 export function ColorChoices<C extends string>({
 	colors,
 	value,

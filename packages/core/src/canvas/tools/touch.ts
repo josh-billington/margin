@@ -3,7 +3,6 @@ import type { Editor, TLEventInfo } from 'tldraw'
 import { newNoteProps } from '../shapes/note/newNote'
 import { focusPassage } from '../focus/actions'
 
-/** A double click or double tap on empty canvas starts a note there, ready to type. */
 function noteAt(editor: Editor, target: EventTarget | null, client: { x: number; y: number }) {
 	if (
 		!(target instanceof Element) ||
@@ -47,7 +46,6 @@ export function installTouchRoutes(editor: Editor) {
 		if (info.type !== 'click' || info.name !== 'double_click' || info.phase !== 'up') return
 		if (last.pointerType === 'mouse' || info.shiftKey || info.ctrlKey) return
 		const element = last.target instanceof Element ? last.target : null
-		// The verse block header's double click focuses the block (PassageComponent).
 		const header = element?.closest('.passage-header')
 		const passageId = header?.closest<HTMLElement>('[data-shape-id]')?.dataset.shapeId
 		if (header && passageId && !element?.closest('button, [role="menu"]'))

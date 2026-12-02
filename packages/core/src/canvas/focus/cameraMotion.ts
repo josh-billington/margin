@@ -2,25 +2,10 @@ import type { Editor } from 'tldraw'
 import { CAMERA_MS } from './camera'
 import type { Camera } from './camera'
 
-/**
- * Camera moves for focus and reveal. A fresh move is a 280ms ease-out. A move that interrupts one
- * still running (Esc while F is zooming in) becomes a critically damped spring that starts from the
- * camera's current position and velocity, so a reversal decelerates and turns instead of jumping
- * to full speed the other way. Like tldraw's own camera animation, it moves the viewport's page
- * bounds (left, top, width) and leaves any other camera input in charge: a wheel, a pointer press,
- * or any other camera move stops it where it is.
- */
-
-/**
- * Seconds, critically damped (no overshoot): Apple's value for moving and repositioning. At 0.3s
- * the turn after Esc at 100ms takes a single frame; at 0.4s it decelerates over two, then returns.
- */
 export const SPRING_RESPONSE = 0.4
 const OMEGA = (2 * Math.PI) / SPRING_RESPONSE
 
-/** Viewport page bounds as [left, top, width], in page units. */
 export type Viewport = readonly number[]
-/** One viewport axis: where it is, and how fast it moves (page units per second). */
 export interface Axis {
 	at: number
 	velocity: number
@@ -37,7 +22,6 @@ export const easeMotion = (from: Viewport, to: Viewport, duration = CAMERA_MS): 
 	duration,
 })
 
-/** Position and velocity of each axis now. easeOutCubic: 1 − (1 − p)³, so velocity ∝ 3(1 − p)². */
 export function axesOf(motion: Motion): Axis[] {
 	if (motion.kind === 'spring') return [...motion.axes]
 	const p = Math.min(1, motion.elapsed / motion.duration)
@@ -50,14 +34,12 @@ export function axesOf(motion: Motion): Axis[] {
 	})
 }
 
-/** A new target mid-move: carry the current velocity into a spring toward it. */
 export const retarget = (motion: Motion, to: Viewport): Motion => ({
 	kind: 'spring',
 	axes: axesOf(motion),
 	to,
 })
 
-/** Exact critically damped step: x(t) = (d + (v₀ + ωd)t)e^(−ωt) about the target. */
 export function advance(motion: Motion, ms: number): Motion {
 	if (motion.kind === 'ease')
 		return { ...motion, elapsed: Math.min(motion.duration, motion.elapsed + ms) }
@@ -74,7 +56,6 @@ export function advance(motion: Motion, ms: number): Motion {
 	}
 }
 
-/** Done once every axis is within a fraction of a screen pixel of the target and nearly still. */
 export function settled(motion: Motion, screenPerPage: number) {
 	if (motion.kind === 'ease') return motion.elapsed >= motion.duration
 	return motion.axes.every(
@@ -92,7 +73,6 @@ function currentViewport(editor: Editor): Viewport {
 	return [bounds.minX, bounds.minY, bounds.w]
 }
 
-/** Animates the camera to `camera`, re-targeting a move already running without a velocity cut. */
 export function animateCamera(editor: Editor, camera: Camera) {
 	const to: Viewport = [-camera.x, -camera.y, viewportWidth(editor) / camera.z]
 	const live = running.get(editor)
@@ -118,7 +98,6 @@ export function animateCamera(editor: Editor, camera: Camera) {
 			apply(to)
 		} else apply(axesOf(entry.motion).map((axis) => axis.at))
 	}
-	// Every other camera move (and FocusLayer's wheel and pointer interrupts) stops this one.
 	const interrupted = () => {
 		if (!applying) entry.stop()
 	}
@@ -133,7 +112,6 @@ export function animateCamera(editor: Editor, camera: Camera) {
 	running.set(editor, entry)
 }
 
-/** Ends any running move where it is. */
 export function stopCamera(editor: Editor) {
 	running.get(editor)?.stop()
 }

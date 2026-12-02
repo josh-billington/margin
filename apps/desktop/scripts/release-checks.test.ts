@@ -21,7 +21,6 @@ afterEach(() => {
 	for (const dir of scratch.splice(0)) rmSync(dir, { recursive: true, force: true })
 })
 
-/** A resources folder holding copies of the bundled corpora, optionally altered. */
 function resources(alter: Partial<Record<keyof typeof corpora, (db: DatabaseSync) => void>> = {}) {
 	const dir = tempDir()
 	for (const [name, path] of Object.entries(corpora)) {

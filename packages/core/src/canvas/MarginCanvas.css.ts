@@ -13,11 +13,6 @@ globalStyle(`${marginCanvas} .tl-container`, {
 		'--tl-font-sans': vars.fontUi,
 	},
 })
-/* Shapes are laid out in canvas units with the regular scale's sizes, whatever the scale and text-size
-   setting, so a study lays out the same on every device; their controls grow by hit area instead
-   (touch.css). So every size the touch scale changes is set back to its default here. */
-/* Listed explicitly: a new touch token must not be added here blindly. Only sizes that lay a shape out
-   belong; a hit-area token (touchTarget, say) should keep its touch value inside shapes. */
 export const shapeTouchReset = [
 	'text2xs',
 	'textXs',

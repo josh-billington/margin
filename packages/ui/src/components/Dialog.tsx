@@ -61,7 +61,6 @@ export function Dialog({
 				<RadixDialog.Content
 					className={classes(surfaces[surface], className)}
 					data-motion={motion}
-					// A title or description with its own id is still what the panel is named by.
 					{...(titleProps?.id ? { 'aria-labelledby': titleProps.id } : {})}
 					{...(descriptionProps?.id ? { 'aria-describedby': descriptionProps.id } : {})}
 					{...content}

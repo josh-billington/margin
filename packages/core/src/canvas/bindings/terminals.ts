@@ -1,7 +1,3 @@
-/**
- * Pure geometry for word-bound arrow terminals (page space). A terminal sits just outside its word,
- * on the top or bottom edge, so the arrowhead lands in the line gap instead of on the scripture.
- */
 export interface Point {
 	x: number
 	y: number
@@ -11,22 +7,12 @@ export interface Box extends Point {
 	h: number
 }
 
-/** Page-unit gap between a word and the arrow tip at scale 1; the 2.5px round join adds ~1.25px. */
 export const WORD_GAP = 5
-/** SPEC §2.3: a filled triangular head ~14px long at 100%, 30° half-angle. */
 export const HEAD_LENGTH = 14
 const HEAD_HALF_ANGLE = Math.PI / 6
-/** Extra clearance between the head's nearest wing and the word box. */
 const WING_MARGIN = 2
-/**
- * A word's line box (its DOM rect) starts at the font's ascent, which in the system font sits about
- * a fifth of the box above the tops of the capitals and ascenders. Measuring the gap from the box
- * left that band empty under the tip, and pushed the 14px head up into the letters of the line
- * above. Descenders are real ink, so the bottom edge stays where it is.
- */
 export const EMPTY_ABOVE_CAPS = 0.2
 
-/** The part of a word's box that holds ink, for placing a terminal against it. */
 export function inkBox(box: Box): Box {
 	const inset = box.h * EMPTY_ABOVE_CAPS
 	return { ...box, y: box.y + inset, h: box.h - inset }
@@ -45,7 +31,6 @@ export function arcMiddle(start: Point, end: Point, bend: number): Point | undef
 	return { x: (start.x + end.x) / 2 - per.x * bend, y: (start.y + end.y) / 2 - per.y * bend }
 }
 
-/** Direction the arrow leaves `at` along its body: the chord, reflected across `at→middle` for arcs. */
 export function approach(at: Point, other: Point, middle?: Point): Point {
 	const a = { x: other.x - at.x, y: other.y - at.y }
 	if (!middle) return a
@@ -58,10 +43,6 @@ export function approach(at: Point, other: Point, middle?: Point): Point {
 	return { x: 2 * d * ux - a.x, y: 2 * d * uy - a.y }
 }
 
-/**
- * How far from the word's edge the tip must sit so the head's wings also clear the word. A steep
- * approach needs just `gap`; a level one swings a wing towards the word, so the tip backs off.
- */
 export function clearance(direction: Point, above: boolean, gap: number, headLength: number) {
 	const length = Math.hypot(direction.x, direction.y)
 	if (!headLength || !length) return gap
@@ -73,12 +54,6 @@ export function clearance(direction: Point, above: boolean, gap: number, headLen
 	return Math.max(gap, wing + WING_MARGIN)
 }
 
-/**
- * Where the approach ray from the word's centre crosses the line `gap` above or below it (more for
- * a shallow approach, so the arrowhead's wings clear the word too). Side edges are never used: in
- * running text they sit against the neighbouring word. The result depends only on the word box and
- * the direction, never on what is bound at the arrow's other end.
- */
 export function wordTerminal(box: Box, direction: Point, gap: number, headLength = 0): Point {
 	const above = direction.y <= 0,
 		out = clearance(direction, above, gap, headLength),
@@ -89,13 +64,11 @@ export function wordTerminal(box: Box, direction: Point, gap: number, headLength
 	return { x: cx + (Number.isFinite(dx) ? dx : 0), y: above ? box.y - out : box.y + box.h + out }
 }
 
-/** Bend sign that bulges the arc away from `centre` (towards the nearer block margin). */
 export function outwardBend(start: Point, end: Point, centre: Point, magnitude: number) {
 	const dx = end.x - start.x,
 		dy = end.y - start.y
 	const ox = (start.x + end.x) / 2 - centre.x,
 		oy = (start.y + end.y) / 2 - centre.y || (ox ? 0 : -1)
-	// middle - med = per(u) * -bend, per(u) = (dy, -dx)/|u|
 	const side = dy * ox - dx * oy
 	return side > 0 ? -magnitude : magnitude
 }

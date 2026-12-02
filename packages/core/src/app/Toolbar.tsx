@@ -11,7 +11,6 @@ import { DiagramTools } from './DiagramTools'
 import { useToolbarGlass } from './toolbarGlass'
 import { canvasToolbar, toolbarDivider, zoomButton } from './Toolbar.css'
 
-// Clicks animate so the reader keeps their place; ⌘+ / ⌘− stay instant.
 const zoomMotion = () =>
 	prefersReducedMotion()
 		? undefined
@@ -24,7 +23,6 @@ interface ToolbarProps {
 export function Toolbar({ editor }: ToolbarProps) {
 	const tool = useValue('active tool', () => editor?.getCurrentToolId() ?? 'select', [editor])
 	const zoom = useValue('zoom', () => Math.round((editor?.getZoomLevel() ?? 1) * 100), [editor])
-	// A host without a menu bar has no other pointer route to undo, redo and fit.
 	const menuCommands = !platform.nativeMenu
 	const glass = useToolbarGlass()
 	return (

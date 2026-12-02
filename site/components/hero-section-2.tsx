@@ -20,9 +20,6 @@ export default function HeroSection() {
 	return (
 		<>
 			<HeroHeader />
-			{/* One panel behind the header and hero: the page colour at the top, deepening into a blue wash
-			    and paper grain towards the bottom, where the window runs off its edge. It tucks up under
-			    the header, which keeps its place in the flow. */}
 			<section className="hero-stage relative mx-2 -mt-28 overflow-hidden rounded-b-[18px] pt-28 sm:mx-3 sm:rounded-b-[32px]">
 				{/* The hills of Moab and the Jordan valley from Edward Lear's Jerusalem from the Mount of
 				    Olives (1858–59, public domain), mirrored into one ridge; the join sits behind the window. */}

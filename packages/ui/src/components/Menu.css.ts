@@ -3,7 +3,6 @@ import { glassSurface } from '../styles/glass'
 import { popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
-/* The dropdown surface (MenuContent, MenuSubContent), its rows and separators. */
 export const menu = style({
 	display: 'grid',
 	gap: vars.space1,
@@ -12,10 +11,8 @@ export const menu = style({
 	background: vars.surface,
 	color: vars.ink,
 	border: `1px solid ${vars.hairline}`,
-	// Rows nest in the corners as in the palette: radius = row radius + inset + border.
 	borderRadius: vars.radiusLg,
 	padding: `calc(${vars.radiusLg} - ${vars.radiusSm} - ${vars.strokeHairline})`,
-	// Menu text matches the palette's rows and native menus.
 	font: `400 ${vars.textMd} / 1.4 ${vars.fontUi}`,
 	boxShadow: `${vars.shadowPopover}, ${vars.edgeHighlight}`,
 	transformOrigin: 'var(--radix-dropdown-menu-content-transform-origin)',
@@ -29,7 +26,6 @@ export const menu = style({
 
 glassSurface(menu, 'menu')
 
-/** A long list (translations) scrolls within half the window. */
 export const menuScroll = style({
 	maxHeight: '50vh',
 	overflow: 'auto',
@@ -49,9 +45,7 @@ export const menuItem = style({
 	cursor: 'default',
 	outline: 'none',
 	selectors: {
-		// The accent highlight is the keyboard indicator; no ring on top of it.
 		'&:focus-visible': { outline: 'none' },
-		// Native menu highlight: solid accent with white text.
 		[open]: { background: vars.accentFill, color: vars.onAccent },
 	},
 })
@@ -72,7 +66,6 @@ globalStyle(`${menuItem}[data-highlighted] > svg, ${menuItem}[data-state='open']
 })
 globalStyle(`${menuItem} kbd`, { color: vars.textMuted, font: 'inherit' })
 
-/* Separators inside floating surfaces are one hairline, as in the lookup and shapes popovers. */
 export const menuSeparator = style({
 	height: '1px',
 	margin: `${vars.space2} ${vars.space3}`,

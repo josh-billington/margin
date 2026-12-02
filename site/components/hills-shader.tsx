@@ -1,15 +1,7 @@
 'use client'
 import React from 'react'
 
-/*
- * The hero's painted hills, alive: mist drifts slowly through the valley and a soft band of morning
- * light crosses the ridge over about a minute and a half. One WebGL fragment shader over the same
- * image the stage shows as a still, so with Reduce Motion, without WebGL, or before the shader is
- * ready, the still painting is what people see. It renders only while the hero is on screen.
- */
-
 const SRC = '/art/jerusalem-hills.webp'
-/** Frames per second; the motion is slow enough that more buys nothing. */
 const FPS = 30
 
 const VERTEX = `
@@ -52,14 +44,12 @@ void main() {
   vec4 painting = texture2D(image, uv);
   float tone = painting.r;
 
-  // Mist: two layers of noise drifting at different speeds, settled in the valley floor.
   vec2 p = vec2(uv.x * aspect, uv.y) * 2.2;
   float mist = fbm(p + vec2(time * 0.012, time * 0.003));
   mist = mix(mist, fbm(p * 1.7 - vec2(time * 0.02, 0.0)), 0.4);
   float valley = smoothstep(0.2, 0.55, uv.y) * (1.0 - smoothstep(0.75, 1.0, uv.y));
   tone = mix(tone, 1.0, smoothstep(0.45, 0.85, mist) * valley * 0.45);
 
-  // Morning light: a wide, soft band crossing the ridge, then resting before it comes round again.
   float sweep = fract(time / 90.0) * 1.8 - 0.4;
   float light = exp(-pow((uv.x - sweep) * 2.6, 2.0)) * (1.0 - smoothstep(0.2, 0.9, uv.y));
   tone += light * 0.16;
@@ -149,11 +139,9 @@ export function HillsShader() {
 			gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 			resize()
 			ready = true
-			// Swap the still for the live painting only once the first frame is drawn.
 			gl.uniform1f(timeUniform, 0)
 			gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
 			host.dataset.live = ''
-			// The canvas fades in over 800ms (globals.css); drop the still underneath once it has.
 			settle = window.setTimeout(() => (host.dataset.settled = ''), 900)
 			run()
 		}

@@ -13,7 +13,6 @@ export interface TagRequest {
 }
 interface TaggingState {
 	request: TagRequest | null
-	/** Selection captured before focus moved to the palette or a control. */
 	captured: TagRequest | null
 }
 export const useTagging = create<TaggingState>(() => ({ request: null, captured: null }))
@@ -22,7 +21,6 @@ export const wordFor = (node: Node | null) =>
 	(node instanceof Element ? node : node?.parentElement)?.closest<HTMLElement>('[data-word]') ??
 	null
 
-/** Reads the live text selection as a whole-word range inside one passage. */
 export function readTextSelection(editor: Editor): TagRequest | null {
 	const selection = window.getSelection()
 	if (!selection || selection.isCollapsed) return null
@@ -49,7 +47,6 @@ export function readTextSelection(editor: Editor): TagRequest | null {
 export const captureTextSelection = (editor: Editor) =>
 	useTagging.setState({ captured: readTextSelection(editor) })
 
-/** Tag selection: toolbar, command palette and shortcut all land here. */
 export function requestTagSelection(editor: Editor) {
 	const request = readTextSelection(editor) ?? useTagging.getState().captured
 	useTagging.setState({ captured: null })

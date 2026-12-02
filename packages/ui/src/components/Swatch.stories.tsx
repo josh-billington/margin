@@ -14,7 +14,6 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {}
 
-/** Beside tag names, as in the sidebar's tag list. */
 export const InARow: Story = {
 	render: () => (
 		<ul

@@ -42,7 +42,6 @@ export const wordBindingMetadataSchema = z.object({
 	target: wordTargetSchema,
 })
 export type WordBindingMetadata = z.infer<typeof wordBindingMetadataSchema>
-// A highlight is either tagged (uses the tag's colour) or plain (carries its own colour).
 export const highlightSchema = z
 	.object({
 		id: ulidSchema,
@@ -119,8 +118,6 @@ export type StudyFile = z.infer<typeof studyMetadataSchema> & {
 	document: TldrawDocumentSnapshot
 }
 
-// Validate the transport envelope here; SDK record/shape validation belongs to the
-// registered tldraw schema in the study loader, which is intentionally not implemented yet.
 export const studyFileEnvelopeSchema = studyMetadataSchema.extend({
 	document: z.object({
 		store: z.record(z.string(), jsonSchema),

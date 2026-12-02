@@ -36,7 +36,6 @@ function Example({ titleHidden }: { titleHidden?: boolean }) {
 	)
 }
 
-/** The command palette's surface: a hidden title and description, and a search list. */
 function Palette() {
 	const [open, setOpen] = useState(true)
 	return (
@@ -68,7 +67,6 @@ function Palette() {
 	)
 }
 
-/** Setup's layout: the description is a footnote under the controls, not under the title. */
 function Footnote() {
 	const [open, setOpen] = useState(true)
 	return (
@@ -104,11 +102,8 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-/** A sheet with a hidden description, a labelled pop-up and a Done button. */
 export const Settings: Story = { render: () => <Example /> }
 
-/** `surface="command"`: the command palette's wider panel, opened and closed instantly by keyboard. */
 export const CommandSurface: Story = { render: () => <Palette /> }
 
-/** No `description` prop: a DialogDescription placed after the controls instead. */
 export const DescriptionLast: Story = { render: () => <Footnote /> }

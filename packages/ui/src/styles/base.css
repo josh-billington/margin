@@ -1,7 +1,3 @@
-/* Element defaults for controls: fonts, focus rings, disabled, checkboxes, selects, and Reduce
-   Motion. (The `kbd` default is in Kbd.css.ts; the component styles are each component's
-   `.css.ts`.) */
-
 ::selection {
 	background: var(--text-selection);
 }
@@ -34,7 +30,6 @@ textarea:focus-visible,
 		outline-color: color-mix(in srgb, var(--accent) 50%, transparent);
 	}
 }
-/* A text field already has an edge: focus tints it instead of adding a halo around it. */
 input:not([type='checkbox'], [type='radio'], [type='range']):focus-visible,
 textarea:focus-visible {
 	outline: none;
@@ -78,9 +73,6 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	/* Zero, not a token 1 ms: every element transitions `all` by default, so 1 ms turned each style
-	   change anywhere (a search row moving, the canvas camera) into a transition. Nothing here
-	   listens for transitionend. */
 	*,
 	*::before,
 	*::after {

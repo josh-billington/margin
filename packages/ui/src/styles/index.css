@@ -1,9 +1,2 @@
-/*
- * Everything @margin/ui styles, in cascade order. Core's styles/index.css imports this where these
- * rules sat in shell.css (after tldraw's stylesheet, before the app shell), so equal-specificity
- * rules keep resolving the same way. The tokens (theme.css.ts) and the component styles (each
- * component's `.css.ts`, and the third-party overrides, gathered in components.ts) are
- * vanilla-extract, imported before this.
- */
 @import './scale.css';
 @import './base.css';

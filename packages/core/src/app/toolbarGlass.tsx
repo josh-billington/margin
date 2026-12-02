@@ -22,7 +22,6 @@ interface Lens {
 }
 
 function lensMap(width: number, height: number, radius: number) {
-	// Map pixels per CSS px; above 2 buys nothing on a Retina display.
 	const scale = Math.min(2, Math.max(1, window.devicePixelRatio || 1))
 	const { columns, rows, data } = lensField(width, height, radius, scale)
 	const canvas = document.createElement('canvas')
@@ -36,10 +35,6 @@ function lensMap(width: number, height: number, radius: number) {
 
 let lensVersion = 0
 
-/**
- * Wires the lens into the toolbar: returns the props for its root and the SVG filter to render
- * inside it, or nothing off the Mac. The map follows the toolbar's size.
- */
 export function useToolbarGlass() {
 	const [on] = useState(supported)
 	const ref = useRef<HTMLDivElement>(null)
@@ -72,9 +67,6 @@ export function useToolbarGlass() {
 		measure()
 		const observer = new ResizeObserver(measure)
 		observer.observe(element)
-		// Glass turning on or off reshapes the toolbar (a capsule or a rounded rectangle) at one size:
-		// the window's material changing, or Reduce Transparency or Increase Contrast. Measure a frame
-		// later, once <html data-glass> (glass.ts, another listener) and the styles have followed.
 		let frame = 0
 		const remeasure = () => {
 			cancelAnimationFrame(frame)

@@ -48,7 +48,6 @@ test('two canvases: tool keys, scroll, Space-pan and the Hand tool', async () =>
 		await page.mouse.wheel(200, 0)
 		await expect.poll(() => passageX(page)).toBeLessThan(x - 150)
 
-		// Focus is on <body> after the dialog closes; Space must still pan without a click first.
 		x = await passageX(page)
 		await page.keyboard.down('Space')
 		await drag()

@@ -167,7 +167,6 @@ async function execute(operation: z.infer<typeof commandSchema>['operation']) {
 			return { times, median: (lower + upper) / 2 }
 		}
 		case 'search': {
-			// Times the FTS5 query ten times, then shows it in the Add verses dialog for screenshots.
 			const times: number[] = []
 			let total = 0
 			for (let index = 0; index < 10; index++) {

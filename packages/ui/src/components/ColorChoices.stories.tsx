@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { ColorChoices } from './ColorChoices'
 import type { ColorChoicesProps } from './ColorChoices'
 
-/** The app's tag palette: mirrors core's paletteColorSchema, passed in as the app does. */
 const palette = ['sky', 'violet', 'rose', 'coral', 'amber', 'green'] as const
 type Color = (typeof palette)[number]
 
@@ -36,7 +35,6 @@ export const Default: Story = {}
 
 export const NoneChosen: Story = { args: { value: null } }
 
-/** With the ink swatch first, as the shape tools offer it. */
 export const WithInk: Story = {
 	args: { label: 'Shape colour', value: 'violet', ink: { pressed: false, onClick: () => {} } },
 }

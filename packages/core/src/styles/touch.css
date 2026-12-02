@@ -1,22 +1,12 @@
-/*
- * Touch layout and behaviour: loaded only on the touch scale (main.tsx), so the Mac's stylesheet
- * stays as it is. Sizes come from @margin/ui's scale layer, and the shared controls carry their own
- * hit areas; this file holds the rest (dialog placement, the word menu, pressed words, focus
- * controls) and the hit areas of controls not yet in @margin/ui.
- */
-
-/* Labels set in a fixed column (a lookup's KJV, Origin, Compare) widen with the text. */
 :root[data-scale='touch'] .lookup-facts {
 	grid-template-columns: minmax(56px, max-content) 1fr;
 }
 
-/* Search results are 44pt rows; the field and its pop-ups grow with --row-h and --control-h-sm. */
 @media (pointer: coarse) {
 	.search-hit {
 		min-height: var(--touch-target);
 		padding-block: var(--space-3);
 	}
-	/* An invisible 44pt square centred on a control smaller than that, leaving its layout alone. */
 	.passage-header button,
 	.note-options-trigger,
 	.margin-popover .lookup-ref {
@@ -28,7 +18,6 @@
 		position: absolute;
 		inset: min(0px, calc(50% - var(--touch-target) / 2));
 	}
-	/* Up into the block's padding rather than down over the first line of scripture. */
 	.passage-header button::before {
 		content: '';
 		position: absolute;
@@ -37,13 +26,10 @@
 	.margin-popover .translation-control > .translation-change {
 		min-height: var(--touch-target);
 	}
-	/* Room for a note's seven colours on one line. */
 	.margin-popover:has(.color-choices) {
 		width: 320px;
 		max-width: calc(100vw - 2 * var(--space-6));
 	}
-	/* The tag popover's highlight dots: the same 44pt spacing, on the row's text inset, with room for
-	   all six on one line. Its rows, field and Add button take the 44pt control height. */
 	.margin-popover.tag-popover {
 		width: 320px;
 	}
@@ -59,8 +45,6 @@
 		min-height: var(--touch-target);
 	}
 	.canvas-toolbar {
-		/* Buttons meet edge to edge so the full set fits a portrait iPad beside the sidebar; anything
-		   narrower scrolls sideways instead of spilling off the canvas. */
 		gap: 0;
 		max-width: calc(100% - 2 * var(--space-4));
 		overflow-x: auto;
@@ -83,15 +67,12 @@
 		flex: none;
 		margin: 0 var(--space-1);
 	}
-	/* A finger pinches to zoom; the percentage still returns to actual size. */
 	.canvas-toolbar .zoom-step {
 		display: none;
 	}
 	.diagram-choices button {
 		min-height: var(--touch-target);
 	}
-	/* A fingertip needs more than the 14px a cursor does; the visible edge stays where it is. The
-	   handles start below the header so its options button keeps its whole target. */
 	.passage-resize {
 		top: calc(var(--space-5) + var(--control-h-sm) + var(--space-4));
 		width: var(--touch-target);
@@ -104,8 +85,6 @@
 	}
 }
 
-/* Without hover (a finger): row actions stay in view instead of waiting for it, a tap leaves no
-   hover styling behind, and every control answers the touch itself, on the way down. */
 @media (hover: none) {
 	.library-study-row .row-actions,
 	.passage-list-row > .row-icon-button,
@@ -145,8 +124,6 @@
 .passage-text {
 	-webkit-touch-callout: none;
 }
-/* A held word shows the press at once, as iOS does, until the finger lifts or moves (lookup/store.ts).
-   Layered over any tag wash rather than replacing it. */
 .passage-text [data-word][data-pressed] {
 	background-image: linear-gradient(var(--ink-wash), var(--ink-wash));
 	box-shadow: 0 0 0 2px var(--ink-wash);
@@ -157,8 +134,6 @@
 	pointer-events: none;
 }
 
-/* Reading focus on screen (FocusLayer.tsx): ↑ ↓ and Esc for a finger, at the right edge. Centred
-   by margins, not a transform, so the entry scale has the transform to itself. */
 .focus-controls {
 	position: absolute;
 	top: 0;

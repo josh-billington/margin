@@ -60,7 +60,6 @@ afterEach(() => {
 	vi.useRealTimers()
 })
 
-/** Stands in for electron-liquid-glass, which glass.ts requires lazily; records each view added. */
 const liquidGlass = {
 	addView: vi.fn<(handle: Buffer, options: { tintColor: string }) => number>(() => 1),
 }
@@ -101,7 +100,6 @@ it.runIf(darwin)(
 		fake.tint = 0.5
 		for (const notify of fake.notifications.values()) notify()
 		expect(sent()).toEqual([[GLASS_SYSTEM_TINT_CHANNEL, 0.5]])
-		// Unchanged: nothing more is sent.
 		events.get('focus')?.()
 		expect(sent()).toHaveLength(1)
 		fake.tint = 1
@@ -122,12 +120,9 @@ it.runIf(darwin)(
 		const { window, events, send, load } = fakeWindow()
 		attachGlass(window, 'none', () => 'system')
 		const sent = () => send.mock.calls.filter(([channel]) => channel === GLASS_SYSTEM_TINT_CHANNEL)
-		// Changed after the window opened, before the renderer subscribed: main's notice of it, if any,
-		// went nowhere.
 		fake.tint = 0.4
 		load()
 		expect(sent()).toEqual([[GLASS_SYSTEM_TINT_CHANNEL, 0.4]])
-		// A reload gets it again, unchanged.
 		load()
 		expect(sent()).toEqual([
 			[GLASS_SYSTEM_TINT_CHANNEL, 0.4],
@@ -146,7 +141,6 @@ it.runIf(darwin)(
 		const { window, events, load } = fakeWindow()
 		attachGlass(window, 'native', () => 'system')
 		load()
-		// The clear end's tint: chromeGlassAlpha(0.15) = 0.66, 0xa8.
 		expect(tints()).toEqual(['#141115a8'])
 		for (const tint of [0.3, 0.7, 1]) {
 			fake.tint = tint
@@ -159,7 +153,6 @@ it.runIf(darwin)(
 		fake.dark = false
 		for (const listener of fake.theme) listener()
 		expect(tints()).toEqual(['#141115a8', '#f7f4f0a8'])
-		// An unchanged theme (Reduce Transparency, say) adds nothing.
 		for (const listener of fake.theme) listener()
 		expect(tints()).toHaveLength(2)
 		events.get('closed')?.()
@@ -177,7 +170,6 @@ it.runIf(darwin)(
 		attachGlass(window, 'native', () => preference)
 		load()
 		expect(tints()).toEqual(['#141115a8'])
-		// A run of commits (arrow keys) re-tints once, after the last.
 		for (const value of [0.25, 0.5, 0.75, 1]) {
 			preference = value
 			refreshGlassTint()
@@ -185,15 +177,11 @@ it.runIf(darwin)(
 		}
 		expect(tints()).toHaveLength(1)
 		vi.advanceTimersByTime(1)
-		// Opacity 0.75: alpha 0.6 + 0.4 × 0.75 = 0.9, 0xe6.
 		expect(tints()).toEqual(['#141115a8', '#141115e6'])
-		// The system slider moving changes Custom's native tint, which only adds the excess over it:
-		// opacity 0.15 + 0.6 × 0.8 = 0.63, alpha 0.6 + 0.4 × 0.63 = 0.852, 0xd9.
 		fake.tint = 0.2
 		events.get('focus')?.()
 		vi.advanceTimersByTime(RETINT_DELAY_MS)
 		expect(tints()).toEqual(['#141115a8', '#141115e6', '#141115d9'])
-		// Back to Match system: the clear end's tint again; then the same value twice adds nothing.
 		preference = 'system'
 		refreshGlassTint()
 		vi.advanceTimersByTime(RETINT_DELAY_MS)
@@ -232,7 +220,6 @@ it.runIf(darwin)('a failed add is not recorded, so a later retint tries again', 
 	refreshGlassTint()
 	vi.advanceTimersByTime(RETINT_DELAY_MS)
 	expect(tints()).toHaveLength(2)
-	// The second add failed, so the same tint is tried again.
 	refreshGlassTint()
 	vi.advanceTimersByTime(RETINT_DELAY_MS)
 	expect(tints()).toHaveLength(3)

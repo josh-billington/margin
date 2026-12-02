@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { motionNow } from './dialogMotion'
 
-/*
- * Prototype: a popover that opens out of the control it came from on a well-damped spring, and
- * settles back into it when it leaves. On by default, behind a switch that can turn it off to
- * compare with the plain pop-in in the same build. Transform and opacity only, through the Web
- * Animations API, so it runs on the compositor and never touches layout or inherited properties.
- */
-
 const STORAGE_KEY = 'margin.fluidPopoverMotion'
 const URL_FLAG = 'fluidPopovers'
 
-/** `?fluidPopovers=1` (or `=0`) wins for that window, for captures; otherwise the saved switch. */
 export function fluidPopoverMotion(): boolean {
 	try {
 		const flag = new URLSearchParams(window.location.search).get(URL_FLAG)
@@ -22,7 +14,6 @@ export function fluidPopoverMotion(): boolean {
 	}
 }
 
-/** Flips the saved switch; it applies from the next popover opened. Returns the new state. */
 export function toggleFluidPopoverMotion(): boolean {
 	const next = !fluidPopoverMotion()
 	try {
@@ -33,18 +24,14 @@ export function toggleFluidPopoverMotion(): boolean {
 	return next
 }
 
-/** Apple's two-parameter spring: damping ratio (1 = no overshoot) and response (period, seconds). */
 export const ENTER_SPRING = { dampingRatio: 0.82, response: 0.27 }
-/** Scale the popover opens out from, and returns to as it leaves. */
 export const FROM_SCALE = 0.94
-/** Pixels the popover starts nudged toward its anchor, along the side it opened on. */
 export const TOWARD_ANCHOR_PX = 4
 export const OPACITY_IN_MS = 100
 export const EXIT_MS = 120
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'
 const EASE_IN = 'cubic-bezier(0.42, 0, 1, 1)'
 
-/** Unit step response of a spring at rest: 0 at t = 0, settling on 1. */
 export function springAt(t: number, { dampingRatio: z, response }: typeof ENTER_SPRING) {
 	const w0 = (2 * Math.PI) / response
 	if (z >= 1) return 1 - Math.exp(-w0 * t) * (1 + w0 * t)
@@ -52,10 +39,6 @@ export function springAt(t: number, { dampingRatio: z, response }: typeof ENTER_
 	return 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + ((z * w0) / wd) * Math.sin(wd * t))
 }
 
-/**
- * The spring as a CSS `linear()` easing. It runs until it stays within `rest` of the target (0.1% of
- * the travel, far below a pixel), sampled every `stepMs`, so the last frame lands exactly on 1.
- */
 export function springEasing(spring = ENTER_SPRING, { stepMs = 8, rest = 0.001 } = {}) {
 	let settled = 0
 	for (let ms = 2000; ms > 0; ms--)
@@ -75,13 +58,11 @@ export function springEasing(spring = ENTER_SPRING, { stepMs = 8, rest = 0.001 }
 }
 
 let enterCurve: ReturnType<typeof springEasing> | undefined
-/** Sampled on first use, so a window with the switch off never computes it. */
 const enterSpring = () => (enterCurve ??= springEasing())
 
 type Side = 'top' | 'bottom' | 'left' | 'right'
 const sideOf = (el: HTMLElement): Side => (el.dataset.side as Side | undefined) ?? 'bottom'
 
-/** The nudge toward the anchor: a popover below its words starts a few pixels up, and so on. */
 function towardAnchor(side: Side, amount: number) {
 	if (side === 'bottom') return { x: 0, y: -amount }
 	if (side === 'top') return { x: 0, y: amount }
@@ -92,7 +73,6 @@ function towardAnchor(side: Side, amount: number) {
 const transformOf = (scale: number, x: number, y: number) =>
 	`translate(${x}px, ${y}px) scale(${scale})`
 
-/** Where the popover is right now, mid-animation or not (its presentation value). */
 function presented(el: HTMLElement) {
 	const style = getComputedStyle(el)
 	const m = new DOMMatrixReadOnly(style.transform === 'none' ? undefined : style.transform)
@@ -102,11 +82,6 @@ function presented(el: HTMLElement) {
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value))
 
-/**
- * Opens the popover out of the point it came from: the click (or the words) along the edge of the
- * anchor that faces it, so a popover below its words unfurls downward and one flipped above unfurls
- * upward. Measured from the positioning wrapper, which never carries the animation's transform.
- */
 function placeOrigin(el: HTMLElement, anchor: DOMRect, point: { x: number; y: number }) {
 	const box = (el.parentElement ?? el).getBoundingClientRect()
 	const width = el.offsetWidth,
@@ -129,12 +104,6 @@ function placeOrigin(el: HTMLElement, anchor: DOMRect, point: { x: number; y: nu
 	el.style.transformOrigin = `${x}px ${y}px`
 }
 
-/**
- * Open and close motion for one popover. `request` changes each time the popover is asked to open;
- * `target` names what it points at (its words). Asked again while leaving, it comes back from where
- * it is; pointed at other words, a fresh popover opens at the new place. Keyboard opening and
- * closing stay instant, as the dialogs do (dialogMotion.ts), so focus and typing never wait.
- */
 export function usePopoverMotion({
 	request,
 	target,
@@ -146,7 +115,6 @@ export function usePopoverMotion({
 	target: string
 	origin: () => { anchor: DOMRect | null; point: { x: number; y: number } }
 	close: () => void
-	/** Called as it starts to leave, so the popover can keep showing what it showed until gone. */
 	freeze: () => void
 }) {
 	const [fluid] = useState(fluidPopoverMotion)
@@ -156,7 +124,6 @@ export function usePopoverMotion({
 	const latest = useRef({ origin, close, freeze })
 	latest.current = { origin, close, freeze }
 
-	/** Starts the next animations first, then drops the old ones, so no frame shows the resting state. */
 	const replace = useCallback((next: Animation[]) => {
 		const old = running.current
 		running.current = next
@@ -194,7 +161,6 @@ export function usePopoverMotion({
 		[replace],
 	)
 
-	/** Radix has placed the popover (before its first paint): open it out of its anchor. */
 	const onPlaced = useCallback(() => {
 		if (motionNow('instant') === 'animated') enter(null)
 	}, [enter])
@@ -205,12 +171,10 @@ export function usePopoverMotion({
 		if (leaving.current) return
 		leaving.current = true
 		latest.current.freeze()
-		// The leaving popover no longer takes clicks: the next press goes to whatever is under it.
 		el.style.pointerEvents = 'none'
 		const now = presented(el)
 		const reduce = reducedMotion()
 		const nudge = towardAnchor(sideOf(el), reduce ? 0 : TOWARD_ANCHOR_PX)
-		// Interrupted mid-open, it leaves from where it is, in the share of the time it has left to go.
 		const left = Math.max(now.opacity, reduce ? 0 : (now.scale - FROM_SCALE) / (1 - FROM_SCALE))
 		const options = {
 			duration: EXIT_MS * clamp(left, 0.35, 1),
@@ -250,7 +214,6 @@ export function usePopoverMotion({
 		el.style.pointerEvents = ''
 		if (motionNow('instant') === 'instant') return replace([])
 		if (target === before.target) return enter(presented(el))
-		// Other words: hide until the popover has moved to them, then open out from there.
 		replace([el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1e6 })])
 		let frame = requestAnimationFrame(() => {
 			frame = requestAnimationFrame(() => enter(null))

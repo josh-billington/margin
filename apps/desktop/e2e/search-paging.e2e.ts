@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test'
 import type { Locator, Page } from '@playwright/test'
 import { closeApp, launch, makeDirs, removeDirs, saved } from './harness'
 
-/** Few enough rows stay rendered that a 1,000-verse list costs the same as a 20-verse one. */
 const MAX_RENDERED = 60
 
 async function openSearch(page: Page, query: string) {
@@ -32,7 +31,6 @@ test('search results page in as the list scrolls, with only nearby rows rendered
 			const first = list.getByRole('option').first()
 			await expect(first).toHaveAttribute('aria-setsize', '1067')
 			await expect(first).toHaveAttribute('aria-posinset', '1')
-			// Scrolling to the end of what's loaded brings in the next page, until all are loaded.
 			let most = 0
 			for (let step = 0; step < 40; step++) {
 				if ((await status.textContent()) === '1,067 verses found') break
@@ -45,7 +43,6 @@ test('search results page in as the list scrolls, with only nearby rows rendered
 			await expect(list.getByRole('option').last()).toHaveAttribute('aria-posinset', '1067')
 			expect(most).toBeGreaterThan(0)
 			expect(most).toBeLessThan(MAX_RENDERED)
-			// One heading per book, even where a book spans a page boundary.
 			const headings = await list.evaluate((element) => {
 				const books = [...element.querySelectorAll('.search-row.search-group-heading')].map(
 					(heading) => heading.firstChild?.textContent,
@@ -71,11 +68,9 @@ test('End and ArrowDown load more pages from the keyboard', async () => {
 			await expect(status).toHaveText('Showing 200 of 1,067 verses')
 			await page.keyboard.press('ArrowDown')
 			await expect(list).toBeFocused()
-			// Holding ArrowDown walks past the first page.
 			for (let step = 0; step < 205; step++) await page.keyboard.press('ArrowDown')
 			expect(await active(list)).toBe(206)
 			await expect(status).toHaveText('Showing 400 of 1,067 verses')
-			// End goes to the last verse, loading every page on the way.
 			await page.keyboard.press('End')
 			await expect(status).toHaveText('1,067 verses found')
 			await expect.poll(() => active(list)).toBe(1067)
@@ -112,13 +107,10 @@ test('a Shift range across a page boundary adds every verse in it', async () => 
 					options.map((option) => option.querySelector('.search-hit-ref')?.textContent ?? ''),
 				)
 			expect(chosen).toHaveLength(7)
-			// The range is data, not DOM: scrolled out of view (only the active row stays rendered),
-			// it is still added in full.
 			await list.evaluate((element) => element.scrollTo({ top: 0 }))
 			await expect(list.locator('[aria-selected="true"]')).toHaveCount(1)
 			await dialog.getByRole('button', { name: 'Add 7 verses' }).click()
 			await expect(dialog).toBeHidden()
-			// Consecutive verses share a block; each other verse is its own.
 			const runs = chosen.reduce<string[][]>((blocks, label) => {
 				const [, chapter, verse] = label.match(/^(.*):(\d+)$/) ?? []
 				const previous = blocks
@@ -194,7 +186,6 @@ test('the dialog widens on the Mac while results show and its rows re-measure', 
 				.toBeGreaterThan(narrow + 150)
 			const viewport = page.viewportSize() ?? (await page.evaluate(() => ({ width: innerWidth })))
 			expect((await dialog.boundingBox())?.width).toBeLessThanOrEqual(Math.min(680, viewport.width))
-			// Rows re-measure at the new width: no gaps or overlaps between neighbours.
 			await page.waitForTimeout(400)
 			const gaps = await list.evaluate((element) => {
 				const rows = [...element.querySelectorAll<HTMLElement>('.search-row')]
@@ -203,7 +194,6 @@ test('the dialog widens on the Mac while results show and its rows re-measure', 
 				return rows.slice(1).map((row, index) => Math.round(row.top - (rows[index]?.bottom ?? 0)))
 			})
 			expect(gaps).toEqual(gaps.map(() => 0))
-			// Editing back to a reference keeps the width, so it never flips while typing.
 			await dialog.getByRole('combobox', { name: 'Reference or words to search' }).fill('Psalm 23')
 			await expect(dialog.locator('.insert-preview')).toContainText('Psalm 23')
 			expect((await dialog.boundingBox())?.width).toBeGreaterThan(narrow + 150)

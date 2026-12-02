@@ -4,7 +4,6 @@ import type { DictionaryBodyProps } from './dictionaries'
 import { tidy, withReferences } from './references'
 import { lookupCollapsed, lookupDefinition, lookupFacts } from './LookupPopover.css'
 
-/** Renderings longer than this collapse to two lines with a "Show all" toggle. */
 const RENDERINGS_FIT = 90
 
 /** Strong's renderings end with "Compare H3050 (…), H3069 (…)." — pull that into its own row. */

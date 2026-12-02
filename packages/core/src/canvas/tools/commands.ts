@@ -15,7 +15,6 @@ const INSERT_W = 720
 const INSERT_H = 320
 const INSERT_GAP = 48
 
-/** Pushes `spot` down below anything it would cover, so a new block never lands on another. */
 function clearOf(spot: Box, occupied: readonly Box[]) {
 	for (let tries = 0; tries < 50; tries++) {
 		const hits = occupied.filter((bounds) => bounds.collides(spot))
@@ -32,7 +31,6 @@ const pageBounds = (editor: Editor, except: ReadonlySet<TLShapeId> = new Set()) 
 		.map((shape) => editor.getShapePageBounds(shape))
 		.filter((bounds): bounds is Box => !!bounds)
 
-/** Viewport centre, or just below whatever already sits there. */
 function insertionPoint(editor: Editor) {
 	const center = editor.getViewportPageBounds().center
 	const spot = new Box(center.x - INSERT_W / 2, center.y - INSERT_H / 2, INSERT_W, INSERT_H)
@@ -45,14 +43,6 @@ export function insertPassage(editor: Editor, text: PassageText) {
 	return id
 }
 
-/**
- * Adds verse blocks as one undoable step, in a column under the view's centre (or below whatever
- * already sits there), then frames them so the reader sees what landed and where.
- *
- * Each block's height is only known once it has rendered, so the blocks start unseen, stacked on
- * the view (where they aren't culled and so do render), and are placed by their real heights
- * once measured. Then they are selected, the view moves to them, and they fade in where they are.
- */
 export function insertPassages(editor: Editor, texts: readonly PassageText[]) {
 	const blocks = texts.map((text) => ({ id: createShapeId(), text }))
 	addBlocks(editor, blocks)
@@ -78,9 +68,7 @@ function addBlocks(editor: Editor, blocks: readonly { id: TLShapeId; text: Passa
 	placeWhenMeasured(editor, ids, start)
 }
 
-/** Frames to wait for a block to measure before placing it by its estimated height. */
 const MEASURE_FRAMES = 12
-/** Long enough for the arrival fade (canvas.css) to finish. */
 const ARRIVAL_MS = 400
 
 function measured(editor: Editor, id: TLShapeId) {
@@ -97,7 +85,6 @@ function placeWhenMeasured(editor: Editor, ids: readonly TLShapeId[], start: Box
 	let frames = 0
 	const check = () => {
 		const live = ids.filter((id) => editor.getShape(id))
-		// Undone before it arrived.
 		if (!live.length) return setArrival(ids, null)
 		if (!live.every((id) => measured(editor, id)) && frames++ < MEASURE_FRAMES)
 			return void requestAnimationFrame(check)
@@ -110,7 +97,6 @@ function placeWhenMeasured(editor: Editor, ids: readonly TLShapeId[], start: Box
 	requestAnimationFrame(check)
 }
 
-/** One block under another, INSERT_GAP apart, each clear of what was already there. */
 function stack(editor: Editor, ids: readonly TLShapeId[], start: Box) {
 	const occupied = pageBounds(editor, new Set(ids))
 	let y = start.y
@@ -127,11 +113,6 @@ function stack(editor: Editor, ids: readonly TLShapeId[], start: Box) {
 	return union
 }
 
-/**
- * Leaves the view alone when everything added is already in it. Otherwise it centres them, zooming
- * out only as far as keeps scripture readable; blocks that still don't fit start at the top, so the
- * reader starts at the first of them instead of scrolling.
- */
 function frame(editor: Editor, union: Box) {
 	const zoom = editor.getZoomLevel()
 	const view = editor.getViewportPageBounds()
@@ -146,7 +127,6 @@ function frame(editor: Editor, union: Box) {
 	const area = { w, h: h - TOOLBAR_CLEARANCE }
 	const fit = fitZoom(area, union, INSERT_GAP)
 	const readable = minReadableZoom(1)
-	// A zoom out lands on a whole 5% step, so the zoom readout says 95% rather than 98%.
 	const z =
 		fit >= zoom ? zoom : fit >= readable ? Math.max(readable, Math.floor(fit * 20) / 20) : zoom
 	moveCamera(editor, {
@@ -156,7 +136,6 @@ function frame(editor: Editor, union: Box) {
 	})
 }
 
-/** Screen space kept clear above the floating toolbar when deciding whether a block fits. */
 const TOOLBAR_CLEARANCE = 72
 
 export function installCanvasCommands(editor: Editor) {
@@ -195,7 +174,6 @@ export function installCanvasCommands(editor: Editor) {
 			editor.complete()
 			return
 		}
-		// T with scripture words selected: a note already joined to them by an arrow.
 		if (
 			key === 't' &&
 			shortcutsSuppressed({ ...context, textSelected: false }) === false &&
@@ -239,7 +217,6 @@ export function installCanvasCommands(editor: Editor) {
 	const removeShortcuts = installShortcuts(editor)
 	document.addEventListener('keydown', onKeyDown, true)
 	editor.getContainer().addEventListener('pointermove', onPointerMove)
-	// The preview ends with the arrow interaction: release (anywhere), cancel, or leaving the tool.
 	window.addEventListener('pointerup', clearPreview, true)
 	window.addEventListener('pointercancel', clearPreview, true)
 	const stopToolWatch = react('margin word anchor preview', () => {

@@ -8,10 +8,6 @@ import type { VersificationMap } from '@shared/bible/versification'
 import { verseRefSchema } from '@shared/bible/types'
 import type { BookId, PassageRange, TranslationId, VerseRef } from '@shared/bible/types'
 
-/**
- * Frozen copy of the original whole-corpus algorithm (editionPairMap + verification as shipped
- * before first-preview mapping was made incremental). Do not "improve" it: it is the oracle.
- */
 function legacyPairMap(
 	maps: EditionMaps,
 	from: TranslationId,
@@ -98,7 +94,6 @@ async function verify() {
 						list.push(entry)
 						entriesByChapter.set(key, list)
 					}
-				// Whole corpus at once, ranges in reverse order, so cross-book ordering is compared too.
 				const everything = [...chapters.values()].reverse().map((refs) => span(refs))
 				assert.deepEqual(
 					bible.mapPassage(from, everything, to),
@@ -107,8 +102,6 @@ async function verify() {
 				)
 				comparisons++
 				for (const [key, refs] of chapters) {
-					// mapPassage skips entries with no selected source verse and only reads unmapped records
-					// for selected verses, so for a selection inside this chapter these oracle inputs are equivalent.
 					const inChapter = new Set(refs.map(verseKey))
 					const expected: VersificationMap = {
 						...legacy,
@@ -141,7 +134,6 @@ async function verify() {
 						comparisons++
 					}
 				}
-				// Partial groups that cross chapter and book boundaries, against the unfiltered oracle.
 				for (const entry of legacy.entries) {
 					const source = entry[from]
 					const [first, ...rest] = source

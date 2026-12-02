@@ -30,7 +30,6 @@ function check(value: unknown, message: string): asserts value {
 	if (!value) throw new Error(`M0: ${message}`)
 }
 let running = false
-/** Empty-study-only integration check; leaves its fixture document available for inspection. */
 export async function runM0Checks(editor: Editor) {
 	check(!running, 'checks already running')
 	check(editor.getCurrentPageShapeIds().size === 0, 'run in an empty study')
@@ -113,7 +112,6 @@ export async function runM0Checks(editor: Editor) {
 			check(info, 'SDK resolves arrow geometry')
 			const terminal = editor.getShapePageTransform(arrow).applyToPoint(info.end.point)
 			const rect = word.getBoundingClientRect()
-			// Measured from the ink (caps and ascenders), as terminals are placed.
 			const a = editor.screenToPage({ x: rect.left, y: rect.top + rect.height * EMPTY_ABOVE_CAPS }),
 				b = editor.screenToPage({ x: rect.right, y: rect.bottom })
 			const gap = Math.max(a.y - terminal.y, terminal.y - b.y)
@@ -199,7 +197,6 @@ export async function runM0Checks(editor: Editor) {
 		editor.redo()
 		await settle()
 		assertAnchor()
-		// Restore a visible highlight for manual review before round-tripping.
 		passage = editor.getShape(id)
 		check(passage?.type === 'passage', 'passage remains')
 		editor.markHistoryStoppingPoint('M0 restore highlight')
@@ -236,7 +233,6 @@ export async function runM0Checks(editor: Editor) {
 
 declare global {
 	interface Window {
-		/** Dev-only console helpers (no UI): marginCanvasDev.insertFixture('amos' | 'psalm'). */
 		marginCanvasDev?: {
 			editor: Editor
 			runM0Checks: () => Promise<string>

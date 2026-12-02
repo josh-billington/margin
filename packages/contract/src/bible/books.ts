@@ -1,4 +1,3 @@
-// USFM canonical order; aliases are matched exactly after case/space/period normalization.
 export const books = [
 	{
 		id: 'GEN',

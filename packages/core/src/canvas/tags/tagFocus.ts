@@ -6,11 +6,8 @@ import { pagePassages } from './tagOps'
 
 interface TagFocus {
 	tagId: string | null
-	/** Index of the current match; -1 before any navigation. */
 	index: number
-	/** Bumped on each selection so the brief emphasis replays. */
 	pulse: number
-	/** The current match, for stronger emphasis. */
 	currentHighlightId: string | null
 }
 export const useTagFocus = create<TagFocus>(() => ({

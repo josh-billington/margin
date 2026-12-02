@@ -25,14 +25,12 @@ globalStyle('body', {
 	color: vars.ink,
 	background: vars.canvasBg,
 })
-/* With native glass or vibrancy the window is transparent; only the chrome lets it show. */
 globalStyle(
 	":root[data-glass='native'] body, :root[data-glass='vibrancy'] body, :root[data-glass='native'] #root, :root[data-glass='vibrancy'] #root",
 	{
 		background: 'transparent',
 	},
 )
-/* App shell. */
 export const appShell = style({
 	display: 'flex',
 	flexDirection: 'column',
@@ -62,14 +60,11 @@ export const canvasArea = style({
 	flex: 1,
 	minWidth: 0,
 	overflow: 'hidden',
-	/* The canvas is always opaque so scripture never sits on translucent material. */
 	background: vars.canvasBg,
 })
-/* Liquid Glass / vibrancy: the title bar and sidebar are transparent so the window material shows. */
 globalStyle(
 	`:root[data-glass='native'] ${titleBar}, :root[data-glass='native'] ${sidebar}, :root[data-glass='vibrancy'] ${titleBar}, :root[data-glass='vibrancy'] ${sidebar}`,
 	{
-		/* A dark scrim over the material keeps light chrome text legible even over a bright desktop. */
 		background: vars.glassScrim,
 		borderColor: vars.hairline,
 	},

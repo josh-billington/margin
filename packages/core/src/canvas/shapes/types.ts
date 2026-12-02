@@ -3,7 +3,6 @@ import type { TLShape } from 'tldraw'
 import { passagePropsSchema, notePropsSchema } from '@shared/study/types'
 import type { PassageProps, NoteProps } from '@shared/study/types'
 
-// h/w are cached layout, never word identity. They reconcile after DOM mount.
 declare module 'tldraw' {
 	interface TLGlobalShapePropsMap {
 		passage: PassageProps & { h: number }

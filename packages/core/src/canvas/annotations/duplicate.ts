@@ -1,7 +1,6 @@
 import { createId } from '@shared/ids'
 import type { Highlight, NoteProps } from '@shared/study/types'
 
-/** Fresh highlight IDs; tag IDs and ranges are reused (SPEC §4.6). */
 export const remapHighlightIds = (
 	highlights: readonly Highlight[],
 	makeId = createId,
@@ -25,7 +24,6 @@ export function pairDuplicates(
 	return map
 }
 
-/** A duplicated note follows its passage only when that passage was duplicated too. */
 export function remapAssociation(
 	association: NoteProps['association'],
 	idMap: ReadonlyMap<string, string>,

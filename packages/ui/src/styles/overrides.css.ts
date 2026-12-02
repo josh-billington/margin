@@ -2,11 +2,6 @@ import { globalStyle } from '@vanilla-extract/css'
 import { glassSurface } from './glass'
 import { vars } from './theme.css'
 
-/*
- * Third-party DOM restyled: Sonner's toasts and cmdk's command list, which carry their own
- * attributes rather than our classes. (tldraw's overrides live with the canvas in core.)
- */
-
 /* Sonner: toasts are app surfaces like dialogs (glass, like the popovers), not its black and white
    defaults. The selectors out-rank Sonner's per-theme rules ([data-sonner-theme=…] …
    [data-styled=true]). */
@@ -21,7 +16,6 @@ globalStyle(`${toaster}, :root [data-sonner-toaster] [data-sonner-toast]`, {
 	vars: {
 		'--normal-bg': vars.dialogBg,
 		'--normal-bg-hover': vars.dialogBg,
-		// The popovers' edge: a hairline under the shadow, with the faint top highlight.
 		'--normal-border': vars.hairline,
 		'--normal-border-hover': vars.hairline,
 		'--normal-text': vars.ink,
@@ -53,8 +47,6 @@ globalStyle(`${styled} [data-button]`, {
 })
 globalStyle(`${styled} [data-cancel]`, { background: vars.hover, color: vars.ink })
 
-/* cmdk: the palette's field, list, groups and rows (Command). */
-
 globalStyle('[cmdk-input]', {
 	flex: 1,
 	minWidth: 0,
@@ -63,11 +55,9 @@ globalStyle('[cmdk-input]', {
 	color: vars.ink,
 	fontSize: vars.textLg,
 	outline: 'none',
-	// The search field fills its bar, not just its line of text.
 	'@media': { '(pointer: coarse)': { alignSelf: 'stretch' } },
 })
 globalStyle('[cmdk-input]:focus-visible', { outline: 0 })
-/* Inset so the rows' corners nest in the panel's: panel radius = row radius + inset + border. */
 globalStyle('[cmdk-list]', {
 	padding: `calc(${vars.radiusLg} - ${vars.radiusSm} - ${vars.strokeHairline})`,
 	maxHeight: '360px',
@@ -91,8 +81,6 @@ globalStyle('[cmdk-item]', {
 	cursor: 'default',
 })
 globalStyle('[cmdk-item] > svg', { color: vars.textMuted })
-/* A neutral wash like the sidebar selection, so the palette reads as the same material as the
-   chrome. */
 globalStyle("[cmdk-item][data-selected='true']", { background: vars.selected, color: vars.ink })
 globalStyle("[cmdk-item][data-selected='true'] > svg", { color: vars.ink })
 globalStyle('[cmdk-item] span, [cmdk-item] kbd', {

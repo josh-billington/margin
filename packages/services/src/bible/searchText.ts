@@ -18,10 +18,6 @@ export const normalizeSearchText = (text: string) =>
 
 const searchWords = (text: string) => wordsWithOffsets(text).map(({ word }) => word)
 
-/**
- * Splits a query into terms: each quoted span is one phrase, and outside quotes each
- * space-separated chunk is one term, so "loving-kindness" stays a two-word phrase.
- */
 export function parseSearchQuery(query: string) {
 	return query.split(/["“”]/u).flatMap((part, index) => {
 		const chunks = index % 2 ? [part] : part.split(/\s+/u)
@@ -53,7 +49,6 @@ export function findSearchMatches({
 	for (const [index, { start, end }] of words.entries()) {
 		if (!matched.has(index)) continue
 		const last = ranges.at(-1)
-		// Adjacent matched words read as one wash, as on the canvas.
 		if (last && matched.has(index - 1) && !text.slice(last[1], start).trim()) last[1] = end
 		else ranges.push([start, end])
 	}

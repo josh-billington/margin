@@ -4,7 +4,6 @@ import { strongIdSchema } from '@shared/lexicon/types'
 import type { SourceSpan } from '@shared/lexicon/types'
 import { usfmRuns } from '../import-bible/usfm'
 
-/** Carry tag boundaries through the display importer's cleanup, then use its unchanged tokens. */
 export function annotatedTokens(ref: VerseRef, source: string) {
 	const tags: { text: string; ids: string[]; start: number; end: number }[] = []
 	const marked = source.replace(

@@ -1,4 +1,3 @@
-/* The page behind stories: the app's chrome colour and type, so components sit on what they will. */
 body {
 	margin: 0;
 	background: var(--chrome-bg);

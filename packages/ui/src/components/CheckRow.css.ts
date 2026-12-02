@@ -5,7 +5,6 @@ export const checkRow = style({
 	display: 'flex',
 	alignItems: 'flex-start',
 	gap: vars.space4,
-	// A fingertip needs 44pt.
 	'@media': { '(pointer: coarse)': { minHeight: vars.touchTarget } },
 })
 globalStyle(`${checkRow} input`, { margin: '2px 0 0' })

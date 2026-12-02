@@ -26,7 +26,6 @@ export function logEvent(event: string, details?: Record<string, string | number
 	logger?.write(event, details)
 }
 
-/** Code locations from a stack, without the message line, which can quote user content. */
 export function stackFrames(error: unknown, limit = 8) {
 	if (!(error instanceof Error) || !error.stack) return ''
 	return error.stack

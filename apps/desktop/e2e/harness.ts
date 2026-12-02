@@ -77,7 +77,6 @@ function withUrlFlags(url: string, extraEnv: Record<string, string>) {
 	return flags.size ? `${url}?${flags}` : url
 }
 
-/** Launches the built app (out/main) with test-only data redirects; never touches real app data. */
 export async function launch(
 	dirs: Dirs,
 	extraEnv: Record<string, string> = {},
@@ -85,7 +84,6 @@ export async function launch(
 		executablePath?: string
 		args?: string[]
 		firstRun?: boolean
-		/** macOS's glass tint amount for this run (0 clear to 1 tinted), whatever the Mac's is. */
 		systemGlassTint?: number
 	} = {},
 ): Promise<Launched> {
@@ -108,21 +106,12 @@ export async function launch(
 				? { MARGIN_DEFAULT_LIBRARY_DIR: dirs.library }
 				: { MARGIN_LIBRARY_DIR: dirs.library }),
 			MARGIN_GLASS: '0',
-			// MARGIN_E2E_FLUID_POPOVERS=1 or 0 forces the fluid popover motion (@margin/ui motion/popoverMotion.ts) on or off;
-			// MARGIN_E2E_GLASS_OPACITY (0 to 1) sets the renderer's `?glass=` flag (core app/glass.ts),
-			// which reaches only the CSS layers (surfaces, toolbar, chrome scrim): main's native Liquid
-			// Glass tint still follows the preference (less the system's amount under Custom), so a capture with native glass on shows the CSS
-			// at the flag's value over the native tint for the stored preference (`systemGlassTint`
-			// sets the system's amount).
 			...(rendererUrl ? { ELECTRON_RENDERER_URL: withUrlFlags(rendererUrl, extraEnv) } : {}),
 			...extraEnv,
 		},
 	})
 	const page = await app.firstWindow()
 	await page.waitForSelector('[aria-label="Study canvas"]')
-	// The app fills the display under the pointer (window/create.ts). Tests run on the primary
-	// display's work area instead, whichever display the pointer was on, so layout, pixel ratio and
-	// drag coordinates are the same every run.
 	const width = await app.evaluate(({ BrowserWindow, screen }) => {
 		const { workArea } = screen.getPrimaryDisplay()
 		BrowserWindow.getAllWindows()[0]?.setBounds(workArea)
@@ -146,7 +135,6 @@ export async function readStudy(path: string) {
 	return JSON.parse(await readFile(path, 'utf8')) as Record<string, any>
 }
 
-/** On disk: "Saved" also stays on screen through ordinary autosave, so wait for the saved state. */
 export const saved = (page: Page) =>
 	expect(page.locator('.save-indicator[data-state="saved"]')).toHaveText('Saved')
 
@@ -159,11 +147,9 @@ export async function addAmos(page: Page) {
 	await page.keyboard.press('Enter')
 	await expect(page.getByRole('dialog', { name: 'Add verses' })).toBeHidden()
 	await page.waitForSelector('[data-word]')
-	// A new block is unseen until it has measured and been placed; after that it stays put.
 	await expect(page.locator('.passage-block[data-arrival="pending"]')).toHaveCount(0)
 }
 
-/** Selects words by keyboard (first ArrowRight lands on a word), then opens the tag popover. */
 export async function selectWords(page: Page, extend: number) {
 	await page.locator('.passage-text').focus()
 	await page.keyboard.press('ArrowRight')
@@ -188,7 +174,6 @@ export async function center(locator: ReturnType<Page['locator']>) {
 	return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-/** Study document records, flattened from the saved file. */
 export function records(study: Record<string, any>): any[] {
 	const doc = study.document
 	const store = doc?.store ?? doc?.document?.store ?? doc?.snapshot?.document?.store ?? {}

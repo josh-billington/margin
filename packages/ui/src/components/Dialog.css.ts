@@ -3,12 +3,6 @@ import { glassSurface } from '../styles/glass'
 import { fadeIn, fadeOut, popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
 
-/* Dialogs (Dialog and ConfirmDialog): panels centred and scaled in from the middle, glass with a
-   high floor, so they barely let the dimmed canvas through. */
-
-/* The palette and insert dialog are used constantly: no motion from the keyboard, and none when
-   the palette hands over to a dialog (dialogMotion.ts). Each surface lists it after its open and
-   close, which it overrides. */
 const instant = "&[data-motion='instant']"
 
 export const dialogOverlay = style({
@@ -25,7 +19,6 @@ export const dialogOverlay = style({
 	},
 })
 
-/** What the settings sheet and the palette share. */
 const surface = style({
 	position: 'fixed',
 	inset: 0,
@@ -35,7 +28,6 @@ const surface = style({
 	zIndex: 1001,
 	background: vars.dialogBg,
 	color: vars.ink,
-	// Glass-style edge: a hairline plus a faint top highlight, like the native chrome.
 	border: `1px solid ${vars.hairline}`,
 	boxShadow: `${vars.shadowDialog}, ${vars.edgeHighlight}`,
 	transformOrigin: 'center',
@@ -72,15 +64,12 @@ globalStyle(`${dialogPanel} h2`, {
 globalStyle(`${dialogPanel} p`, { margin: 0, color: vars.textMuted })
 globalStyle(`${dialogPanel} label`, { display: 'grid', gap: vars.space3 })
 globalStyle(`${dialogPanel} label.check-row`, { display: 'flex' })
-/* A setting with its pop-up on the right (Settings); core passes the class. */
 globalStyle(`${dialogPanel} label.select-row`, {
 	display: 'flex',
 	alignItems: 'center',
 	justifyContent: 'space-between',
 	gap: vars.space5,
 })
-/* One width for every pop-up in a settings column, so the values and chevrons line up. Wide enough
-   for the longest choice, "System for all notes". */
 globalStyle('.select-row select', { flex: 'none', width: '168px' })
 globalStyle('.select-row small', { display: 'block', color: vars.textMuted, fontSize: vars.textXs })
 
@@ -90,7 +79,6 @@ export const dialogActions = style({
 	justifyContent: 'flex-end',
 })
 
-/** The command palette's wider search surface. */
 export const commandDialog = style([
 	surface,
 	{

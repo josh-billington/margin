@@ -4,7 +4,6 @@ import tseslint from 'typescript-eslint'
 export default tseslint.config(
 	{
 		ignores: [
-			// Local rrweb walkthrough runs (kept out of git by .git/info/exclude).
 			'.walkthrough/**',
 			'**/data/raw/**',
 			'**/out/**',
@@ -63,7 +62,6 @@ export default tseslint.config(
 					],
 				},
 			],
-			// Radio and checkbox inputs stay raw: CheckRow covers the labelled checkbox row only.
 			'no-restricted-syntax': [
 				'error',
 				{
@@ -108,6 +106,5 @@ export default tseslint.config(
 			],
 		},
 	},
-	// Study JSON read back from disk is inspected loosely in end-to-end tests.
 	{ files: ['**/e2e/**/*.ts'], rules: { '@typescript-eslint/no-explicit-any': 'off' } },
 )

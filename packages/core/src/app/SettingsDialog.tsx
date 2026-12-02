@@ -20,7 +20,6 @@ const subscribeTransparency = (listener: () => void) => {
 	reducedTransparency.addEventListener('change', listener)
 	return () => reducedTransparency.removeEventListener('change', listener)
 }
-/** The Tint slider's commits (a drag's end, each arrow key) are saved once they pause this long. */
 export const TINT_SAVE_DELAY_MS = 300
 
 export function SettingsDialog({
@@ -38,13 +37,10 @@ export function SettingsDialog({
 		subscribeTransparency,
 		() => reducedTransparency.matches,
 	)
-	// What shows now, not the saved `liquidGlass` (that applies at the next launch).
 	const glassOff = useGlassMode() === 'none' || transparencyReduced
 	const systemTint = useSystemGlassTint()
 	const tintPreference = prefs?.glassTintAmount ?? 'system'
-	/** The custom tint mid-drag or not yet saved, shown before the save lands. */
 	const [draftTint, setDraftTint] = useState<number>()
-	/** A committed tint waiting for the commits to pause before it is saved. */
 	const pendingTint = useRef<{ value: number; timer?: ReturnType<typeof setTimeout> }>(undefined)
 	// Dropped once the preference changes (the save shows at once). Not in the commit handler: the
 	// slider reports the value after it reports the commit.
@@ -55,8 +51,6 @@ export function SettingsDialog({
 		},
 		[tintPreference],
 	)
-	// Settings stays mounted while closed, and a drag that ends where it began commits nothing, so
-	// closing (or unmounting while open) saves a waiting tint and drops the draft and the preview.
 	useEffect(() => {
 		if (!open) return
 		return () => {
@@ -79,7 +73,6 @@ export function SettingsDialog({
 			description="Choose a translation, note font and appearance."
 			descriptionHidden
 			descriptionProps={{ id: 'settings-description' }}
-			// Focus the sheet, not the first pop-up, so nothing wears a ring the user didn't ask for.
 			onOpenAutoFocus={(event) => {
 				event.preventDefault()
 				panel.current?.focus()
@@ -160,9 +153,7 @@ export function SettingsDialog({
 					<Select
 						value={tintPreference === 'system' ? 'system' : 'custom'}
 						disabled={!prefs || glassOff}
-						// Custom starts where the system is, so the glass doesn't jump.
 						onChange={(e) => {
-							// A waiting tint is dropped: the new mode replaces it.
 							clearTimeout(pendingTint.current?.timer)
 							pendingTint.current = undefined
 							void update({ glassTintAmount: e.target.value === 'custom' ? systemTint : 'system' })
@@ -183,10 +174,6 @@ export function SettingsDialog({
 					format={(value) => `${Math.round(value * 100)}%`}
 					disabled={!prefs || glassOff}
 					onChange={(value) => {
-						// A drag that starts before the last commit saved would otherwise be cut off by that save.
-						// Only the timer stops: the value stays waiting, since a drag that ends back on it commits
-						// nothing, and closing still saves it. The slider reports a keyboard step's change after
-						// its commit, which keeps its save.
 						const pending = pendingTint.current
 						if (pending && pending.value !== value) {
 							clearTimeout(pending.timer)
@@ -195,7 +182,6 @@ export function SettingsDialog({
 						setDraftTint(value)
 						previewGlassTint(value)
 					}}
-					// The glass follows the preview at once; the save waits for the commits to pause.
 					onCommit={(value) => {
 						setDraftTint(value)
 						previewGlassTint(value)

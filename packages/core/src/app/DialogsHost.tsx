@@ -17,7 +17,6 @@ export function DialogsHost() {
 	const insertQuery = useUiStore((state) => state.insertQuery)
 	const { setPaletteOpen, setSettingsOpen, closeInsert } = useUiStore.getState()
 	const { prefs, update: updatePrefs } = usePrefs()
-	// The insertion dialog's translation choice is the persisted default (KJV until prefs load).
 	const translation: TranslationId = prefs?.defaultTranslation ?? 'kjv'
 	return (
 		<>

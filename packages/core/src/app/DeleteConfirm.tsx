@@ -9,7 +9,6 @@ function deleteTitle({ passages, passageNoun }: DeletionPlan['counts']) {
 	return passageNoun.endsWith('s') ? `Delete these ${passageNoun}?` : `Delete this ${passageNoun}?`
 }
 
-/** One confirmation for deleting verses and chapters, listing what else goes with them (SPEC §4.6). */
 export function DeleteConfirm() {
 	const plan = useDeleteRequest((state) => state.plan)
 	return (

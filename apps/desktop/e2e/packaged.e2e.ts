@@ -15,7 +15,6 @@ test.skip(
 test('packaged app: scripture loads offline, native glass, no network requests', async () => {
 	const dirs = await makeDirs()
 	try {
-		// Any attempt to reach the network fails fast: all traffic is pointed at a dead local proxy.
 		const { app, page } = await launch(
 			dirs,
 			{ MARGIN_GLASS: '' },
@@ -59,7 +58,6 @@ test('packaged app: scripture loads offline, native glass, no network requests',
 		await expect(page.locator('.tl-container')).toBeVisible()
 		await expect(page.locator('[data-word]').first()).toHaveText('Thus')
 
-		// Fonts come from the bundle, not the network.
 		const fonts = await page.evaluate(async () => {
 			await document.fonts.ready
 			return [...document.fonts]

@@ -13,10 +13,8 @@ import type { Preferences } from '@shared/ipc/contract'
 import { attachGlass, readSystemGlassTint, resolveGlassMode, resolveGlassOpacity } from './glass'
 import { resolvedAppearance, windowBackground } from './appearance'
 
-/** If the renderer never reports ready-to-show, show anyway rather than leaving a hidden window. */
 const SHOW_FALLBACK_MS = 4000
 
-/** The preferences as they are now: glass on or off is read as each window opens, the tint live. */
 type GlassPreferences = Pick<Preferences, 'liquidGlass' | 'glassTintAmount'>
 export type MainWindowOptions = { preferences?: () => GlassPreferences }
 
@@ -27,8 +25,6 @@ export function createMainWindow(
 	const preferences = options.preferences ?? ((): GlassPreferences => ({}))
 	const glass = resolveGlassMode(preferences().liquidGlass)
 	const isMac = process.platform === 'darwin'
-	// Open filling the screen's usable area (below the menu bar, beside the Dock), like a zoomed
-	// window rather than native full screen, so the canvas gets the room while chrome stays reachable.
 	const { workArea } = screen.getDisplayNearestPoint(screen.getCursorScreenPoint())
 	const window = new BrowserWindow({
 		...workArea,

@@ -17,7 +17,6 @@ const wordElement = (editor: Editor, passageId: string, target: WordTarget) =>
 			`[data-word][data-passage-id="${passageId}"][data-verse-ref="${verseKey(target.verse)}"][data-token-index="${target.token}"]`,
 		)
 
-/** The words a request covers, first to last in reading order. */
 function requestWords(editor: Editor, request: TagRequest) {
 	const start = wordElement(editor, request.passageId, request.start),
 		end = wordElement(editor, request.passageId, request.end)
@@ -27,7 +26,6 @@ function requestWords(editor: Editor, request: TagRequest) {
 		: { first: start, last: end }
 }
 
-/** Copies the request's words the way ⌘C copies a selection of them: as scripture with its reference. */
 function copyWords(editor: Editor, request: TagRequest) {
 	const words = requestWords(editor, request)
 	const selection = window.getSelection()
@@ -38,7 +36,6 @@ function copyWords(editor: Editor, request: TagRequest) {
 	range.setEndAfter(words.last)
 	selection.removeAllRanges()
 	selection.addRange(range)
-	// The passage's own copy handler formats it (PassageComponent onCopy).
 	const copied = document.execCommand('copy')
 	selection.removeAllRanges()
 	for (const kept of previous) selection.addRange(kept)
@@ -51,10 +48,6 @@ export function WordMenuOverlay() {
 	return menu ? <WordMenu key={JSON.stringify(menu.request)} editor={editor} menu={menu} /> : null
 }
 
-/**
- * Look up and copy for a word, where the host has no native context menu: a finger's long-press
- * or a trackpad's secondary click. It points at the words from above, clear of the finger.
- */
 function WordMenu({ editor, menu }: { editor: Editor; menu: WordMenuState }) {
 	const [anchor] = useState(() => {
 		const words = requestWords(editor, menu.request)
@@ -70,7 +63,6 @@ function WordMenu({ editor, menu }: { editor: Editor; menu: WordMenuState }) {
 			height: Math.max(first.bottom, last.bottom) - top,
 		}
 	})
-	// Run the choice once the menu has let go of focus, so the lookup popover opens into a calm page.
 	const afterClose = useRef<(() => void) | null>(null)
 	const close = () => {
 		if (useLookup.getState().menu === menu) useLookup.setState({ menu: null })

@@ -49,10 +49,6 @@ export async function initializeStudies() {
 	}
 }
 let opening: Promise<void> | null = null
-/**
- * Launch behavior: land on a canvas. Reopen the last study (else the most recently updated one);
- * with an empty library silently create "Untitled study".
- */
 export function ensureStudyOpen() {
 	opening ??= openInitialStudy().finally(() => {
 		opening = null
@@ -71,7 +67,6 @@ async function openInitialStudy() {
 	const pick = state.studies.find((study) => study.id === lastId) ?? recent
 	if (pick) return openStudy(pick.id)
 	if (state.readOnly) return
-	// createStudy clones the schema from a mounted canvas; wait for the first one.
 	for (let waited = 0; !getBootstrap() && editors.size === 0 && waited < 5000; waited += 50)
 		await new Promise((resolve) => setTimeout(resolve, 50))
 	await createStudy()
@@ -80,7 +75,6 @@ export async function completeSetup() {
 	unwrap(await window.margin.library.completeSetup())
 	await initializeStudies()
 }
-// Edits are marked dirty immediately; the whole-document snapshot and IPC stage run at most this often.
 const STAGING_MS = 250
 export async function flushStudies() {
 	try {
@@ -164,8 +158,6 @@ async function createStudyNow() {
 	if (!editor) return
 	try {
 		const document = snapshot(editor)
-		// New studies share the registered SDK schema, never another study's shapes.
-		// The snapshot shares records with the open study's store: build new page records, never edit them.
 		document.store = Object.fromEntries(
 			Object.entries(document.store).flatMap(([key, record]) => {
 				if (!record || typeof record !== 'object' || Array.isArray(record)) return []
@@ -418,7 +410,6 @@ function reload(study: PersistedStudy) {
 		editor.clearHistory()
 		editor.selectNone()
 		editor.setCamera(camera)
-		// Externally changed text may no longer match highlights/arrows (SPEC §7.4).
 		validateLoadedAnnotations(editor)
 	}
 	stagings.get(study.id)?.cancel()
@@ -428,8 +419,6 @@ function reload(study: PersistedStudy) {
 async function externalReload(study: PersistedStudy) {
 	const session = useStudySession.getState().sessions[study.id]
 	const editor = editors.get(study.id)
-	// A user edit may precede the watcher's notification but still be waiting for
-	// the store listener's next frame / IPC stage message. Preserve it here too.
 	if (session && (pendingDocumentChanges.has(study.id) || session.state !== 'saved')) {
 		editor?.updateInstanceState({ isReadonly: true })
 		try {

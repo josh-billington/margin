@@ -4,12 +4,6 @@ import { useState } from 'react'
 import type { PaletteColor } from '@shared/study/types'
 import { newTagCompact, newTagName } from './NewTagForm.css'
 
-/**
- * The one form for making a tag: a name field, the colour swatches, and a primary button.
- * `stacked` (the sidebar's New tag popover): a labelled field, swatches, then the button.
- * `compact` (a row of the canvas tag popover): the field and a short button side by side, the
- * swatches under them, so it fits where the New tag row was.
- */
 export function NewTagForm({
 	layout,
 	submitLabel,

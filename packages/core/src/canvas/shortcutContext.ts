@@ -2,13 +2,11 @@ export interface ShortcutContext {
 	isComposing: boolean
 	keyCode?: number
 	editingShape: boolean
-	/** Target is inside a text field, dialog, popover, or menu. */
 	inInteractiveSurface: boolean
 	popoverOpen: boolean
 	textSelected: boolean
 }
 
-/** SPEC §6.1: these contexts keep arrows, letters and Delete for themselves. */
 export const shortcutsSuppressed = (c: ShortcutContext) =>
 	c.isComposing ||
 	c.keyCode === 229 ||

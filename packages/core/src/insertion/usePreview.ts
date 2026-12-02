@@ -13,11 +13,9 @@ export type PreviewState =
 			status: 'resolved'
 			preview: ResolvedPreview
 			equivalent: MappedPassage | null
-			/** Inputs changed since this resolved; it must not be submitted until the refresh lands. */
 			stale?: boolean
 	  }
 
-/** Resolves as the reader types. Stale responses are dropped; nothing is ever guessed. */
 export function usePreview(
 	query: string,
 	translationId: TranslationId,

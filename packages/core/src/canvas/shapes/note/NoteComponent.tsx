@@ -13,10 +13,6 @@ import { strokePath } from '../../ink/stroke'
 import { cx } from '@margin/ui'
 import { marginNote } from './NoteComponent.css'
 
-/**
- * A note sizes itself to its text up to a margin-note measure, then wraps: about 320px at the
- * default size, in ems so larger note text keeps the same number of words to a line.
- */
 const NOTE_MEASURE = '14.5em'
 
 type NoteComponentProps = { shape: NoteShape; editor: Editor }
@@ -39,8 +35,6 @@ export function NoteComponent({ shape, editor }: NoteComponentProps) {
 		if (!editing) return
 		const current = editor.getShape(shape.id)
 		const text = current?.type === 'margin-note' ? current.props.text : ''
-		// Re-editing starts its own undo step. A new note's first text stays in its creation step,
-		// so one undo removes the whole note (and an arrow created with it).
 		if (text) editor.markHistoryStoppingPoint('edit note')
 		setDraft(text)
 		// A double-click starts editing inside mousedown; focusing now would lose focus to the
@@ -79,7 +73,6 @@ export function NoteComponent({ shape, editor }: NoteComponentProps) {
 				derived(editor, () =>
 					editor.updateShape({ id: shape.id, type: 'margin-note', props: { w, h } }),
 				)
-				// A note growing while it is typed into keeps its text in view.
 				if (editor.getEditingShapeId() === shape.id) revealShape(editor, shape.id)
 			})
 		}
@@ -109,7 +102,6 @@ export function NoteComponent({ shape, editor }: NoteComponentProps) {
 							? 'var(--font-hand)'
 							: 'var(--font-ui)',
 					fontSize: noteSizes[shape.props.size],
-					// Default note ink is the pen colour, shared with arrows.
 					color: `var(--${shape.props.color === 'ink' ? 'pen' : shape.props.color})`,
 				}}
 			>

@@ -14,7 +14,6 @@ interface TitleBarProps {
 	saveState?: SaveState
 }
 
-/** Reads as a window title; commits on blur or Enter and reverts on Escape. */
 function TitleField({ title, onRename }: { title: string; onRename?: (title: string) => void }) {
 	const [value, setValue] = useState(title)
 	return (

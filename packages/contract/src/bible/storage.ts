@@ -40,7 +40,6 @@ export function encodeVerseRuns(tokens: readonly Token[]): string {
 	return JSON.stringify(runs)
 }
 
-/** Rebuilds a verse's tokens from its stored runs with the bundled tokenizer. */
 export function decodeVerseTokens(stored: string): Token[] {
 	const runs: TextRun[] = storedRunsSchema
 		.parse(JSON.parse(stored))

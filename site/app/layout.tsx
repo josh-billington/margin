@@ -37,7 +37,6 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
 	return (
 		<html lang="en" suppressHydrationWarning>
 			<head>
-				{/* Opt into entrance motion only when script runs; without it everything stays visible. */}
 				<script
 					dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
 				/>
