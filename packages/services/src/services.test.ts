@@ -459,3 +459,29 @@ it('saves without rereading the other studies in the library', async () => {
 	})
 	await services.close()
 })
+
+it('loads a translation’s verse inventory only when a request needs it', async () => {
+	const { ports, databases } = fixture()
+	const services = await createServices(ports)
+	const inventories: unknown[] = []
+	const api = createServiceApi(services).bible
+	const resolved = await api.resolveReference({ reference: 'Genesis 1:1', translationId: 'kjv' })
+	const [bible] = databases
+	if (!bible) throw new Error('Bible not opened')
+	const all = bible.all.bind(bible)
+	vi.spyOn(bible, 'all').mockImplementation(async (sql, params) => {
+		if (sql.includes('SELECT book,chapter,verse FROM verses')) inventories.push(params?.[0])
+		return all(sql, params)
+	})
+	expect(resolved).toMatchObject({ ok: true, data: { kind: 'resolved', translation: 'kjv' } })
+	expect(
+		await api.resolveReference({ reference: 'Genesis 1:2', translationId: 'kjv' }),
+	).toMatchObject({ ok: true })
+	expect(
+		await api.resolveReference({ reference: 'WEB Genesis 1:1', translationId: 'kjv' }),
+	).toMatchObject({ ok: true, data: { translation: 'web' } })
+	expect(inventories).toEqual(['web'])
+	expect(await api.listTranslations()).toMatchObject({ ok: true, data: expect.any(Array) })
+	expect(inventories).toEqual(['web'])
+	await services.close()
+})

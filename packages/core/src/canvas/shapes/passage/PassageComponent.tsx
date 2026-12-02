@@ -3,24 +3,23 @@ import { copySelectedScripture } from '../../../insertion/selection'
 import { blockTitle } from '../../../insertion/labels'
 import { PassageOptions } from './PassageOptions'
 import { PassageActions } from './PassageActions'
-import { focusPassage, focusVerse } from '../../focus/actions'
+import { Verse } from './Verse'
+import { focusPassage } from '../../focus/actions'
 import { passageLayout, useFocus } from '../../focus/store'
 import { arrivals } from './arrival'
 import { HTMLContainer, useValue } from 'tldraw'
 import type { Editor } from 'tldraw'
 import type { WordTarget } from '@shared/study/types'
-import { highlightAt, verseKey, wordIndex, words, wordKey } from '../../highlights/ranges'
+import { highlightAt, verseKey, words, wordKey } from '../../highlights/ranges'
 import { applyPlainHighlight } from '../../highlights/applyHighlight'
 import { pageTags, TagPopover } from '../../highlights/TagPopover'
 import { requestTagSelection, useTagging, wordFor } from '../../highlights/tagging'
-import { removeHighlight } from '../../tags/tagOps'
 import { useTagFocus } from '../../tags/tagFocus'
 import { derived } from '../../bindings/derived'
 import { reconcileWords, targetFromElement } from '../../bindings/words'
 import { lineBands, unionRect, wordElements } from '../../highlights/bands'
 import type { Band } from '../../highlights/bands'
 import type { PassageShape } from '../types'
-import { shownLeading } from '@shared/bible/tokenizer'
 import { cx } from '@margin/ui'
 import {
 	passageBlock,
@@ -29,15 +28,7 @@ import {
 	passageResizeLeft,
 	passageResizeRight,
 	passageText,
-	pulse0,
-	pulse1,
 	rangePreview,
-	tagCurrent,
-	tagEmphasis,
-	verseLine,
-	verseNumber,
-	verseNumberFocusable,
-	word as wordClass,
 } from './PassageComponent.css'
 import { scriptureFontPx } from './scripture'
 
@@ -96,8 +87,9 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 		return result
 	}, [props.highlights, indexedWords, indices])
 	const marked = preview ?? range
-	const previewStart = marked ? wordIndex(props.text, marked.start) : -1
-	const previewEnd = marked ? wordIndex(props.text, marked.end) : -1
+	const position = (target: WordTarget) => indices.get(wordKey(target)) ?? -1
+	const previewStart = marked ? position(marked.start) : -1
+	const previewEnd = marked ? position(marked.end) : -1
 	const markedLo = Math.min(previewStart, previewEnd),
 		markedHi = Math.max(previewStart, previewEnd)
 	useLayoutEffect(() => {
@@ -141,6 +133,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 		editor.updateShape({ id: shape.id, type: 'passage', props: patch })
 	}
 	const nearest = (x: number, y: number) => {
+		const hit = document.elementFromPoint(x, y)?.closest('[data-word]')
+		if (hit && root.current?.contains(hit)) return hit
 		let best: Element | undefined,
 			distance = Infinity
 		for (const element of root.current?.querySelectorAll('[data-word]') ?? []) {
@@ -310,10 +304,11 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						e.stopPropagation()
 						if (tool !== 'highlight') return
 						const element = nearest(e.clientX, e.clientY)
-						if (element) {
-							drag.current.end = targetFromElement(element)
-							setPreview({ start: drag.current.start, end: drag.current.end })
-						}
+						if (!element) return
+						const end = targetFromElement(element)
+						if (wordKey(end) === wordKey(drag.current.end)) return
+						drag.current.end = end
+						setPreview({ start: drag.current.start, end })
 					}}
 					onPointerCancel={() => {
 						drag.current = null
@@ -352,93 +347,22 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						/>
 					))}
 					{props.text.verses.map((verse) => (
-						<span
+						<Verse
 							key={verseKey(verse.ref)}
-							className={
-								props.layout === 'verse-per-line'
-									? cx('scripture-verse', verseLine)
-									: 'scripture-verse'
-							}
-							aria-label={verseKey(verse.ref)}
-							data-passage-id={shape.id}
-							data-verse-key={verseKey(verse.ref)}
-						>
-							{props.showVerseNumbers && (
-								<sup
-									className={inFocus ? cx(verseNumber, verseNumberFocusable) : verseNumber}
-									contentEditable={false}
-									onClick={() => inFocus && focusVerse(editor, shape.id, verse.ref)}
-								>
-									{verse.ref.verse}
-								</sup>
-							)}
-							{verse.tokens.map((token, index) => {
-								const target = { verse: verse.ref, token: token.i }
-								const highlight = highlighted.get(wordKey(target)),
-									tag = tags.find((tag) => tag.id === highlight?.tagId)
-								const label = highlight ? (tag?.name ?? 'Highlight') : undefined
-								const colour = tag?.color ?? highlight?.color
-								return (
-									<span key={token.i}>
-										<span
-											data-word=""
-											data-passage-id={shape.id}
-											data-verse-ref={verseKey(verse.ref)}
-											data-book={verse.ref.book}
-											data-chapter={verse.ref.chapter}
-											data-verse-number={verse.ref.verse}
-											data-token-index={token.i}
-											className={cx(
-												wordClass,
-												focusedTag &&
-													highlight?.tagId === focusedTag &&
-													cx(tagEmphasis, pulse % 2 ? pulse1 : pulse0),
-												highlight && highlight.id === currentMatch && tagCurrent,
-											)}
-											style={colour ? { fontWeight: 600, color: `var(--${colour})` } : undefined}
-											title={label}
-											data-tag-name={label}
-											aria-label={
-												label
-													? `${token.runs.map((r) => r.text).join('')}; ${tag ? `tag: ${tag.name}` : 'highlight'}`
-													: undefined
-											}
-											aria-keyshortcuts={highlight ? 'Enter Delete' : undefined}
-											tabIndex={highlight ? 0 : undefined}
-											onKeyDown={(e) => {
-												if (highlight && (e.key === 'Delete' || e.key === 'Backspace')) {
-													e.preventDefault()
-													removeHighlight(editor, shape, highlight)
-												} else if (highlight && e.key === 'Enter') {
-													const rect = e.currentTarget.getBoundingClientRect()
-													setRange({
-														start: highlight.start,
-														end: highlight.end,
-														x: rect.x,
-														y: rect.bottom,
-													})
-												}
-											}}
-										>
-											{shownLeading(token, index === 0)}
-											{token.runs.map((run, i) => (
-												<span
-													key={i}
-													style={{
-														fontStyle:
-															run.italic && props.showSuppliedWordItalics ? 'italic' : 'normal',
-													}}
-												>
-													{run.text}
-												</span>
-											))}
-											{token.trailing}
-										</span>
-										{token.spaceAfter}
-									</span>
-								)
-							})}{' '}
-						</span>
+							editor={editor}
+							shapeId={shape.id}
+							verse={verse}
+							layout={props.layout}
+							showVerseNumbers={props.showVerseNumbers}
+							showSuppliedWordItalics={props.showSuppliedWordItalics}
+							inFocus={inFocus}
+							highlighted={highlighted}
+							tags={tags}
+							focusedTag={focusedTag}
+							pulse={pulse}
+							currentMatch={currentMatch}
+							openRange={setRange}
+						/>
 					))}
 				</div>
 			</div>
@@ -449,8 +373,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 					range={range}
 					selectionRect={() => {
 						const text = textRoot.current
-						const lo = wordIndex(props.text, range.start),
-							hi = wordIndex(props.text, range.end)
+						const lo = position(range.start),
+							hi = position(range.end)
 						return text && lo >= 0 && hi >= 0
 							? unionRect(wordElements(text, Math.min(lo, hi), Math.max(lo, hi)))
 							: null

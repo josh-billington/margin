@@ -1,5 +1,6 @@
 import { Button, ConfirmDialog, cx, Icon, IconButton } from '@margin/ui'
 import type { Editor } from 'tldraw'
+import { useShallow } from 'zustand/shallow'
 import { TagsSection } from './TagsSection'
 import { PassageList } from './PassageList'
 import { useStudySession, deleteStudy, chooseLibrary } from '../study/session'
@@ -22,7 +23,21 @@ export function Sidebar({
 	onCreateStudy: () => void
 	editor: Editor | null
 }) {
-	const { studies, currentId, readOnly: libraryReadOnly, closing, setup } = useStudySession()
+	const {
+		studies,
+		currentId,
+		readOnly: libraryReadOnly,
+		closing,
+		setup,
+	} = useStudySession(
+		useShallow(({ studies, currentId, readOnly, closing, setup }) => ({
+			studies,
+			currentId,
+			readOnly,
+			closing,
+			setup,
+		})),
+	)
 	const readOnly = libraryReadOnly || closing
 	return (
 		<aside id="sidebar" className={sidebar} aria-label="Library">

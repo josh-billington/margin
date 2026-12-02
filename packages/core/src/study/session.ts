@@ -21,7 +21,9 @@ import {
 	unwrap,
 	report,
 	install,
-	nextSequence,
+	sequenceOf,
+	advanceSequence,
+	forgetSequence,
 } from './state'
 export { useStudySession } from './state'
 
@@ -111,7 +113,7 @@ export async function flushBeforeClose(reason: 'checkpoint' | 'close' = 'close')
 	if (pendingDocumentChanges.size) return false
 	const dirty = Object.values(useStudySession.getState().sessions)
 		.filter((session) => session.state !== 'saved')
-		.map(({ study, sequence }) => ({ studyId: study.id, sequence }))
+		.map(({ study }) => ({ studyId: study.id, sequence: sequenceOf(study.id) }))
 	return ok && !dirty.length ? true : { dirty }
 }
 let navigation = 0
@@ -184,11 +186,12 @@ async function save(id: string) {
 			'This study changed outside Margin or its file is missing. Save a copy or close the study.',
 		)
 	update(id, { state: 'saving' })
+	const sequence = sequenceOf(id)
 	try {
 		const result = unwrap(
 			await window.margin.library.saveStudy({
 				study: session.study,
-				sequence: session.sequence,
+				sequence,
 				base: session.base,
 			}),
 		)
@@ -204,7 +207,7 @@ async function save(id: string) {
 						revision: result.study.revision,
 						updatedAt: result.study.updatedAt,
 					},
-					state: latest.sequence === session.sequence ? 'saved' : 'unsaved',
+					state: sequenceOf(id) === sequence ? 'saved' : 'unsaved',
 				})
 		}
 	} catch (error) {
@@ -222,7 +225,7 @@ async function stage(id: string) {
 	pendingDocumentChanges.delete(id)
 	update(id, { study })
 	try {
-		unwrap(await window.margin.library.stageStudy({ study, sequence: session.sequence }))
+		unwrap(await window.margin.library.stageStudy({ study, sequence: sequenceOf(id) }))
 	} catch (error) {
 		pendingDocumentChanges.add(id)
 		update(id, { state: 'error' })
@@ -241,7 +244,9 @@ function changed(id: string) {
 	const session = useStudySession.getState().sessions[id]
 	if (!session || useStudySession.getState().readOnly) return
 	pendingDocumentChanges.add(id)
-	update(id, { sequence: nextSequence(), state: session.blocked ? 'error' : 'unsaved' })
+	advanceSequence(id)
+	const state = session.blocked ? 'error' : 'unsaved'
+	if (session.state !== state) update(id, { state })
 	stagings.get(id)?.schedule()
 	if (!session.blocked) autosaves.get(id)?.schedule()
 }
@@ -284,14 +289,12 @@ export function renameStudy(title: string) {
 			...(editor ? withCurrentDocument(session.study, editor) : session.study),
 			title: title.trim(),
 		},
-		sequence: nextSequence(),
 		state: 'unsaved',
 	})
+	const sequence = advanceSequence(id)
 	const updated = useStudySession.getState().sessions[id]
 	if (updated)
-		void window.margin.library
-			.stageStudy({ study: updated.study, sequence: updated.sequence })
-			.catch(report)
+		void window.margin.library.stageStudy({ study: updated.study, sequence }).catch(report)
 	autosaves.get(id)?.schedule()
 }
 export function retrySave() {
@@ -339,6 +342,7 @@ export async function deleteStudy(id: string) {
 		stagings.delete(id)
 		pendingDocumentChanges.delete(id)
 		editors.delete(id)
+		forgetSequence(id)
 		useStudySession.setState((state) => {
 			const sessions = { ...state.sessions }
 			delete sessions[id]
@@ -574,6 +578,7 @@ async function closeMissing(id: string) {
 	autosaves.get(id)?.cancel()
 	autosaves.delete(id)
 	editors.delete(id)
+	forgetSequence(id)
 	useStudySession.setState((state) => {
 		const sessions = { ...state.sessions }
 		delete sessions[id]
