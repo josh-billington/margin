@@ -8,10 +8,17 @@ import { toolbarLensDefs } from './Toolbar.css'
  * The floating canvas toolbar's refraction, on the Mac: an SVG lens (feDisplacementMap through
  * `backdrop-filter: url()`, which only Chromium renders) bends the canvas at the toolbar's rim and
  * leaves its middle undistorted, ahead of the glass frost (Toolbar.css.ts). The iPad's WebKit can't
- * filter a backdrop through SVG. Where glass is off the filter is defined but not used.
+ * filter a backdrop through SVG; on the web the lens is on in Chromium browsers only. Where glass is off the filter is defined but not used.
  */
 
-const supported = () => window.margin.platform.kind === 'mac'
+const supported = () => {
+	const { kind } = window.margin.platform
+	if (kind === 'mac') return true
+	if (kind !== 'web') return false
+	const brands = (navigator as { userAgentData?: { brands?: { brand: string }[] } }).userAgentData
+		?.brands
+	return brands?.some(({ brand }) => brand === 'Chromium') ?? false
+}
 
 interface Lens {
 	id: string

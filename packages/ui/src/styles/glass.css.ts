@@ -1,5 +1,11 @@
 import { style } from '@vanilla-extract/css'
-import { glassBackdrop, glassFill, glassMedia, glassStyle } from './glass'
+import {
+	glassBackdrop,
+	glassFill,
+	glassMedia,
+	glassMediaUnknownAttribute,
+	glassStyle,
+} from './glass'
 import { vars } from './theme.css'
 
 /*
@@ -13,6 +19,8 @@ import { vars } from './theme.css'
 export const glassToolbar = style({})
 /** The media query glass needs (no Reduce Transparency or Increase Contrast), for script to watch. */
 export const glassMediaQuery = glassMedia
+/** The <html> attribute script sets to 'unknown' where the browser doesn't know that query's transparency feature. */
+export const glassMediaUnknown = glassMediaUnknownAttribute
 
 glassStyle(glassToolbar, {
 	background: glassFill('toolbar'),

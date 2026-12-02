@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { glassOpacityForTint } from '@margin/contract/ipc/contract'
 import type {
 	MarginApi,
 	LibraryEvent,
@@ -62,13 +63,18 @@ async function tabIdentity(installId: string): Promise<HostIdentity> {
 	}
 }
 
+/** The step `installHost` is on, for entry.ts to name if the app never starts. */
+export let bootStep = 'starting'
+
 export async function installHost() {
 	window.marginWebReports = []
 	void navigator.storage?.persist?.()
 	const appData = createFileStore({ root: 'app-data' })
 	const library = createFileStore({ root: 'library' })
+	bootStep = 'opening storage'
 	await appData.makeDir('')
 	await library.makeDir('')
+	bootStep = 'reading the install id'
 	let installId: string
 	try {
 		installId = z.uuid().parse(await appData.read('install-id'))
@@ -77,6 +83,7 @@ export async function installHost() {
 		installId = crypto.randomUUID()
 		await appData.writeAtomic({ path: 'install-id', content: installId })
 	}
+	bootStep = 'taking the tab lock'
 	const host = await tabIdentity(installId)
 	const libraryEvents = listeners<(event: LibraryEvent) => void>()
 	const flushEvents = listeners<Parameters<MarginApi['events']['onFlush']>[0]>()
@@ -101,6 +108,7 @@ export async function installHost() {
 	}
 	// Other tabs write through their own services; this prototype does not watch for them.
 	const watch: FileWatch = { watch: () => ({ close: async () => {} }) }
+	bootStep = 'starting services'
 	const services = await createServices({
 		openDatabase: createOpenDatabase(),
 		appData,
@@ -143,7 +151,9 @@ export async function installHost() {
 		},
 		appearance: { mode: appearance(), onChange: appearanceEvents.subscribe },
 		glass: {
-			mode: 'none',
+			mode: 'surfaces',
+			// Set, so Settings' tint slider applies here as on the Mac.
+			opacity: glassOpacityForTint(0),
 			onChange: () => () => {},
 			systemTint: 0,
 			onSystemTintChange: () => () => {},

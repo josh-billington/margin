@@ -16,6 +16,8 @@ export const titleBar = style({
 	background: vars.chromeBg,
 	borderBottom: `1px solid ${vars.border}`,
 })
+/* On the web the title bar meets the canvas with no rule: the change of colour is the edge. */
+globalStyle(`:root[data-platform='web'] ${titleBar}`, { borderBottomColor: 'transparent' })
 globalStyle(`:root[data-platform='mac'] ${titleBar}`, {
 	/* Traffic lights end at ~70px (x 18 + 3×12 + 2×8); leave ~18px before the first control. */
 	paddingLeft: '88px',

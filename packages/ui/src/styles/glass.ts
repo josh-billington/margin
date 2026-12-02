@@ -42,10 +42,21 @@ export function glassFill(surface: GlassSurface) {
 export const glassBackdrop = (blur: string = vars.glassBlur, lens = '') =>
 	`${lens}blur(${blur}) saturate(${vars.glassSaturate}) brightness(${vars.glassBrightness})`
 
+/**
+ * Set on <html> by script in a browser that doesn't know `prefers-reduced-transparency` (Safari,
+ * Firefox): there `glassMedia` never matches, so glass follows only the contrast setting.
+ */
+export const glassMediaUnknownAttribute = 'data-glass-media'
+const glassOnMediaUnknown = `:root[${glassMediaUnknownAttribute}='unknown']:not([data-glass='none'])`
+const glassMediaContrastOnly = '(not (prefers-contrast: more))'
+
 /** Declarations for `selector` that apply only where glass is on. */
 export function glassStyle(selector: string, rule: GlobalStyleRule) {
 	globalStyle(`${glassOn} ${selector}`, {
 		'@media': { [glassMedia]: { '@supports': { [glassSupports]: rule } } },
+	})
+	globalStyle(`${glassOnMediaUnknown} ${selector}`, {
+		'@media': { [glassMediaContrastOnly]: { '@supports': { [glassSupports]: rule } } },
 	})
 }
 

@@ -251,7 +251,8 @@ export const flushReportSchema = z.union([
 ])
 export type FlushReport = z.infer<typeof flushReportSchema>
 export type StudySummary = z.infer<typeof studySummarySchema>
-export const glassModeSchema = z.enum(['native', 'vibrancy', 'none'])
+/** 'surfaces' is glass on the floating surfaces only, over opaque chrome: a host with no window material (the web). */
+export const glassModeSchema = z.enum(['native', 'vibrancy', 'surfaces', 'none'])
 export type GlassMode = z.infer<typeof glassModeSchema>
 export const resolvedAppearanceSchema = z.enum(['light', 'dark'])
 export type ResolvedAppearance = z.infer<typeof resolvedAppearanceSchema>

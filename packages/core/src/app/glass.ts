@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { effectiveGlassTint, glassOpacityForTint, parseGlassOpacity } from '@shared/ipc/contract'
 import type { GlassMode, Preferences, ResolvedAppearance } from '@shared/ipc/contract'
+import { glassMediaUnknown } from '@margin/ui'
 import { usePreferences } from '../lib/preferences'
 
 /**
@@ -76,6 +77,12 @@ export const useGlassMode = () => useSyncExternalStore(subscribeGlassMode, () =>
  */
 export function syncGlassMode() {
 	const root = document.documentElement
+	// Safari and Firefox don't know the media feature, so the glass styles' query never matches there.
+	if (
+		!window.matchMedia('(prefers-reduced-transparency), (not (prefers-reduced-transparency))')
+			.matches
+	)
+		root.setAttribute(glassMediaUnknown, 'unknown')
 	const flag = parseGlassOpacity(new URLSearchParams(window.location.search).get(URL_FLAG))
 	let opacity: number | undefined
 	const apply = () => {
