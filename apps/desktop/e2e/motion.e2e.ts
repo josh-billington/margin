@@ -32,7 +32,7 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 		await page.keyboard.press('Escape')
 		await expect(page.locator('.tl-shape[data-shape-type="margin-note"]')).toHaveCount(1)
 		await page.keyboard.press('Escape')
-		await page.locator('.passage-header').click()
+		await page.getByTestId('passage-header').click()
 		const note = `() => { const e = document.querySelector('.tl-shape[data-shape-type="margin-note"]'); const c = getComputedStyle(e); return c.display + '/' + Number(c.opacity).toFixed(2) }`
 		const enterP = sample(page, note, 350)
 		await page.keyboard.press('f')
@@ -51,7 +51,7 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 		expect(values(exit).at(-1)).toBe(1)
 
 		await page.waitForTimeout(500)
-		const zoomRead = `() => document.querySelector('.zoom-button').textContent`
+		const zoomRead = `() => document.querySelector('[data-testid="zoom-level"]').textContent`
 		const zoomP = sample(page, zoomRead, 450)
 		await page.getByRole('button', { name: 'Zoom in' }).click()
 		const steps = [...new Set((await zoomP).map((r) => r.split(':')[1]))]
@@ -62,8 +62,8 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 			['Meta+-', '150%', '100%'],
 		] as const) {
 			await page.waitForTimeout(400)
-			if (key === 'Meta+=') await page.locator('.zoom-button').click()
-			await expect(page.locator('.zoom-button')).toHaveText(from)
+			if (key === 'Meta+=') await page.getByTestId('zoom-level').click()
+			await expect(page.getByTestId('zoom-level')).toHaveText(from)
 			await page.waitForTimeout(100)
 			const keyP = sample(page, zoomRead, 300)
 			await page.keyboard.press(key)

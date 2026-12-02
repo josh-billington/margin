@@ -17,7 +17,7 @@ async function highlighted(page: Page) {
 	return from
 }
 
-const popover = (page: Page) => page.locator('.tag-popover')
+const popover = (page: Page) => page.getByTestId('tag-popover')
 
 const animations = (page: Page) =>
 	popover(page).evaluate((el) =>

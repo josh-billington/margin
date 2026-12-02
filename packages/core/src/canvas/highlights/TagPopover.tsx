@@ -24,6 +24,9 @@ import {
 } from '@margin/ui'
 import { popoverTags, tagPopover } from './TagPopover.css'
 import { tagName } from '../../app/TagsSection.css'
+import { titleBar as titleBarClass } from '../../app/TitleBar.css'
+import { canvasToolbar } from '../../app/Toolbar.css'
+import { colorPopover } from '../popoverContent.css'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
@@ -31,8 +34,8 @@ export function pageTags(editor: Editor) {
 }
 function chromePadding() {
 	const gap = 8
-	const titleBar = document.querySelector('.title-bar')?.getBoundingClientRect()
-	const toolbar = document.querySelector('.canvas-toolbar')?.getBoundingClientRect()
+	const titleBar = document.querySelector(`.${titleBarClass}`)?.getBoundingClientRect()
+	const toolbar = document.querySelector(`.${canvasToolbar}`)?.getBoundingClientRect()
 	return {
 		top: (titleBar?.bottom ?? 0) + gap,
 		bottom: (toolbar ? window.innerHeight - toolbar.top : 0) + gap,
@@ -136,7 +139,8 @@ export function TagPopover({
 			<PopoverAnchor virtualRef={anchor} />
 			<PopoverContent
 				motion={motion}
-				className={cx(tagPopover, 'tag-popover')}
+				className={cx(tagPopover, colorPopover)}
+				data-testid="tag-popover"
 				side="bottom"
 				align="start"
 				sideOffset={8}

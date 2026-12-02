@@ -5,7 +5,7 @@ import { shortcutsSuppressed } from '../shortcutContext'
 import { moveCamera } from '../focus/actions'
 import { fitZoom, minReadableZoom } from '../focus/camera'
 import { setArrival } from '../shapes/passage/arrival'
-import { wordAnchorPreview } from '../shapes/passage/PassageComponent.css'
+import { passageBlock, wordAnchorPreview } from '../shapes/passage/PassageComponent.css'
 import { installShortcuts, shortcutContext } from './shortcuts'
 import { noteFromSelection } from './noteFromSelection'
 import { chooseDiagramTool, diagramToolForKey, isDiagramShape } from '../diagrams/tools'
@@ -75,7 +75,7 @@ function measured(editor: Editor, id: TLShapeId) {
 	const shape = editor.getShape(id)
 	const element = editor
 		.getContainer()
-		.querySelector<HTMLElement>(`.tl-shape[data-shape-id="${id}"] .passage-block`)
+		.querySelector<HTMLElement>(`.tl-shape[data-shape-id="${id}"] .${passageBlock}`)
 	return (
 		shape?.type === 'passage' && !!element?.offsetHeight && element.offsetHeight === shape.props.h
 	)
@@ -141,7 +141,8 @@ const TOOLBAR_CLEARANCE = 72
 export function installCanvasCommands(editor: Editor) {
 	let preview: HTMLElement | undefined
 	const clearPreview = () => {
-		preview?.classList.remove(wordAnchorPreview, 'word-anchor-preview')
+		preview?.classList.remove(wordAnchorPreview)
+		delete preview?.dataset.wordAnchorPreview
 		preview = undefined
 	}
 	const onPointerMove = (event: PointerEvent) => {
@@ -153,7 +154,8 @@ export function installCanvasCommands(editor: Editor) {
 				.find((e) => e && editor.getContainer().contains(e))
 			if (word) {
 				preview = word
-				preview.classList.add(wordAnchorPreview, 'word-anchor-preview')
+				preview.classList.add(wordAnchorPreview)
+				preview.dataset.wordAnchorPreview = ''
 			}
 		}
 	}
@@ -230,6 +232,7 @@ export function installCanvasCommands(editor: Editor) {
 		window.removeEventListener('pointerup', clearPreview, true)
 		window.removeEventListener('pointercancel', clearPreview, true)
 		stopToolWatch()
-		preview?.classList.remove(wordAnchorPreview, 'word-anchor-preview')
+		preview?.classList.remove(wordAnchorPreview)
+		delete preview?.dataset.wordAnchorPreview
 	}
 }

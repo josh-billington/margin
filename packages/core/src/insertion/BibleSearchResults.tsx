@@ -110,8 +110,8 @@ const SAMPLE =
 
 let measuringCanvas: HTMLCanvasElement | undefined
 function readMetrics(scroller: HTMLElement): Metrics | undefined {
-	const row = scroller.querySelector<HTMLElement>('.search-hit')
-	const text = row?.querySelector<HTMLElement>('.search-hit-text')
+	const row = scroller.querySelector<HTMLElement>(`.${searchHit}`)
+	const text = row?.querySelector<HTMLElement>(`.${searchHitText}`)
 	if (!row || !text) return
 	const style = getComputedStyle(row)
 	const textStyle = getComputedStyle(text)
@@ -120,7 +120,7 @@ function readMetrics(scroller: HTMLElement): Metrics | undefined {
 	const context = measuringCanvas.getContext('2d')
 	if (context)
 		context.font = `${textStyle.fontWeight} ${textStyle.fontSize} ${textStyle.fontFamily}`
-	const heading = scroller.querySelector<HTMLElement>('.search-row.search-group-heading')
+	const heading = scroller.querySelector<HTMLElement>(`.${searchRow}.${searchGroupHeading}`)
 	const lineHeight = parseFloat(style.lineHeight)
 	return {
 		charWidth: context ? context.measureText(SAMPLE).width / SAMPLE.length : fontSize * 0.5,
@@ -168,7 +168,8 @@ const HitRow = memo(function HitRow({
 			aria-setsize={setSize}
 			aria-posinset={index + 1}
 			data-active={active}
-			className={cx(searchRow, 'search-row', searchHit, 'search-hit')}
+			className={cx(searchRow, searchHit)}
+			data-row="hit"
 			style={{ transform: `translateY(${start}px)` }}
 			onMouseDown={(event) => event.preventDefault()}
 			onClick={(event) =>
@@ -179,11 +180,11 @@ const HitRow = memo(function HitRow({
 			}
 			onDoubleClick={() => onPick({ index, kind: 'add' })}
 		>
-			<span className={cx(searchHitRef, 'search-hit-ref')}>
+			<span className={searchHitRef} data-testid="search-hit-ref">
 				{formatRange({ start: hit.ref, end: hit.ref })}
 				{translation && <span> · {translation}</span>}
 			</span>{' '}
-			<span className={cx(searchHitText, 'search-hit-text')}>
+			<span className={searchHitText}>
 				<VerseSnippet {...hit} />
 			</span>
 		</div>
@@ -379,7 +380,8 @@ function SearchRows({
 							key={item.key}
 							ref={virtualizer.measureElement}
 							data-index={item.index}
-							className={cx(searchRow, 'search-row', searchGroupHeading, 'search-group-heading')}
+							className={cx(searchRow, searchGroupHeading)}
+							data-row="heading"
 							data-placeholder=""
 							role="presentation"
 							aria-hidden="true"
@@ -393,7 +395,8 @@ function SearchRows({
 						key={item.key}
 						ref={virtualizer.measureElement}
 						data-index={item.index}
-						className={cx(searchRow, 'search-row', searchEnd)}
+						className={cx(searchRow, searchEnd)}
+						data-row="end"
 						role="none"
 						style={{ transform: `translateY(${item.start}px)` }}
 					>
@@ -427,10 +430,7 @@ function SearchRows({
 						aria-hidden="true"
 						style={{ top: top.start, height: bottom.end - top.start }}
 					>
-						<div
-							className={cx(searchGroupHeading, 'search-group-heading')}
-							onMouseDown={(event) => event.preventDefault()}
-						>
+						<div className={searchGroupHeading} onMouseDown={(event) => event.preventDefault()}>
 							<Heading book={row.book} total={row.total} />
 						</div>
 					</div>

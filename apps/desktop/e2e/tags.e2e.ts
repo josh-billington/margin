@@ -35,7 +35,7 @@ test('tag sidebar: create, rename, recolor, delete with reassign', async () => {
 		await expect(create).toBeHidden()
 		await sidebar.getByRole('button', { name: 'Edit tag Judgment' }).click()
 		const edit = page.getByRole('dialog', { name: 'Edit tag Judgment' })
-		await expect(page.locator('.passage-block').first()).toBeVisible()
+		await expect(page.getByTestId('passage-block').first()).toBeVisible()
 		await edit.getByRole('textbox').fill('Wrath')
 		await edit.getByRole('textbox').press('Enter')
 		await expect(page.locator('[data-word][data-tag-name="Wrath"]').first()).toBeVisible()

@@ -10,6 +10,7 @@ import { TranslationControl } from './TranslationControl'
 import type { PassageShape } from '../types'
 import { wordInkBindings } from '../../bindings/words'
 import { passageHeaderActions } from './PassageComponent.css'
+import { checkLabel } from '../../popoverContent.css'
 
 export function PassageOptions({
 	editor,
@@ -72,7 +73,7 @@ export function PassageOptions({
 						<option value="verse-per-line">One verse per line</option>
 					</Select>
 				</label>
-				<label>
+				<label className={checkLabel}>
 					<input
 						type="checkbox"
 						checked={shape.props.showVerseNumbers}
@@ -80,7 +81,7 @@ export function PassageOptions({
 					/>
 					Verse numbers
 				</label>
-				<label>
+				<label className={checkLabel}>
 					<input
 						type="checkbox"
 						checked={shape.props.showSuppliedWordItalics}

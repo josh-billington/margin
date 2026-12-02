@@ -13,11 +13,11 @@ test('one dialog adds a reference, or searches and adds several matching verses'
 			await expect(field).toBeFocused()
 
 			await field.fill('Psalm 23:4')
-			await expect(dialog.locator('.insert-preview')).toContainText('Psalm 23:4')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('Psalm 23:4')
 			await expect(dialog.getByRole('listbox')).not.toBeVisible()
 			await field.press('Enter')
 			await expect(dialog).toBeHidden()
-			await expect(page.locator('.passage-header')).toHaveCount(1)
+			await expect(page.getByTestId('passage-header')).toHaveCount(1)
 
 			await page.keyboard.press('Meta+Shift+F')
 			await field.fill('“tender mercies”')
@@ -29,9 +29,9 @@ test('one dialog adds a reference, or searches and adds several matching verses'
 			await options.filter({ hasText: /^Psalm 40:11/ }).click({ modifiers: ['Meta'] })
 			await dialog.getByRole('button', { name: 'Add 2 verses' }).click()
 			await expect(dialog).toBeHidden()
-			await expect(page.locator('.passage-header')).toHaveCount(3)
+			await expect(page.getByTestId('passage-header')).toHaveCount(3)
 			for (const title of ['Psalm 25:6 · KJV', 'Psalm 40:11 · KJV'])
-				await expect(page.locator('.passage-header').filter({ hasText: title })).toHaveCount(1)
+				await expect(page.getByTestId('passage-header').filter({ hasText: title })).toHaveCount(1)
 			await saved(page)
 		} finally {
 			await closeApp(app)
@@ -59,15 +59,15 @@ test('the translation pop-up switches both search results and the reference prev
 			await expect(dialog.getByRole('option').first()).not.toContainText('thy tender mercies')
 
 			await field.fill('John 3:16')
-			await expect(dialog.locator('.insert-preview')).toContainText('World English Bible')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('World English Bible')
 			await translation.selectOption({ label: 'BSB' })
-			await expect(dialog.locator('.insert-preview')).toContainText('Berean Standard Bible')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('Berean Standard Bible')
 			await field.fill('“tender mercies”')
 			await expect(dialog.getByRole('status')).toHaveText('1 verse found')
 
 			await field.fill('John 3:16')
 			await translation.selectOption({ label: 'JPS 1917' })
-			await expect(dialog.locator('.insert-notice')).toContainText(
+			await expect(dialog.getByTestId('insert-notice')).toContainText(
 				'JPS 1917 contains only the Tanakh',
 			)
 			await expect(dialog.getByRole('button', { name: 'Add verses in KJV' })).toBeEnabled()

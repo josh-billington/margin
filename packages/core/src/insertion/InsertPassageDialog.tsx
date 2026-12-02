@@ -74,14 +74,18 @@ function PreviewBody({
 			)
 		case 'error':
 			if (!insist && state.error.code === 'INVALID_SYNTAX')
-				return <p className={cx(insertHint, 'insert-hint')}>{TYPING_HINT}</p>
+				return (
+					<p className={insertHint} data-testid="insert-hint">
+						{TYPING_HINT}
+					</p>
+				)
 			return (
 				<div role={insist ? 'alert' : undefined} aria-live={insist ? undefined : 'polite'}>
-					<p className={insist ? insertError : cx(insertHint, 'insert-hint')}>
+					<p className={insist ? insertError : insertHint} data-testid="insert-hint">
 						{state.error.message}
 					</p>
 					{state.error.candidates.length > 0 && (
-						<ul className={cx(insertCandidates, 'insert-candidates')} aria-label="Suggested books">
+						<ul className={insertCandidates} aria-label="Suggested books">
 							{state.error.candidates.map((candidate) => (
 								<li key={candidate}>
 									<Button variant="bare" onClick={() => onPick(candidate)}>
@@ -101,10 +105,14 @@ function PreviewBody({
 					: null
 			const showOther = other !== null && other !== formatRanges(preview.ranges)
 			return (
-				<div className={cx(insertPreview, 'insert-preview')} aria-live="polite">
+				<div className={insertPreview} data-testid="insert-preview" aria-live="polite">
 					<strong>{preview.label}</strong>
 					<span>{translationNames[preview.translation].long}</span>
-					{preview.notice && <p className={cx(insertNotice, 'insert-notice')}>{preview.notice}</p>}
+					{preview.notice && (
+						<p className={insertNotice} data-testid="insert-notice">
+							{preview.notice}
+						</p>
+					)}
 					{showOther && equivalent && (
 						<span className={insertEquivalent}>
 							{other} in {translationNames[equivalent.translation].short}
@@ -426,7 +434,7 @@ export function InsertPassageDialog({
 			onOpenChange={changeOpen}
 			surface="command"
 			keyboard="instant"
-			className={cx(insertDialog, 'insert-dialog')}
+			className={insertDialog}
 			data-wide={wide}
 			title="Add verses"
 			titleProps={{ className: insertTitle }}
@@ -488,7 +496,7 @@ export function InsertPassageDialog({
 				</div>
 				<div className={insertFeedback}>
 					{mode === 'search' ? (
-						<div className={cx(searchStatus, 'search-status')}>
+						<div className={searchStatus}>
 							<p role="status">
 								{describeSearch({
 									state: search.state,
@@ -546,9 +554,9 @@ export function InsertPassageDialog({
 						{capacityError}
 					</p>
 				)}
-				<div className={cx(insertActions, 'insert-actions')}>
+				<div className={insertActions} data-testid="insert-actions">
 					<Button onClick={() => changeOpen(false)}>Cancel</Button>
-					<Button variant="primary" type="submit" disabled={!canAdd}>
+					<Button variant="primary" type="submit" disabled={!canAdd} data-testid="add-passage">
 						{addLabel}
 					</Button>
 				</div>

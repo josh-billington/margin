@@ -186,7 +186,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 		<HTMLContainer style={{ width: props.width, height: props.h, pointerEvents: 'all' }}>
 			<div
 				ref={root}
-				className={cx(passageBlock, 'passage-block')}
+				className={passageBlock}
+				data-testid="passage-block"
 				data-arrival={arrival}
 				style={{ width: props.width }}
 			>
@@ -197,8 +198,6 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 							className={cx(
 								passageResize,
 								edge === 'left' ? passageResizeLeft : passageResizeRight,
-								'passage-resize',
-								`passage-resize-${edge}`,
 							)}
 							role="separator"
 							aria-label={`Resize ${edge} edge`}
@@ -244,7 +243,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 						/>
 					))}
 				<header
-					className={cx(passageHeader, 'passage-header')}
+					className={passageHeader}
+					data-testid="passage-header"
 					onDoubleClick={() => focusPassage(editor, shape.id)}
 				>
 					<span>{blockTitle(props.text.ranges, props.text.edition.translationId)}</span>
@@ -261,7 +261,8 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 				</header>
 				<div
 					ref={textRoot}
-					className={cx(passageText, 'passage-text')}
+					className={passageText}
+					data-testid="passage-text"
 					tabIndex={0}
 					aria-label="Bible verses. Use the arrow keys to select words. Hold Shift to extend the selection."
 					aria-description={

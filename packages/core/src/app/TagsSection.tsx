@@ -2,7 +2,6 @@ import {
 	Button,
 	ColorChoices,
 	ConfirmDialog,
-	cx,
 	Icon,
 	IconButton,
 	Popover,
@@ -37,6 +36,7 @@ import {
 import { NewTagForm } from './NewTagForm'
 import { sectionHeading } from './Sidebar.css'
 import { tagCount, tagList, tagName, tagNav, tagPick, tagRow } from './TagsSection.css'
+import { colorPopover } from '../canvas/popoverContent.css'
 
 function EditTag({
 	editor,
@@ -57,7 +57,7 @@ function EditTag({
 					<Icon name="pencil" size="sm" aria-hidden="true" />
 				</IconButton>
 			</PopoverTrigger>
-			<PopoverContent aria-label={`Edit tag ${tag.name}`}>
+			<PopoverContent className={colorPopover} aria-label={`Edit tag ${tag.name}`}>
 				<form
 					onSubmit={(e) => {
 						e.preventDefault()
@@ -187,7 +187,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 								<Icon name="plus" size="md" aria-hidden="true" />
 							</IconButton>
 						</PopoverTrigger>
-						<PopoverContent align="start" aria-label="New tag">
+						<PopoverContent className={colorPopover} align="start" aria-label="New tag">
 							<NewTagForm
 								layout="stacked"
 								submitLabel="Create tag"
@@ -202,7 +202,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 			</div>
 			<ul className={tagList}>
 				{tags.map((tag) => (
-					<li key={tag.id} className={cx(tagRow, 'tag-row')} aria-current={selected === tag.id}>
+					<li key={tag.id} className={tagRow} aria-current={selected === tag.id}>
 						<Button
 							variant="row"
 							className={tagPick}

@@ -47,6 +47,8 @@ import {
 	lookupTarget,
 	lookupTransliteration,
 } from './LookupPopover.css'
+import { passageText } from '../shapes/passage/PassageComponent.css'
+import { titleBar } from '../../app/TitleBar.css'
 
 function wordElement(editor: Editor, passageId: string, target: WordTarget) {
 	return [...editor.getContainer().querySelectorAll<HTMLElement>('[data-word]')].find(
@@ -102,7 +104,7 @@ function LookupPopover({
 		if (useLookup.getState().request !== request) return
 		useLookup.setState({ request: null })
 		wordElement(editor, shape.id, currentTarget.current)
-			?.closest<HTMLElement>('.passage-text')
+			?.closest<HTMLElement>(`.${passageText}`)
 			?.focus({ preventScroll: true })
 	}
 	const closeRef = useRef(close)
@@ -119,7 +121,7 @@ function LookupPopover({
 	)
 	const collisionPadding = useMemo(
 		() => ({
-			top: (document.querySelector('.title-bar')?.getBoundingClientRect().bottom ?? 0) + 8,
+			top: (document.querySelector(`.${titleBar}`)?.getBoundingClientRect().bottom ?? 0) + 8,
 			bottom: 76,
 			left: 8,
 			right: 8,
@@ -323,7 +325,8 @@ function LookupPopover({
 				</header>
 				{hebrew && (
 					<Segmented
-						className={cx(lookupDictionaries, 'lookup-dictionaries')}
+						className={lookupDictionaries}
+						data-testid="lookup-dictionaries"
 						label="Dictionary"
 						options={dictionaries.map(({ id, label }) => ({ value: id, label }))}
 						value={dictionary}

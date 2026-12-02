@@ -1,4 +1,4 @@
-import { Button, cx } from '@margin/ui'
+import { Button } from '@margin/ui'
 import { useState } from 'react'
 import type { DictionaryBodyProps } from './dictionaries'
 import { tidy, withReferences } from './references'
@@ -26,7 +26,7 @@ export function StrongsEntry({ entry, follow }: DictionaryBodyProps) {
 					: 'This dictionary has no definition for this word.'}
 			</p>
 			{(parts?.renderings || entry.derivation || parts?.related) && (
-				<dl className={cx(lookupFacts, 'lookup-facts')}>
+				<dl className={lookupFacts}>
 					{parts?.renderings && (
 						<>
 							<dt>KJV</dt>

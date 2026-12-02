@@ -1,4 +1,4 @@
-import { cx, Icon, IconButton, TextField } from '@margin/ui'
+import { Icon, IconButton, TextField } from '@margin/ui'
 import { useState } from 'react'
 import { SaveIndicator } from './SaveIndicator'
 import type { SaveState } from './SaveIndicator'
@@ -19,7 +19,7 @@ function TitleField({ title, onRename }: { title: string; onRename?: (title: str
 	return (
 		<TextField
 			bare
-			className={cx(titleInput, 'title-input')}
+			className={titleInput}
 			aria-label="Study title"
 			disabled={!onRename}
 			value={value}
@@ -45,7 +45,7 @@ function TitleField({ title, onRename }: { title: string; onRename?: (title: str
 export function TitleBar({ title, onRename, onRetry, onSaveCopy, saveState }: TitleBarProps) {
 	const sidebarOpen = useUiStore((state) => state.sidebarOpen)
 	return (
-		<header className={cx(titleBar, 'title-bar')}>
+		<header className={titleBar}>
 			<div className={titleLeading}>
 				<IconButton
 					label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}

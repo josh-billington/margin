@@ -39,7 +39,7 @@ test('verse lookup uses the shared delayed spinner instead of loading copy', asy
 			await expect(dialog.getByRole('button', { name: 'Add verses', exact: true })).toBeDisabled()
 			await expect(add).toBeEnabled()
 			await expect(loading).toHaveCount(0)
-			await expect(dialog.locator('.insert-preview')).toContainText('Genesis 1:1')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('Genesis 1:1')
 		} finally {
 			await closeApp(app)
 		}

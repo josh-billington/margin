@@ -15,14 +15,15 @@ const glassOn = { MARGIN_GLASS: '1' }
 const toolbar = (page: Page) => page.getByRole('toolbar', { name: 'Canvas tools' })
 const material = (page: Page) =>
 	page.evaluate(() => {
-		const bar = document.querySelector<HTMLElement>('.canvas-toolbar')!
+		const bar = document.querySelector<HTMLElement>('[role="toolbar"][aria-label="Canvas tools"]')!
 		const style = getComputedStyle(bar)
 		return {
 			glass: document.documentElement.dataset.glass,
 			background: style.backgroundColor,
 			radius: style.borderTopLeftRadius,
 			backdrop: style.backdropFilter,
-			filters: document.querySelectorAll('.toolbar-lens-defs feDisplacementMap').length,
+			filters: document.querySelectorAll('[data-testid="toolbar-lens-defs"] feDisplacementMap')
+				.length,
 		}
 	})
 const alphaOf = (color: string) => {

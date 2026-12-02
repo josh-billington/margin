@@ -1,8 +1,10 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { coarse, onTouch } from '../../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 export const lookupPopover = style({})
-globalStyle(`.margin-popover${lookupPopover}`, {
+globalStyle(`${uiClass.popover}${lookupPopover}`, {
 	width: 'min(340px, calc(100vw - 32px))',
 	maxWidth: 'none',
 	minWidth: 0,
@@ -118,7 +120,7 @@ export const lookupCollapsed = style({
 	WebkitLineClamp: '2',
 	overflow: 'hidden',
 })
-globalStyle(`${lookupFacts} .text-button`, {
+globalStyle(`${lookupFacts} ${uiClass.button('text')}`, {
 	display: 'block',
 	height: 'auto',
 	marginTop: vars.space2,
@@ -126,7 +128,7 @@ globalStyle(`${lookupFacts} .text-button`, {
 	fontSize: vars.textSm,
 })
 export const lookupRef = style({})
-globalStyle(`.margin-popover ${lookupRef}`, {
+globalStyle(`${uiClass.popover} ${lookupRef}`, {
 	display: 'inline',
 	height: 'auto',
 	padding: 0,
@@ -161,11 +163,11 @@ export const lookupSource = style({
 	color: vars.textMuted,
 	fontSize: vars.textXs,
 })
-globalStyle(`.margin-popover ${lookupActions} .icon-button`, {
+globalStyle(`${uiClass.popover} ${lookupActions} ${uiClass.button('icon')}`, {
 	padding: 0,
 	color: vars.textMuted,
 })
-globalStyle(`.margin-popover ${lookupActions} .icon-button:hover`, {
+globalStyle(`${uiClass.popover} ${lookupActions} ${uiClass.button('icon')}:hover`, {
 	'@media': {
 		'(hover: hover) and (pointer: fine)': {
 			color: vars.ink,
@@ -197,7 +199,7 @@ globalStyle(`${lookupManual} label`, {
 globalStyle(`${lookupManual} input, ${lookupManual} select`, {
 	width: '100%',
 })
-globalStyle(`${lookupManual} .popover-action`, {
+globalStyle(`${lookupManual} ${uiClass.button('popover-action')}`, {
 	marginTop: 0,
 })
 export const lookupTarget = style({
@@ -285,4 +287,18 @@ globalStyle(`${lookupSenseInline} > ${lookupSenseNumber}`, {
 })
 globalStyle(`${lookupSenses} li > div > ${lookupSenses}:first-child`, {
 	marginTop: 0,
+})
+
+globalStyle(onTouch(lookupFacts), { gridTemplateColumns: 'minmax(56px, max-content) 1fr' })
+globalStyle(onTouch(`${uiClass.popover} ${lookupRef}`), {
+	'@media': { [coarse]: { position: 'relative' } },
+})
+globalStyle(onTouch(`${uiClass.popover} ${lookupRef}::before`), {
+	'@media': {
+		[coarse]: {
+			content: "''",
+			position: 'absolute',
+			inset: 'min(0px, calc(50% - var(--touch-target) / 2))',
+		},
+	},
 })

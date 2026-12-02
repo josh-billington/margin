@@ -57,7 +57,11 @@ export function Dialog({
 	return (
 		<RadixDialog.Root open={open} onOpenChange={onOpenChange}>
 			<RadixDialog.Portal>
-				<RadixDialog.Overlay className={cx('dialog-overlay', dialogOverlay)} data-motion={motion} />
+				<RadixDialog.Overlay
+					className={cx('dialog-overlay', dialogOverlay)}
+					data-testid="dialog-overlay"
+					data-motion={motion}
+				/>
 				<RadixDialog.Content
 					className={classes(surfaces[surface], className)}
 					data-motion={motion}

@@ -10,7 +10,6 @@ import { Toolbar } from './Toolbar'
 import { EmptyHint } from './EmptyHint'
 import { setActiveEditor, useEditorStore } from './editorStore'
 import { useUiStore } from './uiStore'
-import { cx } from '@margin/ui'
 import { appShell, canvasArea, workspace } from './AppShell.css'
 
 export function AppShell() {
@@ -50,7 +49,7 @@ export function AppShell() {
 						<Sidebar onCreateStudy={() => void createStudy()} editor={editor} />
 					</ErrorBoundary>
 				)}
-				<main className={cx(canvasArea, 'canvas-area')} aria-label="Study canvas">
+				<main className={canvasArea} aria-label="Study canvas">
 					<StudyWorkspace onEditor={setActiveEditor} />
 					{hasSession && isEmpty && <EmptyHint />}
 					{hasSession && <Toolbar editor={editor} />}

@@ -1,5 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { coarse, noHover, onTouch } from '../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 export const insertDialog = style({
 	width: `min(${vars.insertDialogW}, calc(100% - ${vars.sheetInset} * 2))`,
@@ -237,7 +239,7 @@ export const searchEnd = style({
 globalStyle(`${searchEnd} p`, {
 	margin: 0,
 })
-globalStyle(`${searchEnd} .text-button`, {
+globalStyle(`${searchEnd} ${uiClass.button('text')}`, {
 	padding: 0,
 	font: 'inherit',
 })
@@ -284,4 +286,11 @@ globalStyle(`${searchHit} mark`, {
 	borderRadius: vars.radiusXs,
 	boxDecorationBreak: 'clone',
 	WebkitBoxDecorationBreak: 'clone',
+})
+
+globalStyle(onTouch(searchHit), {
+	'@media': { [coarse]: { minHeight: 'var(--touch-target)', paddingBlock: 'var(--space-3)' } },
+})
+globalStyle(onTouch(`${insertCandidates} button:active`), {
+	'@media': { [noHover]: { background: 'var(--pressed)' } },
 })

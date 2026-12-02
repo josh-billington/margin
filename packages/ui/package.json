@@ -5,6 +5,7 @@
 	"type": "module",
 	"exports": {
 		".": "./src/index.ts",
+		"./classes": "./src/classes.ts",
 		"./styles/*": "./src/styles/*",
 		"./toast": "./src/toast.tsx"
 	},

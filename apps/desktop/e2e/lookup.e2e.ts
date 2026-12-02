@@ -14,7 +14,7 @@ import {
 } from './harness'
 
 async function addVerse(page: Page, reference: string) {
-	const count = await page.locator('.passage-block').count()
+	const count = await page.getByTestId('passage-block').count()
 	await page.getByRole('button', { name: 'Add verses' }).first().click()
 	await page.getByLabel('Reference').fill('KJV ' + reference)
 	await expect(
@@ -22,7 +22,7 @@ async function addVerse(page: Page, reference: string) {
 	).toBeEnabled({ timeout: 15_000 })
 	await page.keyboard.press('Enter')
 	await expect(page.getByRole('dialog', { name: 'Add verses' })).toBeHidden()
-	await expect(page.locator('.passage-block')).toHaveCount(count + 1)
+	await expect(page.getByTestId('passage-block')).toHaveCount(count + 1)
 	await saved(page)
 }
 
@@ -55,7 +55,7 @@ test('Hebrew word opens Strong’s first and shows BDB glosses offline', async (
 		await addVerse(page, 'Genesis 1:1')
 		await created(page).click({ button: 'right' })
 		const dialog = lookup(page)
-		const tabs = dialog.locator('.lookup-dictionaries button')
+		const tabs = dialog.getByTestId('lookup-dictionaries').locator('button')
 		await expect(tabs).toHaveText(['Strong’s', 'BDB'])
 		await expect(dialog.getByText('Strong’s Hebrew Dictionary', { exact: true })).toBeVisible()
 		await tabs.filter({ hasText: 'BDB' }).click()
@@ -97,7 +97,7 @@ test('right-click in every tool, transient lookup, dark/light popover, note + bo
 			await expect(lookup(page).locator('[lang="he"]')).toHaveAttribute('dir', 'rtl')
 			await page.keyboard.press('Escape')
 			await expect(lookup(page)).toBeHidden()
-			await expect(page.locator('.passage-text')).toBeFocused()
+			await expect(page.getByTestId('passage-text')).toBeFocused()
 		}
 		expect(
 			await app.evaluate(() => (globalThis as { lookupMenuLabel?: string }).lookupMenuLabel),
@@ -181,7 +181,7 @@ test('selection shortcut and palette, phrase chooser, supplied words, manual IDs
 		await word.evaluate((element) => {
 			const selection = window.getSelection()
 			selection?.setBaseAndExtent(element, 0, element, element.childNodes.length)
-			element.closest<HTMLElement>('.passage-text')?.focus()
+			element.closest<HTMLElement>('[data-testid="passage-text"]')?.focus()
 		})
 		await page.keyboard.press('Control+Meta+d')
 		await expect(lookup(page).getByText('G3056', { exact: true })).toBeVisible()
@@ -235,7 +235,7 @@ test('selection shortcut and palette, phrase chooser, supplied words, manual IDs
 			(from, to) => {
 				const selection = window.getSelection()
 				selection?.setBaseAndExtent(from, 0, to as Node, (to as Node).childNodes.length)
-				from.closest<HTMLElement>('.passage-text')?.focus()
+				from.closest<HTMLElement>('[data-testid="passage-text"]')?.focus()
 			},
 			await amos('Damascus').elementHandle(),
 		)
@@ -263,7 +263,7 @@ test('multi-word source choices, replacement, copy citation and click-outside di
 			.evaluate((element) => {
 				const next = element.parentElement?.nextElementSibling?.querySelector('[data-word]')
 				if (!next) throw new Error('Missing next word')
-				element.closest<HTMLElement>('.passage-text')?.focus()
+				element.closest<HTMLElement>('[data-testid="passage-text"]')?.focus()
 				window.getSelection()?.setBaseAndExtent(element, 0, next, next.childNodes.length)
 			})
 		await created(page).click({ button: 'right' })
@@ -283,9 +283,9 @@ test('multi-word source choices, replacement, copy citation and click-outside di
 		await page.locator('[data-word]').nth(3).click({ button: 'right' })
 		await expect(lookup(page).getByText('H430', { exact: true })).toBeVisible()
 		await expect(lookup(page)).toHaveCount(1)
-		await page.locator('.title-input').click()
+		await page.getByRole('textbox', { name: 'Study title' }).click()
 		await expect(lookup(page)).toBeHidden()
-		await expect(page.locator('.passage-text')).toBeFocused()
+		await expect(page.getByTestId('passage-text')).toBeFocused()
 	} finally {
 		await closeApp(app)
 		await removeDirs(dirs)

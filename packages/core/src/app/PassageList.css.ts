@@ -1,5 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { noHover, onTouch } from '../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 export const passageList = style({
 	listStyle: 'none',
@@ -15,21 +17,25 @@ export const passageListRow = style({
 	alignItems: 'center',
 	gap: vars.space2,
 })
-globalStyle(`${passageListRow} > .row-icon-button`, {
+globalStyle(`${passageListRow} > ${uiClass.button('row-icon')}`, {
 	opacity: 0,
 	transition: `opacity ${vars.durationFast} ease`,
 })
 globalStyle(
-	`${passageListRow}:is(:hover, :focus-within) > .row-icon-button, ${passageListRow} > .row-icon-button[data-state$='open']`,
+	`${passageListRow}:is(:hover, :focus-within) > ${uiClass.button('row-icon')}, ${passageListRow} > ${uiClass.button('row-icon')}[data-state$='open']`,
 	{
 		opacity: 1,
 	},
 )
-globalStyle(`${passageListRow} .row-button`, {
+globalStyle(`${passageListRow} ${uiClass.button('row')}`, {
 	flex: 1,
 	overflow: 'hidden',
 	textOverflow: 'ellipsis',
 	whiteSpace: 'nowrap',
 	display: 'block',
 	lineHeight: vars.controlH,
+})
+
+globalStyle(onTouch(`${passageListRow} > ${uiClass.button('row-icon')}`), {
+	'@media': { [noHover]: { opacity: 1 } },
 })

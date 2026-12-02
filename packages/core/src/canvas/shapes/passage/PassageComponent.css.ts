@@ -1,5 +1,6 @@
 import { globalKeyframes, globalStyle, style } from '@vanilla-extract/css'
 import { vars } from '@margin/ui'
+import { coarse, noHover, onTouch } from '../../../styles/scale'
 
 export const passageBlock = style({
 	/* tldraw rewrites --tl-zoom on its container every camera frame, and derives --tl-scale and the
@@ -201,4 +202,31 @@ globalStyle(`${verseNumberFocusable}:hover`, {
 globalStyle(`${passageHeader} button[data-state='open']`, {
 	background: vars.pressed,
 	color: vars.ink,
+})
+
+globalStyle(onTouch(`${passageHeader} button`), {
+	'@media': { [coarse]: { position: 'relative' } },
+})
+globalStyle(onTouch(`${passageHeader} button::before`), {
+	'@media': { [coarse]: { content: "''", position: 'absolute', inset: '-14px -11px -8px' } },
+})
+globalStyle(onTouch(`${passageHeader} button:active`), {
+	'@media': { [noHover]: { background: 'var(--pressed)' } },
+})
+globalStyle(onTouch(passageResize), {
+	'@media': {
+		[coarse]: {
+			top: 'calc(var(--space-5) + var(--control-h-sm) + var(--space-4))',
+			width: 'var(--touch-target)',
+		},
+	},
+})
+globalStyle(onTouch(passageResizeLeft), { '@media': { [coarse]: { left: '-30px' } } })
+globalStyle(onTouch(passageResizeRight), { '@media': { [coarse]: { right: '-30px' } } })
+// The long-press word menu is the callout here; the system's would sit on top of it.
+globalStyle(onTouch(passageText), { WebkitTouchCallout: 'none' })
+globalStyle(onTouch(`${passageText} [data-word][data-pressed]`), {
+	backgroundImage: 'linear-gradient(var(--ink-wash), var(--ink-wash))',
+	boxShadow: '0 0 0 2px var(--ink-wash)',
+	borderRadius: '3px',
 })

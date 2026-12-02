@@ -9,7 +9,7 @@ async function search(page: Page, query: string) {
 }
 
 const arrived = (page: Page) =>
-	expect(page.locator('.passage-block[data-arrival="pending"]')).toHaveCount(0)
+	expect(page.locator('[data-testid="passage-block"][data-arrival="pending"]')).toHaveCount(0)
 
 test('adding several verses places them evenly, selects them and frames them all', async () => {
 	const dirs = await makeDirs()
@@ -22,7 +22,7 @@ test('adding several verses places them evenly, selects them and frames them all
 			await saved(page)
 			await page.keyboard.press('Meta+Shift+F')
 			let dialog = await search(page, 'Psalm 119')
-			await expect(dialog.locator('.insert-preview')).toContainText('Psalm 119')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('Psalm 119')
 			await page.keyboard.press('Enter')
 			await expect(dialog).toBeHidden()
 			await arrived(page)
@@ -40,7 +40,7 @@ test('adding several verses places them evenly, selects them and frames them all
 			const titles = ['Genesis 32:10', '2 Samuel 24:14', '1 Chronicles 21:13', '2 Chronicles 6:42']
 			const blocks = titles.map((title) =>
 				page.locator('.tl-shape[data-shape-type="passage"]').filter({
-					has: page.locator('.passage-header', { hasText: title }),
+					has: page.getByTestId('passage-header').filter({ hasText: title }),
 				}),
 			)
 			const canvas = (await page.getByRole('main', { name: 'Study canvas' }).boundingBox())!
@@ -66,7 +66,7 @@ test('adding several verses places them evenly, selects them and frames them all
 				.map((box, index) => box.y - boxes[index]!.y - boxes[index]!.height)
 			for (const gap of gaps) expect(gap).toBeGreaterThan(20)
 			expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(2)
-			await expect(page.locator('.passage-resize-left')).toHaveCount(4)
+			await expect(page.getByRole('separator', { name: 'Resize left edge' })).toHaveCount(4)
 		} finally {
 			await closeApp(app)
 		}
@@ -86,8 +86,8 @@ test('Reduce Motion leaves Add verses with nothing moving', async () => {
 				const frames: { results: boolean; animating: string[] }[] = []
 				Object.assign(window, { __frames: frames })
 				const tick = () => {
-					const dialog = document.querySelector('.insert-dialog')
-					const overlay = document.querySelector('.dialog-overlay')
+					const dialog = document.querySelector('[role="dialog"]')
+					const overlay = document.querySelector('[data-testid="dialog-overlay"]')
 					const animating = [dialog, overlay].flatMap((element) =>
 						(element?.getAnimations({ subtree: true }) ?? [])
 							.filter((animation) => animation.playState === 'running')
@@ -103,7 +103,7 @@ test('Reduce Motion leaves Add verses with nothing moving', async () => {
 										),
 							),
 					)
-					frames.push({ results: !!dialog?.querySelector('.search-hit'), animating })
+					frames.push({ results: !!dialog?.querySelector('[data-row="hit"]'), animating })
 					requestAnimationFrame(tick)
 				}
 				tick()

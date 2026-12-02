@@ -1,4 +1,4 @@
-import { cx, Icon, IconButton } from '@margin/ui'
+import { Icon, IconButton } from '@margin/ui'
 import { useEffect, useId } from 'react'
 import { useEditor, useValue } from 'tldraw'
 import { verseKey } from '@margin/contract/bible/refs'
@@ -8,6 +8,7 @@ import { computeBrightSet } from './dimming'
 import { dimModel } from './model'
 import { focusFor, passageLayout, resetFocus, useFocus } from './store'
 import { toolbarDivider } from '../../app/Toolbar.css'
+import { focusControls } from './FocusLayer.css'
 
 const DIM = 'var(--focus-dim-opacity, 0.22)'
 const OTHER_VERSE = 0.25
@@ -93,7 +94,6 @@ export function FocusLayer() {
 			<style>{rules}</style>
 			{connectors.length > 0 && (
 				<svg
-					className="pull-out-connectors"
 					aria-hidden="true"
 					style={{
 						position: 'absolute',
@@ -145,7 +145,7 @@ export function FocusControls() {
 	if (!target || !position || !(coarse || !platform.nativeMenu)) return null
 	const inVerse = target.level === 'verse'
 	return (
-		<div className="focus-controls" role="toolbar" aria-label="Reading focus">
+		<div className={focusControls} role="toolbar" aria-label="Reading focus">
 			<IconButton
 				label="Previous verse"
 				disabled={inVerse && position.index <= 0}
@@ -160,7 +160,7 @@ export function FocusControls() {
 			>
 				<Icon name="chevron-down" size="lg" />
 			</IconButton>
-			<span className={cx(toolbarDivider, 'toolbar-divider')} aria-hidden="true" />
+			<span className={toolbarDivider} aria-hidden="true" />
 			<IconButton
 				label={inVerse ? 'Show all verses' : 'Leave focus'}
 				onClick={() => exitFocusLevel(editor)}

@@ -9,7 +9,7 @@ async function openSearch(page: Page, query: string) {
 	const dialog = page.getByRole('dialog', { name: 'Add verses' })
 	await dialog.getByRole('combobox', { name: 'Reference or words to search' }).fill(query)
 	const list = dialog.getByRole('listbox', { name: 'Matching verses' })
-	return { dialog, list, status: dialog.locator('.search-status [role="status"]') }
+	return { dialog, list, status: dialog.getByRole('status') }
 }
 
 const rendered = (list: Locator) => list.getByRole('option').count()
@@ -44,7 +44,7 @@ test('search results page in as the list scrolls, with only nearby rows rendered
 			expect(most).toBeGreaterThan(0)
 			expect(most).toBeLessThan(MAX_RENDERED)
 			const headings = await list.evaluate((element) => {
-				const books = [...element.querySelectorAll('.search-row.search-group-heading')].map(
+				const books = [...element.querySelectorAll('[data-row="heading"]')].map(
 					(heading) => heading.firstChild?.textContent,
 				)
 				return books.length === new Set(books).size
@@ -104,7 +104,9 @@ test('a Shift range across a page boundary adds every verse in it', async () => 
 			const chosen = await list
 				.locator('[aria-selected="true"]')
 				.evaluateAll((options) =>
-					options.map((option) => option.querySelector('.search-hit-ref')?.textContent ?? ''),
+					options.map(
+						(option) => option.querySelector('[data-testid="search-hit-ref"]')?.textContent ?? '',
+					),
 				)
 			expect(chosen).toHaveLength(7)
 			await list.evaluate((element) => element.scrollTo({ top: 0 }))
@@ -122,10 +124,10 @@ test('a Shift range across a page boundary adds every verse in it', async () => 
 				else blocks.push([label])
 				return blocks
 			}, [])
-			await expect(page.locator('.passage-header')).toHaveCount(runs.length)
+			await expect(page.getByTestId('passage-header')).toHaveCount(runs.length)
 			for (const [label] of runs)
 				await expect(
-					page.locator('.passage-header').filter({ hasText: label ?? '' }),
+					page.getByTestId('passage-header').filter({ hasText: label ?? '' }),
 				).not.toHaveCount(0)
 			await saved(page)
 		} finally {
@@ -153,13 +155,13 @@ test('an oversized Shift-End selection stays open and can be reduced', async () 
 			await add.click()
 			await expect(dialog.getByRole('alert')).toContainText('Select fewer verses')
 			await expect(add).toBeEnabled()
-			await expect(page.locator('.passage-block')).toHaveCount(0)
+			await expect(page.getByTestId('passage-block')).toHaveCount(0)
 			await list.focus()
 			await page.keyboard.press('Home')
 			await list.getByRole('option').first().click()
 			await dialog.getByRole('button', { name: 'Add verse', exact: true }).click()
 			await expect(dialog).toBeHidden()
-			await expect(page.locator('.passage-block')).toHaveCount(1)
+			await expect(page.getByTestId('passage-block')).toHaveCount(1)
 		} finally {
 			await closeApp(app)
 		}
@@ -175,7 +177,7 @@ test('the dialog widens on the Mac while results show and its rows re-measure', 
 		try {
 			await saved(page)
 			const { dialog, list, status } = await openSearch(page, 'Psalm 23')
-			await expect(dialog.locator('.insert-preview')).toContainText('Psalm 23')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('Psalm 23')
 			const narrow = (await dialog.boundingBox())?.width ?? 0
 			await dialog
 				.getByRole('combobox', { name: 'Reference or words to search' })
@@ -188,14 +190,14 @@ test('the dialog widens on the Mac while results show and its rows re-measure', 
 			expect((await dialog.boundingBox())?.width).toBeLessThanOrEqual(Math.min(680, viewport.width))
 			await page.waitForTimeout(400)
 			const gaps = await list.evaluate((element) => {
-				const rows = [...element.querySelectorAll<HTMLElement>('.search-row')]
+				const rows = [...element.querySelectorAll<HTMLElement>('[data-row]')]
 					.map((row) => row.getBoundingClientRect())
 					.sort((left, right) => left.top - right.top)
 				return rows.slice(1).map((row, index) => Math.round(row.top - (rows[index]?.bottom ?? 0)))
 			})
 			expect(gaps).toEqual(gaps.map(() => 0))
 			await dialog.getByRole('combobox', { name: 'Reference or words to search' }).fill('Psalm 23')
-			await expect(dialog.locator('.insert-preview')).toContainText('Psalm 23')
+			await expect(dialog.getByTestId('insert-preview')).toContainText('Psalm 23')
 			expect((await dialog.boundingBox())?.width).toBeGreaterThan(narrow + 150)
 		} finally {
 			await closeApp(app)

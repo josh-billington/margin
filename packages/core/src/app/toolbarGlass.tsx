@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { LENS_SHIFT, lensField } from './lensField'
-import { cx, glassMediaQuery } from '@margin/ui'
+import { glassMediaQuery } from '@margin/ui'
 import { toolbarLensDefs } from './Toolbar.css'
 
 /*
@@ -87,7 +87,8 @@ export function useToolbarGlass() {
 	const defs =
 		on && lens ? (
 			<svg
-				className={cx(toolbarLensDefs, 'toolbar-lens-defs')}
+				className={toolbarLensDefs}
+				data-testid="toolbar-lens-defs"
 				aria-hidden="true"
 				width="0"
 				height="0"

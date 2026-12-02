@@ -13,7 +13,9 @@ test.afterEach(async () => {
 
 const appearance = (page: Page) => page.evaluate(() => document.documentElement.dataset.appearance)
 const canvasBackground = (page: Page) =>
-	page.evaluate(() => getComputedStyle(document.querySelector('.canvas-area')!).backgroundColor)
+	page
+		.getByRole('main', { name: 'Study canvas' })
+		.evaluate((element) => getComputedStyle(element).backgroundColor)
 const tldrawScheme = (page: Page) =>
 	page.evaluate(() => document.querySelector('.tl-container')?.getAttribute('data-color-mode'))
 

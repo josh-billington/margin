@@ -9,6 +9,7 @@ import { verseKey } from '@margin/contract/bible/refs'
 import type { TagRequest } from '../highlights/tagging'
 import { requestWordLookup, useLookup } from './store'
 import type { WordMenu as WordMenuState } from './store'
+import { wordMenuAnchor } from './WordMenu.css'
 
 const wordElement = (editor: Editor, passageId: string, target: WordTarget) =>
 	editor
@@ -70,10 +71,9 @@ function WordMenu({ editor, menu }: { editor: Editor; menu: WordMenuState }) {
 	return createPortal(
 		<Menu open onOpenChange={(open) => !open && close()}>
 			<MenuTrigger asChild>
-				<span aria-hidden="true" className="word-menu-anchor" style={anchor} />
+				<span aria-hidden="true" className={wordMenuAnchor} style={anchor} />
 			</MenuTrigger>
 			<MenuContent
-				className="word-menu"
 				side="top"
 				sideOffset={8}
 				collisionPadding={8}

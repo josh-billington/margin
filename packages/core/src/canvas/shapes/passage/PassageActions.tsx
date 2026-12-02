@@ -40,7 +40,6 @@ export function PassageActions({
 	return (
 		<Menu>
 			<MenuTrigger
-				className="passage-menu-trigger"
 				aria-label={`Actions for ${title}`}
 				onPointerDown={(e) => {
 					captureTextSelection(editor)

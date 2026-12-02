@@ -4,6 +4,8 @@ import { sidebar } from './Sidebar.css'
 import { titleBar } from './TitleBar.css'
 import { canvasToolbar } from './Toolbar.css'
 import { lookupPopover } from '../canvas/lookup/LookupPopover.css'
+import { onTouch } from '../styles/scale'
+import { uiClass } from '@margin/ui/classes'
 
 globalStyle('*', {
 	boxSizing: 'border-box',
@@ -40,16 +42,19 @@ export const appShell = style({
    native window. Fields stay editable (WebKit won't place a caret inside an unselectable
    ancestor), and the dictionary text in a lookup stays selectable to copy from. */
 globalStyle(
-	`${titleBar}, ${canvasToolbar}, ${sidebar}, .tooltip, .dialog-panel, .command-dialog, .margin-popover:not(${lookupPopover}), .margin-menu`,
+	`${titleBar}, ${canvasToolbar}, ${sidebar}, ${uiClass.tooltip}, ${uiClass.dialogPanel}, ${uiClass.commandDialog}, ${uiClass.popover}:not(${lookupPopover}), ${uiClass.menu}`,
 	{
 		userSelect: 'none',
 		WebkitUserSelect: 'none',
 	},
 )
-globalStyle(':is(.dialog-panel, .command-dialog, .margin-popover) :is(input, textarea)', {
-	userSelect: 'text',
-	WebkitUserSelect: 'text',
-})
+globalStyle(
+	`:is(${uiClass.dialogPanel}, ${uiClass.commandDialog}, ${uiClass.popover}) :is(input, textarea)`,
+	{
+		userSelect: 'text',
+		WebkitUserSelect: 'text',
+	},
+)
 export const workspace = style({
 	display: 'flex',
 	flex: 1,
@@ -94,3 +99,17 @@ globalStyle(`${titleBar}`, {
 globalStyle("input[type='checkbox']:focus-visible", {
 	borderRadius: vars.radiusXs,
 })
+
+// Every control draws its own press; WebKit's grey tap flash would double it.
+globalStyle(":root[data-platform='ipad']", { WebkitTapHighlightColor: 'transparent' })
+// WebKit sizes a grid dialog's `fit-content` height to its maximum. Here it takes its content's
+// height and is centred by `translate`, which composes with the entry scale instead of replacing it.
+globalStyle(onTouch(uiClass.dialogPanel), {
+	top: '50%',
+	bottom: 'auto',
+	height: 'auto',
+	translate: '0 -50%',
+})
+// A dialog closes on a tap outside it once that tap clicks, but WebKit only clicks what it takes to
+// be clickable, and the overlay sits outside the app's root.
+globalStyle(onTouch(uiClass.dialogOverlay), { cursor: 'pointer' })

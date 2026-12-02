@@ -8,6 +8,7 @@ import { animateCamera, stopCamera } from './cameraMotion'
 import type { Box, Camera } from './camera'
 import { focusFor, resetFocus, useFocus } from './store'
 import { pulledOutProps } from './pullOut'
+import { passageBlock } from '../shapes/passage/PassageComponent.css'
 
 const passageOf = (editor: Editor, id: string): PassageShape | undefined => {
 	const shape = editor.getShape(id as TLShapeId)
@@ -28,9 +29,7 @@ export function verseBounds(editor: Editor, shape: PassageShape, verse: VerseRef
 	const block = blockBounds(shape)
 	const element = editor
 		.getContainer()
-		.querySelector(
-			`.scripture-verse[data-passage-id="${shape.id}"][data-verse-key="${verseKey(verse)}"]`,
-		)
+		.querySelector(`[data-passage-id="${shape.id}"][data-verse-key="${verseKey(verse)}"]`)
 	const rect = element?.getBoundingClientRect()
 	if (rect && rect.height > 0) {
 		const top = editor.screenToPage({ x: rect.left, y: rect.top }),
@@ -42,10 +41,8 @@ export function verseBounds(editor: Editor, shape: PassageShape, verse: VerseRef
 export function laidOutVerseBounds(editor: Editor, shape: PassageShape, verse: VerseRef): Box {
 	const element = editor
 		.getContainer()
-		.querySelector(
-			`.scripture-verse[data-passage-id="${shape.id}"][data-verse-key="${verseKey(verse)}"]`,
-		)
-	const block = element?.closest<HTMLElement>('.passage-block')
+		.querySelector(`[data-passage-id="${shape.id}"][data-verse-key="${verseKey(verse)}"]`)
+	const block = element?.closest<HTMLElement>(`.${passageBlock}`)
 	const rect = element?.getBoundingClientRect(),
 		origin = block?.getBoundingClientRect()
 	if (!block || !rect || !origin?.width || !rect.height) return estimatedVerseBounds(shape, verse)

@@ -8,6 +8,7 @@ import { useUiStore } from '@margin/core/app/uiStore'
 import { insertPassage } from '@margin/core/canvas/tools/commands'
 import { createFileStore } from './files'
 import { tokensToText } from '@margin/contract/bible/tokenizer'
+import { titleBar } from '@margin/core/app/TitleBar.css'
 
 const files = createFileStore({ directory: Directory.Library, root: 'MarginReview' })
 const commandSchema = z.object({
@@ -46,7 +47,7 @@ async function passage({ reference }: { reference: string }) {
 
 function status() {
 	const editor = getActiveEditor()
-	const title = document.querySelector('.title-bar')
+	const title = document.querySelector(`.${titleBar}`)
 	return {
 		canvas: !!document.querySelector('.tl-canvas'),
 		appearance: document.documentElement.dataset.appearance,
