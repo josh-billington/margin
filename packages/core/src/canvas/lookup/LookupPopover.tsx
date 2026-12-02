@@ -326,7 +326,6 @@ function LookupPopover({
 				{hebrew && (
 					<Segmented
 						className={lookupDictionaries}
-						data-testid="lookup-dictionaries"
 						label="Dictionary"
 						options={dictionaries.map(({ id, label }) => ({ value: id, label }))}
 						value={dictionary}

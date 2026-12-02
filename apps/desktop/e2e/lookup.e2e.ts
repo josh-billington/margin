@@ -55,7 +55,7 @@ test('Hebrew word opens Strong’s first and shows BDB glosses offline', async (
 		await addVerse(page, 'Genesis 1:1')
 		await created(page).click({ button: 'right' })
 		const dialog = lookup(page)
-		const tabs = dialog.getByTestId('lookup-dictionaries').locator('button')
+		const tabs = dialog.getByLabel('Dictionary', { exact: true }).locator('button')
 		await expect(tabs).toHaveText(['Strong’s', 'BDB'])
 		await expect(dialog.getByText('Strong’s Hebrew Dictionary', { exact: true })).toBeVisible()
 		await tabs.filter({ hasText: 'BDB' }).click()
