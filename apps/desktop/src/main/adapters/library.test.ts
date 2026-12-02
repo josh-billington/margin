@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { Library, type LibraryEvent } from './library'
 import { atomicWrite } from './atomic'
 import { migrateStudy, UnsupportedStudyVersion } from '@shared/study/migrations'
+import { studyFingerprint } from '@shared/study/fingerprint'
 
 const document = {
 	store: {
@@ -177,9 +178,9 @@ describe('library persistence', () => {
 		).initialize(false)
 		const study = await library.create('Initial', document)
 		pause = true
-		const first = library.save({ ...study, title: 'First edit' }, 1, JSON.stringify(study))
+		const first = library.save({ ...study, title: 'First edit' }, 1, studyFingerprint(study))
 		await writing
-		const second = library.save({ ...study, title: 'Latest edit' }, 2, JSON.stringify(study))
+		const second = library.save({ ...study, title: 'Latest edit' }, 2, studyFingerprint(study))
 		resume()
 		expect((await first).conflict).toBe(false)
 		expect((await second).conflict).toBe(false)
@@ -369,7 +370,7 @@ describe('library persistence', () => {
 		const study = await library.create('Before', document)
 		await atomicWrite(library.file(study.id), JSON.stringify({ ...study, title: 'External' }))
 		await library.externalChange(study.id)
-		const saved = await library.save({ ...study, title: 'Late local' }, 5, JSON.stringify(study))
+		const saved = await library.save({ ...study, title: 'Late local' }, 5, studyFingerprint(study))
 		expect(saved.conflict).toBe(true)
 		expect(await disk(study.id)).toMatchObject({ title: 'External' })
 	})

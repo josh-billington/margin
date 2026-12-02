@@ -185,7 +185,6 @@ export async function createPersistence({
 		[ipcContract.library.stageStudy.channel]: handle(
 			ipcContract.library.stageStudy,
 			async ({ study, sequence }) => {
-				validateStudyDocument(study)
 				library.stage(study, sequence)
 				return null
 			},

@@ -9,12 +9,20 @@ import { FileError } from '../ports'
 import { join } from '../path'
 import { acquireLibraryLock, type LibraryLock, type LibraryLockOwner } from './lock'
 import { UserFacingError, userMessage } from '@margin/contract/errors'
+import { fingerprint } from '@margin/contract/study/fingerprint'
 
 import type { LibraryEvent } from '@margin/contract/ipc/contract'
 export type { LibraryEvent } from '@margin/contract/ipc/contract'
 const absent = (error: unknown) => error instanceof FileError && error.kind === 'missing'
 const RECOVERY_INTERVAL_MS = 5 * 60 * 1000
 class ChangedBeforeReplace extends Error {}
+type IndexEntry = Pick<PersistedStudy, 'id' | 'title' | 'createdAt' | 'updatedAt'>
+const indexEntry = ({ id, title, createdAt, updatedAt }: PersistedStudy): IndexEntry => ({
+	id,
+	title,
+	createdAt,
+	updatedAt,
+})
 export class Library {
 	readOnly = true
 	lockOwner: LibraryLockOwner | null = null
@@ -24,6 +32,8 @@ export class Library {
 	private watcher?: ReturnType<FileWatch['watch']>
 	private baselines = new Map<string, Set<string>>()
 	private known = new Map<string, { study: PersistedStudy; hash: string }>()
+	/** Index entries by study filename, keyed on the file's content hash so list() parses only changed files. */
+	private index = new Map<string, { hash: string; entry: IndexEntry }>()
 	private staged = new Map<string, { study: PersistedStudy; sequence: number }>()
 	private committed = new Map<string, number>()
 	private sequences = new Map<string, number>()
@@ -151,17 +161,24 @@ export class Library {
 		return this
 	}
 	async list() {
-		const studies: PersistedStudy[] = []
+		const index = new Map<string, { hash: string; entry: IndexEntry }>()
 		for (const filename of await this.ports.files.list('studies')) {
 			if (!filename.endsWith('.study.json')) continue
 			try {
 				const id = filename.replace('.study.json', '')
-				const { study } = this.parse(id, await this.ports.files.read(join('studies', filename)))
+				const content = await this.ports.files.read(join('studies', filename))
+				const hash = this.hash(content)
+				const cached = this.index.get(filename)
+				if (cached?.hash === hash) {
+					index.set(filename, cached)
+					continue
+				}
+				const { study } = this.parse(id, content, hash)
 				if (filename !== `${study.id}.study.json`)
 					throw new UserFacingError(
 						'Margin couldn’t open this study because its filename has changed. Restore its original filename and try again.',
 					)
-				studies.push(study)
+				index.set(filename, { hash, entry: indexEntry(study) })
 			} catch (error) {
 				this.onEvent({
 					kind: 'error',
@@ -173,10 +190,14 @@ export class Library {
 				})
 			}
 		}
-		studies.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-		const index = JSON.stringify(
-			studies.map(({ id, title, createdAt, updatedAt }) => ({ id, title, createdAt, updatedAt })),
-		)
+		this.index = index
+		return this.writeIndex()
+	}
+	private async writeIndex() {
+		const studies = [...this.index.values()]
+			.map(({ entry }) => entry)
+			.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+		const index = JSON.stringify(studies)
 		if (!this.readOnly && (await this.ports.files.read('library.json').catch(() => '')) !== index)
 			await this.write('library.json', index)
 		return studies.map(({ id, title, updatedAt }) => ({ id, title, updatedAt }))
@@ -185,8 +206,7 @@ export class Library {
 		const content = await this.ports.files.read(this.studyPath(id))
 		return this.parse(id, content)
 	}
-	private parse(id: string, content: string) {
-		const digest = this.hash(content)
+	private parse(id: string, content: string, digest = this.hash(content)) {
 		const cached = this.known.get(id)
 		if (cached?.hash === digest) return cached
 		const study = migrateStudy(JSON.parse(content))
@@ -229,7 +249,7 @@ export class Library {
 			document,
 		})
 		await this.persist(study)
-		await this.refreshIndex()
+		await this.indexSaved(study)
 		return study
 	}
 	stage(study: PersistedStudy, sequence: number) {
@@ -272,13 +292,15 @@ export class Library {
 			if (
 				disk.hash !== known.hash ||
 				disk.study.revision !== known.study.revision ||
-				(base !== undefined && !this.baselines.get(study.id)?.has(this.hash(base)))
+				(base !== undefined && !this.baselines.get(study.id)?.has(base))
 			)
 				return this.conflict(study)
-			if (
-				JSON.stringify(study.document) === JSON.stringify(known.study.document) &&
-				study.title === known.study.title
-			) {
+			const unchanged = {
+				...study,
+				revision: known.study.revision,
+				updatedAt: known.study.updatedAt,
+			}
+			if (this.hash(JSON.stringify(unchanged)) === known.hash) {
 				if (this.staged.get(study.id)?.sequence === sequence) this.staged.delete(study.id)
 				this.committed.set(study.id, sequence)
 				return { study: known.study, conflict: false }
@@ -299,17 +321,26 @@ export class Library {
 			}
 			this.committed.set(study.id, sequence)
 			if (this.staged.get(study.id)?.sequence === sequence) this.staged.delete(study.id)
-			await this.refreshIndex()
+			await this.indexSaved(saved)
 			return { study: saved, conflict: false }
 		})
 	}
 	private acceptExternal(id: string, disk: { study: PersistedStudy; hash: string }) {
 		this.known.set(id, disk)
-		this.baselines.set(id, new Set([this.hash(JSON.stringify(disk.study))]))
+		this.baselines.set(id, new Set([fingerprint(JSON.stringify(disk.study))]))
 	}
 	private async refreshIndex() {
+		await this.updateIndex(() => this.list())
+	}
+	/** Updates the index from a study this library just wrote, without rescanning the folder. */
+	private async indexSaved(study: PersistedStudy) {
+		const hash = this.known.get(study.id)?.hash
+		if (hash) this.index.set(`${study.id}.study.json`, { hash, entry: indexEntry(study) })
+		await this.updateIndex(() => this.writeIndex())
+	}
+	private async updateIndex(action: () => Promise<unknown>) {
 		try {
-			await this.list()
+			await action()
 		} catch {
 			this.onEvent({
 				kind: 'error',
@@ -324,10 +355,9 @@ export class Library {
 	private async persist(study: PersistedStudy, beforeReplace?: () => Promise<void>) {
 		const content = JSON.stringify(study)
 		await this.write(this.studyPath(study.id), content, beforeReplace)
-		const digest = this.hash(content)
-		this.known.set(study.id, { study, hash: digest })
+		this.known.set(study.id, { study, hash: this.hash(content) })
 		const baselines = this.baselines.get(study.id) ?? new Set<string>()
-		baselines.add(digest)
+		baselines.add(fingerprint(content))
 		this.baselines.set(study.id, baselines)
 	}
 	private async conflict(local: PersistedStudy) {

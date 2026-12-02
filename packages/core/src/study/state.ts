@@ -3,6 +3,7 @@ import type { Editor } from 'tldraw'
 import { toast } from '@margin/ui/toast'
 import { UserFacingError, userMessage } from '@shared/errors'
 import type { PersistedStudy } from '@shared/study/migrations'
+import { studyFingerprint } from '@shared/study/fingerprint'
 import type { LibraryFolder, LockNotice, StudySummary } from '@shared/ipc/contract'
 import type { SaveState } from '../app/SaveIndicator'
 import type { Autosave } from './autosave'
@@ -74,7 +75,7 @@ export function install(study: PersistedStudy) {
 			...state.sessions,
 			[study.id]: {
 				study,
-				base: JSON.stringify(study),
+				base: studyFingerprint(study),
 				state: 'saved',
 				sequence: nextSequence(),
 				blocked: false,
