@@ -1,4 +1,5 @@
 import { globalStyle, style } from '@vanilla-extract/css'
+import { fadeIn, popIn, reduceMotion } from '@margin/ui'
 import { uiClass } from '@margin/ui/classes'
 import { toolbarDivider } from '../../app/Toolbar.css'
 import { coarse, onTouch } from '../../styles/scale'
@@ -24,7 +25,8 @@ globalStyle(onTouch(focusControls), {
 	userSelect: 'none',
 	WebkitUserSelect: 'none',
 	transformOrigin: 'right center',
-	animation: 'pop-in var(--duration-base) var(--ease-out)',
+	animation: `${popIn} var(--duration-base) var(--ease-out)`,
+	'@media': { [reduceMotion]: { animationName: fadeIn } },
 })
 globalStyle(onTouch(`${focusControls} ${uiClass.button('icon')}`), {
 	width: 'var(--row-h)',

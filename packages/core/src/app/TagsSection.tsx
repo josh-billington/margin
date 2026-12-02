@@ -35,7 +35,16 @@ import {
 } from '../canvas/tags/tagFocus'
 import { NewTagForm } from './NewTagForm'
 import { sectionHeading } from './Sidebar.css'
-import { tagCount, tagList, tagName, tagNav, tagPick, tagRow } from './TagsSection.css'
+import {
+	dangerItem,
+	rowAction,
+	tagCount,
+	tagList,
+	tagName,
+	tagNav,
+	tagPick,
+	tagRow,
+} from './TagsSection.css'
 import { colorPopover } from '../canvas/popoverContent.css'
 
 function EditTag({
@@ -81,7 +90,7 @@ function EditTag({
 					value={tag.color}
 					onChange={(color) => updateTag(editor, tag.id, { color })}
 				/>
-				<Button variant="menu" className="menu-button-danger" onClick={onDelete}>
+				<Button variant="menu" className={dangerItem} onClick={onDelete}>
 					{count ? 'Delete tag…' : 'Delete tag'}
 				</Button>
 			</PopoverContent>
@@ -259,7 +268,7 @@ export function TagsSection({ editor }: { editor: Editor | null }) {
 					{tags.length === 0 && (
 						<Button
 							variant="row"
-							className="row-action"
+							className={rowAction}
 							onClick={() => {
 								const added = addStarterTags(editor)
 								toast.info(

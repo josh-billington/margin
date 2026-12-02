@@ -85,19 +85,3 @@ select {
 		transform: none !important;
 	}
 }
-
-/* `pop-in` under its global name, only for core's touch.css (the focus controls), until that
-   imports `popIn` from keyframes.css.ts. Reduce Motion keeps the fade and drops the scale. */
-@keyframes pop-in {
-	from {
-		opacity: 0;
-		transform: scale(0.96);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	@keyframes pop-in {
-		from {
-			opacity: 0;
-		}
-	}
-}

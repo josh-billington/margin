@@ -51,3 +51,9 @@ globalStyle(onTouch(`${uiClass.popover}${tagPopover} > div${uiClass.colorChoices
 		},
 	},
 })
+
+export const removeRow = style({ color: vars.coral })
+globalStyle(`${removeRow}:not(:disabled, :active):focus-visible`, { background: vars.coralTint })
+globalStyle(`${removeRow}:not(:disabled, :active):hover`, {
+	'@media': { '(hover: hover) and (pointer: fine)': { background: vars.coralTint } },
+})

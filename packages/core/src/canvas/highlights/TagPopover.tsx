@@ -22,7 +22,7 @@ import {
 	Swatch,
 	usePopoverMotion,
 } from '@margin/ui'
-import { popoverTags, tagPopover } from './TagPopover.css'
+import { popoverTags, removeRow, tagPopover } from './TagPopover.css'
 import { tagName } from '../../app/TagsSection.css'
 import { titleBar as titleBarClass } from '../../app/TitleBar.css'
 import { canvasToolbar } from '../../app/Toolbar.css'
@@ -198,11 +198,7 @@ export function TagPopover({
 				{existing && (
 					<>
 						<hr />
-						<Button
-							variant="popover-row"
-							className="popover-row-danger"
-							onClick={() => apply(null)}
-						>
+						<Button variant="popover-row" className={removeRow} onClick={() => apply(null)}>
 							Remove highlight
 						</Button>
 					</>

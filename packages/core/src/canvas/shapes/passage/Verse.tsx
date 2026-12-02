@@ -57,7 +57,7 @@ export const Verse = memo(function Verse({
 }) {
 	return (
 		<span
-			className={layout === 'verse-per-line' ? cx('scripture-verse', verseLine) : 'scripture-verse'}
+			className={layout === 'verse-per-line' ? verseLine : undefined}
 			aria-label={verseKey(verse.ref)}
 			data-passage-id={shapeId}
 			data-verse-key={verseKey(verse.ref)}

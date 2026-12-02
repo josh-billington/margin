@@ -61,3 +61,8 @@ globalStyle(
 globalStyle(onTouch(`${tagRow} > ${uiClass.button('row-icon')}`), {
 	'@media': { [noHover]: { opacity: 1 } },
 })
+
+/** The "New tag…" row: text in scripture ink, its glyph in accent. */
+export const rowAction = style({ color: vars.textScripture })
+globalStyle(`${rowAction} svg`, { color: vars.accent })
+export const dangerItem = style({ color: vars.coral })
