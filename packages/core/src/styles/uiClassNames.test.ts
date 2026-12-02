@@ -96,50 +96,6 @@ const uiClasses = new Set(
 	),
 )
 
-function splitList(list: string) {
-	const parts = ['']
-	let depth = 0
-	for (const char of list) {
-		if (char === '(') depth++
-		else if (char === ')') depth--
-		if (char === ',' && depth === 0) parts.push('')
-		else parts[parts.length - 1] += char
-	}
-	return parts
-}
-
-function selectors(css: string) {
-	const found: string[] = []
-	const text = css.replace(/\/\*[\s\S]*?\*\//g, '')
-	const walk = (block: string) => {
-		let i = 0
-		while (i < block.length) {
-			const open = block.indexOf('{', i)
-			if (open < 0) break
-			const prelude = block
-				.slice(i, open)
-				.replace(/^[\s\S]*;/, '')
-				.trim()
-			const body = balanced(block, open, '{', '}')
-			if (prelude.startsWith('@')) {
-				if (!/^@(-webkit-)?keyframes\b/.test(prelude)) walk(body)
-			} else found.push(...splitList(prelude).map((s) => s.replace(/\s+/g, ' ').trim()))
-			i = open + body.length + 2
-		}
-	}
-	walk(text)
-	return found
-}
-
-function styleSelectors(code: string) {
-	return [...code.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)]
-		.flatMap(([, , body]) => splitList(body!))
-		.map((selector) => selector.replace(/\s+/g, ' ').trim())
-}
-
-const classesIn = (selector: string) =>
-	[...selector.matchAll(/\.([a-zA-Z][\w-]*)/g)].map(([, name]) => name!)
-
 describe('core and ui class names', () => {
 	it('finds the class names ui components emit', () => {
 		for (const name of [

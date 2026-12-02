@@ -89,3 +89,6 @@ export function install(study: PersistedStudy) {
 		},
 	}))
 }
+export async function refreshStudies() {
+	useStudySession.setState({ studies: unwrap(await window.margin.library.listStudies()) })
+}
