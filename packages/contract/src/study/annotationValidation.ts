@@ -1,15 +1,14 @@
+import { wordKey } from '../bible/refs'
 import type { PassageText } from '../bible/types'
 import type { Highlight, WordTarget } from './types'
 
-const key = (target: WordTarget) =>
-	`${target.verse.book}.${target.verse.chapter}.${target.verse.verse}:${target.token}`
 
 /** Word order of a snapshot, mapping each word key to its reading-order index. */
 export function snapshotIndex(text: PassageText) {
 	const index = new Map<string, number>()
 	for (const verse of text.verses)
 		for (const token of verse.tokens)
-			index.set(key({ verse: verse.ref, token: token.i }), index.size)
+			index.set(wordKey({ verse: verse.ref, token: token.i }), index.size)
 	return index
 }
 
@@ -19,7 +18,7 @@ export interface InvalidHighlight {
 }
 
 export const isValidWordTarget = (text: PassageText, target: WordTarget) =>
-	snapshotIndex(text).has(key(target))
+	snapshotIndex(text).has(wordKey(target))
 
 /**
  * SPEC §7.4: every highlight must resolve inside its owning snapshot, run in order,
@@ -31,8 +30,8 @@ export function validateHighlights(text: PassageText, highlights: readonly Highl
 	const invalid: InvalidHighlight[] = []
 	const taken: [number, number][] = []
 	for (const highlight of highlights) {
-		const start = index.get(key(highlight.start)),
-			end = index.get(key(highlight.end))
+		const start = index.get(wordKey(highlight.start)),
+			end = index.get(wordKey(highlight.end))
 		let reason: string | undefined
 		if (start === undefined || end === undefined) reason = 'Target word is absent from the snapshot'
 		else if (start > end) reason = 'Range is out of order'

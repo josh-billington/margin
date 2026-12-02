@@ -7,9 +7,9 @@ import { openBible } from '../../src/main/adapters/bible'
 import {
 	loadVersificationMap,
 	mapPassage,
-	verseKey,
 	verifyVersificationMap,
 } from '@margin/contract/bible/versification'
+import { verseKey } from '@margin/contract/bible/refs'
 import { loadEditionMaps, editionPairMap } from '@margin/contract/bible/editionMaps'
 import { chapterLastVerses } from '@margin/contract/bible/chapterVerses'
 import { tokensToText } from '@margin/contract/bible/tokenizer'

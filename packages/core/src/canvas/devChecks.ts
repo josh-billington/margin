@@ -19,6 +19,7 @@ import { normalizedWordCenter, targetFromElement } from './bindings/words'
 import { insertPassage } from './tools/commands'
 import { replaceRange } from './highlights/ranges'
 import { EMPTY_ABOVE_CAPS } from './bindings/terminals'
+import { verseKey } from '@margin/contract/bible/refs'
 
 const settle = () =>
 	new Promise<void>((resolve) =>
@@ -99,7 +100,7 @@ export async function runM0Checks(editor: Editor) {
 				binding = editor.getBinding(bindingId)
 			check(current?.type === 'passage' && binding, 'binding survives')
 			const word = root()?.querySelector(
-				`[data-verse-ref="${target.verse.book}.${target.verse.chapter}.${target.verse.verse}"][data-token-index="${target.token}"]`,
+				`[data-verse-ref="${verseKey(target.verse)}"][data-token-index="${target.token}"]`,
 			)
 			check(word, 'target DOM returned')
 			check(

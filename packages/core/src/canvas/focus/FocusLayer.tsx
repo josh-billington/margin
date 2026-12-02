@@ -1,7 +1,7 @@
 import { cx, Icon, IconButton } from '@margin/ui'
 import { useEffect, useId } from 'react'
 import { useEditor, useValue } from 'tldraw'
-import { verseKey } from '../highlights/ranges'
+import { verseKey } from '@margin/contract/bible/refs'
 import { platform, useCoarsePointer } from '../../lib/platform'
 import { exitFocusLevel, laidOutVerseBounds, stepVerse } from './actions'
 import { computeBrightSet } from './dimming'

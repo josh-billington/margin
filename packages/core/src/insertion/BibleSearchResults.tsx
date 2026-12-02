@@ -3,7 +3,6 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from '
 import type { KeyboardEvent, RefObject } from 'react'
 import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import type { Range } from '@tanstack/react-virtual'
-import { books } from '@margin/contract/bible/books'
 import type { BibleSearchHit } from '@margin/contract/bible/search'
 import type { BookId, TranslationId } from '@margin/contract/bible/types'
 import { formatRange, translationNames } from './labels'
@@ -19,6 +18,7 @@ import {
 	searchRows,
 	searchSection,
 } from './InsertPassageDialog.css'
+import { bookById } from '@margin/contract/bible/refs'
 
 function VerseSnippet({ text, matches }: BibleSearchHit) {
 	let offset = 0
@@ -80,12 +80,10 @@ function flatten(
 	return { rows, rowOfHit }
 }
 
-const bookNames = new Map(books.map(({ id, name }) => [id, name]))
-
 function Heading({ book, total }: { book: BookId; total: number }) {
 	return (
 		<>
-			{bookNames.get(book)}
+			{bookById(book)?.name}
 			<span>{total.toLocaleString()}</span>
 		</>
 	)

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import type { studyFileEnvelopeSchema, WordTarget } from './types'
-import { verseKey } from '../bible/versification'
+import type { studyFileEnvelopeSchema } from './types'
+import { wordKey } from '../bible/refs'
 import {
 	marginPageMetadataSchema,
 	passagePropsSchema,
@@ -97,7 +97,6 @@ export function validateDocument(document: z.infer<typeof studyFileEnvelopeSchem
 		if (parsed.type === 'margin-ink') inkShapePropsSchema.parse(parsed.props)
 		if (parsed.type === 'passage') {
 			const props = passagePropsSchema.parse(parsed.props)
-			const wordKey = ({ verse, token }: WordTarget) => `${verseKey(verse)}:${token}`
 			const index = new Map<string, number>()
 			let position = 0
 			for (const verse of props.text.verses)

@@ -7,6 +7,7 @@ import { getActiveEditor } from '../../../packages/core/src/app/editorStore'
 import { useUiStore } from '../../../packages/core/src/app/uiStore'
 import { insertPassage } from '../../../packages/core/src/canvas/tools/commands'
 import { createFileStore } from './files'
+import { tokensToText } from '@margin/contract/bible/tokenizer'
 
 const files = createFileStore({ directory: Directory.Library, root: 'MarginReview' })
 const commandSchema = z.object({
@@ -28,16 +29,7 @@ const commandSchema = z.object({
 const textOf = (text: PassageText) =>
 	text.verses.map((verse) => ({
 		ref: verse.ref,
-		text: verse.tokens
-			.map(
-				(token) =>
-					token.leading +
-					token.runs.map((run) => run.text).join('') +
-					token.trailing +
-					token.spaceAfter,
-			)
-			.join('')
-			.trim(),
+		text: tokensToText(verse.tokens).trim(),
 	}))
 
 async function passage({ reference }: { reference: string }) {

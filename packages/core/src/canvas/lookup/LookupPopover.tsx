@@ -26,7 +26,7 @@ import { BdbDefinition } from './BdbEntry'
 import { useBdb } from './useBdb'
 import type { TagRequest } from '../highlights/tagging'
 import type { PassageShape } from '../shapes/types'
-import { wordKey } from '../highlights/ranges'
+import { verseKey, wordKey } from '@margin/contract/bible/refs'
 import { lookupError } from '../../app/ErrorBoundary.css'
 import {
 	lookupActions,
@@ -52,8 +52,7 @@ function wordElement(editor: Editor, passageId: string, target: WordTarget) {
 	return [...editor.getContainer().querySelectorAll<HTMLElement>('[data-word]')].find(
 		(element) =>
 			element.dataset.passageId === passageId &&
-			element.dataset.verseRef ===
-				`${target.verse.book}.${target.verse.chapter}.${target.verse.verse}` &&
+			element.dataset.verseRef === verseKey(target.verse) &&
 			element.dataset.tokenIndex === String(target.token),
 	)
 }

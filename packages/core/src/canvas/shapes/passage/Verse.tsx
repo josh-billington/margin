@@ -5,7 +5,7 @@ import type { Highlight, Tag } from '@margin/contract/study/types'
 import { shownLeading } from '@margin/contract/bible/tokenizer'
 import { cx } from '@margin/ui'
 import { focusVerse } from '../../focus/actions'
-import { verseKey, wordKey } from '../../highlights/ranges'
+import { verseKey, wordKey } from '@margin/contract/bible/refs'
 import { removeHighlight } from '../../tags/tagOps'
 import type { PassageShape } from '../types'
 import {

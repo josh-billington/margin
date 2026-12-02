@@ -34,16 +34,12 @@ export function tokenize(input: string | readonly TextRun[]): Token[] {
 	return tokens
 }
 
+/** A word as written, with its punctuation but not the space after it. */
+export const tokenText = (token: Token) =>
+	token.leading + token.runs.map((run) => run.text).join('') + token.trailing
+
 export function tokensToText(tokens: readonly Token[]): string {
-	return tokens
-		.map(
-			(token) =>
-				token.leading +
-				token.runs.map((run) => run.text).join('') +
-				token.trailing +
-				token.spaceAfter,
-		)
-		.join('')
+	return tokens.map((token) => tokenText(token) + token.spaceAfter).join('')
 }
 
 /**

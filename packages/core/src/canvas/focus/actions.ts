@@ -1,7 +1,7 @@
 import { createShapeId } from 'tldraw'
 import type { Editor, TLShapeId } from 'tldraw'
 import type { VerseRef } from '@margin/contract/bible/types'
-import { verseKey } from '../highlights/ranges'
+import { verseKey } from '@margin/contract/bible/refs'
 import type { PassageShape } from '../shapes/types'
 import { estimateVerseBounds, planFocusCamera, prefersReducedMotion } from './camera'
 import { animateCamera, stopCamera } from './cameraMotion'

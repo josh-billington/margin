@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { books } from '@margin/contract/bible/books'
 import type {
 	BibleSearchCounts,
 	BibleSearchHit,
 	BibleSearchRequest,
 } from '@margin/contract/bible/search'
 import type { TranslationId } from '@margin/contract/bible/types'
+import { bookById } from '@margin/contract/bible/refs'
 
 export interface SearchList {
 	key: string
@@ -27,7 +27,7 @@ const SEARCH_FAILED = 'Search couldn’t load. Try again.'
 
 function readScope(value: SearchScope): BibleSearchRequest['scope'] {
 	if (value === 'old' || value === 'new') return { kind: 'testament', testament: value }
-	const book = books.find(({ id }) => id === value)
+	const book = bookById(value)
 	return book ? { kind: 'book', book: book.id } : { kind: 'all' }
 }
 

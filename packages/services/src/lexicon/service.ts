@@ -7,10 +7,9 @@ import { textEditionSchema, verseRefSchema } from '@margin/contract/bible/types'
 import type { TextEdition } from '@margin/contract/bible/types'
 import { decodeSpans, tokenFingerprint, LEXICON_STORAGE_VERSION } from './storage'
 import type { LookupRequest, LookupResult } from '@margin/contract/lexicon/types'
+import { sameVerse, verseKey } from '@margin/contract/bible/refs'
 
 const rowSchema = z.object({ data: z.string() })
-const sameRef = (a: LookupRequest['start']['verse'], b: LookupRequest['start']['verse']) =>
-	a.book === b.book && a.chapter === b.chapter && a.verse === b.verse
 export class LexiconService {
 	private constructor(
 		private readonly ports: { db: Database; edition: TextEdition; hash: Hasher; decoder: Codec },
@@ -64,14 +63,14 @@ export class LexiconService {
 			verse.tokens.map((token) => ({ verse: verse.ref, token: token.i })),
 		)
 		const index = (target: typeof start) =>
-			words.findIndex((word) => sameRef(word.verse, target.verse) && word.token === target.token)
+			words.findIndex((word) => sameVerse(word.verse, target.verse) && word.token === target.token)
 		const a = index(start),
 			b = index(end)
 		if (a < 0 || b < 0) throw new RangeError('Word is absent from the verse snapshot')
 		const selected = words.slice(Math.min(a, b), Math.max(a, b) + 1)
 		const spans: LookupResult['spans'] = []
 		const verses = text.verses.filter((verse) =>
-			selected.some((word) => sameRef(word.verse, verse.ref)),
+			selected.some((word) => sameVerse(word.verse, verse.ref)),
 		)
 		const rows = z
 			.array(
@@ -91,9 +90,9 @@ export class LexiconService {
 					[JSON.stringify(verses.map((verse) => verse.ref))],
 				),
 			)
-		const byRef = new Map(rows.map((row) => [`${row.book}:${row.chapter}:${row.verse}`, row]))
+		const byRef = new Map(rows.map((row) => [verseKey(row), row]))
 		for (const verse of verses) {
-			const recorded = byRef.get(`${verse.ref.book}:${verse.ref.chapter}:${verse.ref.verse}`)
+			const recorded = byRef.get(verseKey(verse.ref))
 			if (!recorded) return { status: 'snapshot-mismatch', spans: [] }
 			if (
 				JSON.stringify(text.edition) !== JSON.stringify(this.ports.edition) ||
@@ -104,7 +103,9 @@ export class LexiconService {
 				...decodeSpans(recorded.spans, verse.ref, verse.tokens, this.ports.decoder).filter((span) =>
 					selected.some(
 						(word) =>
-							sameRef(word.verse, span.ref) && word.token >= span.first && word.token <= span.last,
+							sameVerse(word.verse, span.ref) &&
+							word.token >= span.first &&
+							word.token <= span.last,
 					),
 				),
 			)
