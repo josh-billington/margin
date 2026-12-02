@@ -3,12 +3,11 @@ import type { ReactNode, Ref } from 'react'
 import { useDialogMotion } from '../motion/dialogMotion'
 import type { DialogMotion } from '../motion/dialogMotion'
 import { commandDialog, dialogActions, dialogOverlay, dialogPanel } from './Dialog.css'
-import { cx } from './cx'
 import { visuallyHidden } from './VisuallyHidden.css'
 
 const surfaces = {
-	panel: cx('dialog-panel', dialogPanel),
-	command: cx('command-dialog', commandDialog),
+	panel: dialogPanel,
+	command: commandDialog,
 } as const
 
 const classes = (...names: (string | false | undefined)[]) =>
@@ -58,7 +57,7 @@ export function Dialog({
 		<RadixDialog.Root open={open} onOpenChange={onOpenChange}>
 			<RadixDialog.Portal>
 				<RadixDialog.Overlay
-					className={cx('dialog-overlay', dialogOverlay)}
+					className={dialogOverlay}
 					data-testid="dialog-overlay"
 					data-motion={motion}
 				/>
@@ -71,20 +70,14 @@ export function Dialog({
 				>
 					<RadixDialog.Title
 						{...titleProps}
-						className={classes(
-							titleHidden && `visually-hidden ${visuallyHidden}`,
-							titleProps?.className,
-						)}
+						className={classes(titleHidden && visuallyHidden, titleProps?.className)}
 					>
 						{title}
 					</RadixDialog.Title>
 					{description !== undefined && (
 						<RadixDialog.Description
 							{...descriptionProps}
-							className={classes(
-								descriptionHidden && `visually-hidden ${visuallyHidden}`,
-								descriptionProps?.className,
-							)}
+							className={classes(descriptionHidden && visuallyHidden, descriptionProps?.className)}
 						>
 							{description}
 						</RadixDialog.Description>
@@ -98,7 +91,7 @@ export function Dialog({
 
 /** The row of buttons at the foot of a dialog, the default action last. */
 export function DialogActions({ children }: { children: ReactNode }) {
-	return <div className={cx('dialog-actions', dialogActions)}>{children}</div>
+	return <div className={dialogActions}>{children}</div>
 }
 
 /** Closes the dialog it sits in; wrap a Button with `asChild`. */

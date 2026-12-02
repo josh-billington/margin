@@ -98,19 +98,7 @@ const uiClasses = new Set(
 
 describe('core and ui class names', () => {
 	it('finds the class names ui components emit', () => {
-		for (const name of [
-			'button',
-			'button-primary',
-			'icon-button',
-			'field',
-			'segmented',
-			'check-row',
-			'dialog-panel',
-			'command-dialog',
-			'margin-popover',
-			'margin-menu',
-			'margin-menu-scroll',
-		])
+		for (const name of ['button', 'button-primary', 'icon-button'])
 			expect(uiClasses).toContain(name)
 		for (const name of ['plain', 'bare', 'icon', 'row-icon']) expect(uiClasses).not.toContain(name)
 	})

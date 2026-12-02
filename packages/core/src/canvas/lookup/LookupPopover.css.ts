@@ -215,7 +215,7 @@ export const lookupLoading = style({
 	justifyContent: 'center',
 	padding: `${vars.space5} 0`,
 })
-globalStyle(`${lookupHeadword} > .spinner`, {
+globalStyle(`${lookupHeadword} > ${uiClass.spinner}`, {
 	alignSelf: 'center',
 })
 export const lookupSenses = style({

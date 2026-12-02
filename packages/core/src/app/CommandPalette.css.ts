@@ -1,7 +1,7 @@
-import { globalStyle } from '@vanilla-extract/css'
-import { vars } from '../styles/theme.css'
+import { style } from '@vanilla-extract/css'
+import { vars } from '@margin/ui'
 
-globalStyle('.command-search', {
+export const commandSearch = style({
 	display: 'flex',
 	gap: vars.space4,
 	alignItems: 'center',

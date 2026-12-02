@@ -5,6 +5,7 @@ import { commandDialog, dialogActions, dialogOverlay, dialogPanel } from './comp
 import { menu, menuItem } from './components/Menu.css'
 import { popover } from './components/Popover.css'
 import { segmented } from './components/Segmented.css'
+import { spinner } from './components/Spinner.css'
 import { field } from './components/TextField.css'
 import { tooltip } from './components/Tooltip.css'
 
@@ -25,5 +26,6 @@ export const uiClass = {
 	menuItem,
 	popover,
 	segmented,
+	spinner,
 	tooltip,
 }

@@ -22,7 +22,7 @@ export function ColorChoices<C extends string>({
 }: ColorChoicesProps<C>) {
 	return (
 		<div
-			className={`color-choices ${colorChoices}`}
+			className={colorChoices}
 			{...(label !== undefined ? { role: 'group', 'aria-label': label } : {})}
 		>
 			{ink && (

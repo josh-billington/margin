@@ -2,6 +2,7 @@ import { globalStyle, style } from '@vanilla-extract/css'
 import { glassSurface } from '../styles/glass'
 import { fadeIn, fadeOut, popIn, popOut } from '../styles/keyframes.css'
 import { vars } from '../styles/theme.css'
+import { checkRow } from './CheckRow.css'
 
 const instant = "&[data-motion='instant']"
 
@@ -63,15 +64,7 @@ globalStyle(`${dialogPanel} h2`, {
 })
 globalStyle(`${dialogPanel} p`, { margin: 0, color: vars.textMuted })
 globalStyle(`${dialogPanel} label`, { display: 'grid', gap: vars.space3 })
-globalStyle(`${dialogPanel} label.check-row`, { display: 'flex' })
-globalStyle(`${dialogPanel} label.select-row`, {
-	display: 'flex',
-	alignItems: 'center',
-	justifyContent: 'space-between',
-	gap: vars.space5,
-})
-globalStyle('.select-row select', { flex: 'none', width: '168px' })
-globalStyle('.select-row small', { display: 'block', color: vars.textMuted, fontSize: vars.textXs })
+globalStyle(`${dialogPanel} ${checkRow}`, { display: 'flex' })
 
 export const dialogActions = style({
 	display: 'flex',

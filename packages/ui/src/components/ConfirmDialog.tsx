@@ -3,7 +3,6 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useDialogMotion } from '../motion/dialogMotion'
 import { Button } from './Button'
-import { cx } from './cx'
 import { dialogActions, dialogOverlay, dialogPanel } from './Dialog.css'
 
 export interface ConfirmDialogProps {
@@ -51,12 +50,12 @@ export function ConfirmDialog({
 		<AlertDialog.Root open={open} onOpenChange={changeOpen}>
 			{trigger !== undefined && <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>}
 			<AlertDialog.Portal>
-				<AlertDialog.Overlay className={cx('dialog-overlay', dialogOverlay)} data-motion={motion} />
-				<AlertDialog.Content className={cx('dialog-panel', dialogPanel)} data-motion={motion}>
+				<AlertDialog.Overlay className={dialogOverlay} data-motion={motion} />
+				<AlertDialog.Content className={dialogPanel} data-motion={motion}>
 					<AlertDialog.Title>{title}</AlertDialog.Title>
 					<AlertDialog.Description>{description}</AlertDialog.Description>
 					{children}
-					<div className={cx('dialog-actions', dialogActions)}>
+					<div className={dialogActions}>
 						<AlertDialog.Cancel asChild>
 							<Button>{cancelLabel}</Button>
 						</AlertDialog.Cancel>

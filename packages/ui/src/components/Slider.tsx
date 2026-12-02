@@ -28,13 +28,13 @@ export function Slider({
 }: SliderProps) {
 	const id = useId()
 	return (
-		<div className={`slider-field ${styles.field}`}>
-			<div className={`slider-label ${styles.label}`}>
+		<div className={styles.field}>
+			<div className={styles.label}>
 				<span id={id}>{label}</span>
 				<output aria-hidden="true">{format(value)}</output>
 			</div>
 			<RadixSlider.Root
-				className={`slider-root ${styles.root}`}
+				className={styles.root}
 				min={min}
 				max={max}
 				step={step}
@@ -43,11 +43,11 @@ export function Slider({
 				onValueChange={([next]) => next !== undefined && onChange(next)}
 				onValueCommit={([next]) => next !== undefined && onCommit?.(next)}
 			>
-				<RadixSlider.Track className={`slider-track ${styles.track}`}>
-					<RadixSlider.Range className={`slider-range ${styles.range}`} />
+				<RadixSlider.Track className={styles.track}>
+					<RadixSlider.Range className={styles.range} />
 				</RadixSlider.Track>
 				<RadixSlider.Thumb
-					className={`slider-thumb ${styles.thumb}`}
+					className={styles.thumb}
 					aria-labelledby={id}
 					aria-valuetext={format(value)}
 				/>
