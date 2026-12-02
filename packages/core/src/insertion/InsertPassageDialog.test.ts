@@ -1,133 +1,140 @@
-import type * as ReactModule from 'react'
-import { Button } from '@margin/ui'
+// @vitest-environment happy-dom
+import { act, createElement } from 'react'
+import { createRoot } from 'react-dom/client'
 import { toast } from '@margin/ui/toast'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { ReactElement } from 'react'
 import type { Editor } from 'tldraw'
 import type { BibleSearchHit } from '@margin/contract/bible/search'
 import { InsertPassageDialog } from './InsertPassageDialog'
-import type { useBibleSearch } from './useBibleSearch'
 import { insertPassages } from '../canvas/tools/commands'
 
-const hooks = vi.hoisted(() => ({
-	cleanups: [] as (() => void)[],
-	selected: new Set([0]),
-	setState: vi.fn(),
-	search: vi.fn<() => ReturnType<typeof useBibleSearch>>(() => ({
-		key: '',
-		state: { kind: 'idle' },
-		loadMore: vi.fn(),
-	})),
-}))
-vi.mock('react', async (original) => ({
-	...(await original<typeof ReactModule>()),
-	useState: (initial: unknown) => [
-		initial instanceof Set ? hooks.selected : initial,
-		hooks.setState,
-	],
-	useRef: (initial: unknown) => ({ current: initial }),
-	useEffect: (effect: () => void | (() => void)) => {
-		const cleanup = effect()
-		if (cleanup) hooks.cleanups.push(cleanup)
-	},
-}))
 vi.mock('@margin/ui/toast', () => ({ toast: { error: vi.fn() } }))
-vi.mock('./usePreview', () => ({
-	usePreview: () => ({
-		status: 'resolved',
-		preview: { translation: 'kjv', ranges: [], label: 'Amos 1:3' },
-	}),
-}))
-vi.mock('./useBibleSearch', () => ({ useBibleSearch: hooks.search }))
 vi.mock('../canvas/tools/commands', () => ({ insertPassages: vi.fn() }))
-type NodeProps = {
-	children?: unknown
-	onClick: () => void
-	onSubmit: (event: { preventDefault: () => void }) => void
+
+const amos = { book: 'AMO', chapter: 1, verse: 3 } as const
+const resolved = {
+	kind: 'resolved',
+	edition: { translationId: 'kjv' },
+	ranges: [{ start: amos, end: amos }],
+	label: 'Amos 1:3',
+	translation: 'kjv',
+	numberingSystem: 'kjv',
+	notice: null,
 }
-function nodes(node: unknown): ReactElement<NodeProps>[] {
-	if (!node || typeof node !== 'object' || !('props' in node)) return []
-	const element = node as ReactElement<NodeProps>
-	return [element, ...[element.props.children].flat(Infinity).flatMap(nodes)]
-}
+const hit = (verse: number): BibleSearchHit => ({
+	ref: { book: 'GEN', chapter: 1, verse },
+	translationId: 'kjv',
+	text: 'the',
+	matches: [],
+})
 function deferred<T>() {
 	let resolve!: (value: T) => void
-	const promise = new Promise<T>((done) => {
-		resolve = done
-	})
+	const promise = new Promise<T>((done) => (resolve = done))
 	return { promise, resolve }
 }
-async function settle() {
-	for (let i = 0; i < 10; i++) await Promise.resolve()
-}
+
+let container: HTMLDivElement
+let root: ReturnType<typeof createRoot>
 beforeEach(() => {
+	vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+	vi.useFakeTimers()
 	vi.clearAllMocks()
-	hooks.cleanups = []
-	hooks.selected = new Set([0])
+	container = document.createElement('div')
+	document.body.append(container)
+	root = createRoot(container)
 })
-afterEach(() => {
-	for (const cleanup of hooks.cleanups) cleanup()
+afterEach(async () => {
+	await act(() => root.unmount())
+	container.remove()
+	vi.useRealTimers()
 	vi.unstubAllGlobals()
 })
-function render({ query = 'Amos 1:3', existing = 0, limit = 4000 } = {}) {
-	const close = vi.fn()
-	const tree = InsertPassageDialog({
-		open: true,
-		onOpenChange: close,
-		initialQuery: query,
-		editor: {
-			options: { maxShapesPerPage: limit },
-			getCurrentPageShapeIds: () => ({ size: existing }),
-		} as Editor,
-		translation: 'kjv',
-		onTranslationChange: vi.fn(),
-	})
-	const form = nodes(tree).find((node) => node.type === 'form')!
-	return { tree, close, submit: () => form.props.onSubmit({ preventDefault: vi.fn() }) }
-}
 
-function searchResults(verses: number[]) {
-	const hits: BibleSearchHit[] = verses.map((verse) => ({
-		ref: { book: 'GEN', chapter: 1, verse },
-		translationId: 'kjv',
-		text: 'the',
-		matches: [],
-	}))
-	hooks.selected = new Set(hits.map((_, index) => index))
-	hooks.search.mockReturnValueOnce({
-		key: 'the',
-		state: {
-			kind: 'ready',
-			list: {
-				key: 'the',
-				hits,
-				counts: { total: hits.length, books: [] },
-				next: null,
-				more: 'idle',
-			},
+/** Lets the preview and search debounces fire and their requests settle. */
+const settle = () => act(() => vi.advanceTimersByTimeAsync(300))
+
+async function render({
+	query = 'Amos 1:3',
+	hits = [] as BibleSearchHit[],
+	getPassage = vi.fn(),
+	existing = 0,
+	limit = 4000,
+} = {}) {
+	vi.stubGlobal('margin', {
+		bible: {
+			resolveReference: async () => ({ ok: true, data: resolved }),
+			mapPassage: async () => ({ ok: true, data: { kind: 'mapped', ranges: resolved.ranges } }),
+			search: async () => ({
+				ok: true,
+				data: { hits, counts: { total: hits.length, books: [] }, next: null },
+			}),
+			getPassage,
 		},
-		loadMore: vi.fn(),
+	})
+	const close = vi.fn()
+	await act(() =>
+		root.render(
+			createElement(InsertPassageDialog, {
+				open: true,
+				onOpenChange: close,
+				initialQuery: query,
+				editor: {
+					options: { maxShapesPerPage: limit },
+					getCurrentPageShapeIds: () => ({ size: existing }),
+				} as unknown as Editor,
+				translation: 'kjv',
+				onTranslationChange: vi.fn(),
+			}),
+		),
+	)
+	await settle()
+	const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!
+	const add = dialog.querySelector<HTMLButtonElement>('[data-testid="add-passage"]')!
+	return {
+		dialog,
+		add,
+		close,
+		submit: () => act(async () => add.click()),
+		button: (name: string) =>
+			[...dialog.querySelectorAll('button')].find((button) => button.textContent === name)!,
+	}
+}
+
+/** Selects every result, as Shift+End from the first does. */
+async function selectAll(dialog: HTMLElement) {
+	const list = dialog.querySelector<HTMLElement>('[role="listbox"]')!
+	await act(async () => {
+		list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', shiftKey: true, bubbles: true }))
 	})
 }
 
-it('rejects more runs than the canvas can hold without fetching or closing', () => {
-	searchResults([1, 2, 4])
+it('rejects more runs than the canvas can hold without fetching or closing', async () => {
 	const getPassage = vi.fn()
-	vi.stubGlobal('window', { margin: { bible: { getPassage } } })
-	const { submit, close } = render({ query: 'the', existing: 3999 })
-	submit()
+	const { dialog, add, submit, close } = await render({
+		query: 'the',
+		hits: [1, 2, 4].map(hit),
+		getPassage,
+		existing: 3999,
+	})
+	await selectAll(dialog)
+	expect(add.textContent).toBe('Add 3 verses')
+	await submit()
 	expect(getPassage).not.toHaveBeenCalled()
 	expect(close).not.toHaveBeenCalled()
-	expect(hooks.setState).toHaveBeenCalledWith(expect.stringContaining('Select fewer verses'))
+	expect(dialog.textContent).toContain('These verses won’t fit on this canvas. Select fewer verses')
 })
 
 it('fits consecutive verses together and fetches only eight blocks at a time', async () => {
-	searchResults([1, 2, 4, 6, 8, 10, 12, 14, 16, 18])
 	const firstBatch = deferred<{ ok: true; data: string }>()
 	const getPassage = vi.fn(() => firstBatch.promise)
-	vi.stubGlobal('window', { margin: { bible: { getPassage } } })
-	const { submit, close } = render({ query: 'the', existing: 3991 })
-	submit()
+	const { dialog, submit, close } = await render({
+		query: 'the',
+		hits: [1, 2, 4, 6, 8, 10, 12, 14, 16, 18].map(hit),
+		getPassage,
+		existing: 3991,
+	})
+	await selectAll(dialog)
+	await submit()
 	expect(getPassage).toHaveBeenCalledTimes(8)
 	expect(getPassage).toHaveBeenNthCalledWith(1, {
 		translationId: 'kjv',
@@ -135,40 +142,43 @@ it('fits consecutive verses together and fetches only eight blocks at a time', a
 			{ start: { book: 'GEN', chapter: 1, verse: 1 }, end: { book: 'GEN', chapter: 1, verse: 2 } },
 		],
 	})
-	firstBatch.resolve({ ok: true, data: 'passage' })
-	await settle()
+	await act(async () => firstBatch.resolve({ ok: true, data: 'passage' }))
 	expect(getPassage).toHaveBeenCalledTimes(9)
 	expect(insertPassages).toHaveBeenCalledWith(expect.anything(), Array(9).fill('passage'))
 	expect(close).toHaveBeenCalledWith(false)
 })
-it.each(['Cancel', 'dismiss', 'unmount'])('discards pending insertion after %s', async (action) => {
-	const response = deferred<unknown>()
-	vi.stubGlobal('window', { margin: { bible: { getPassage: () => response.promise } } })
-	const { tree, close, submit } = render()
-	submit()
-	if (action === 'Cancel')
-		nodes(tree)
-			.find((node) => node.type === Button && node.props.children === 'Cancel')!
-			.props.onClick()
-	else if (action === 'dismiss') tree.props.onOpenChange(false)
-	else for (const cleanup of hooks.cleanups) cleanup()
-	response.resolve({ ok: true, data: 'delayed passage' })
-	await settle()
-	expect(insertPassages).not.toHaveBeenCalled()
-	expect(close).toHaveBeenCalledTimes(action === 'unmount' ? 0 : 1)
-})
+
+it.each(['Cancel', 'Escape', 'unmount'])(
+	'discards a pending insertion after %s',
+	async (action) => {
+		const response = deferred<unknown>()
+		const { dialog, submit, close, button } = await render({
+			getPassage: vi.fn(() => response.promise),
+		})
+		await submit()
+		if (action === 'Cancel') await act(async () => button('Cancel').click())
+		else if (action === 'Escape')
+			await act(async () => {
+				dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+			})
+		else await act(() => root.unmount())
+		await act(async () => response.resolve({ ok: true, data: 'delayed passage' }))
+		expect(insertPassages).not.toHaveBeenCalled()
+		expect(close).toHaveBeenCalledTimes(action === 'unmount' ? 0 : 1)
+		if (action === 'unmount') root = createRoot(container)
+	},
+)
 
 it('reports a rejected insertion request and allows another attempt', async () => {
 	const getPassage = vi
 		.fn()
 		.mockRejectedValueOnce(new Error('Transport failure'))
 		.mockResolvedValueOnce({ ok: true, data: 'passage' })
-	vi.stubGlobal('window', { margin: { bible: { getPassage } } })
-	const { submit } = render()
-	submit()
-	await settle()
+	const { add, submit } = await render({ getPassage })
+	expect(add.textContent).toBe('Add verse')
+	await submit()
 	expect(toast.error).toHaveBeenCalledWith('Margin couldn’t load the verses. Try again.')
-	submit()
-	await settle()
+	expect(add.disabled).toBe(false)
+	await submit()
 	expect(insertPassages).toHaveBeenCalledTimes(1)
 })
