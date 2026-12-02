@@ -27,6 +27,7 @@ import { tagName } from '../../app/TagsSection.css'
 import { titleBar as titleBarClass } from '../../app/TitleBar.css'
 import { canvasToolbar } from '../../app/Toolbar.css'
 import { colorPopover } from '../popoverContent.css'
+import { uiClass } from '@margin/ui/classes'
 
 export function pageTags(editor: Editor) {
 	const result = marginPageMetadataSchema.safeParse(editor.getCurrentPage().meta)
@@ -47,7 +48,9 @@ function chromePadding() {
 function stepRows(event: KeyboardEvent<HTMLDivElement>) {
 	const down = event.key === 'ArrowDown'
 	if ((!down && event.key !== 'ArrowUp') || event.target instanceof HTMLInputElement) return
-	const rows = [...event.currentTarget.querySelectorAll<HTMLElement>('.popover-row')]
+	const rows = [
+		...event.currentTarget.querySelectorAll<HTMLElement>(`.${uiClass.button('popover-row')}`),
+	]
 	if (!rows.length) return
 	event.preventDefault()
 	const at = rows.findIndex((row) => row === document.activeElement)
