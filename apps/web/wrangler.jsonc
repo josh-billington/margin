@@ -1,9 +1,25 @@
-// Local only for now: run with `pnpm dev:worker` (wrangler dev). Nothing here is deployed.
+// The web prototype as one Worker: the built app as static assets, plus the room API and sync
+// WebSocket (worker/worker.ts). Deployed by hand from this folder, no CI: `pnpm run deploy` (not
+// `pnpm deploy`, which is pnpm's own command) builds, refusing to without the corpora or the tldraw
+// licence key (VITE_TLDRAW_WEB_LICENSE_KEY in apps/web/.env.local; see vite.config.ts), and runs
+// `wrangler deploy` to margin-web.<account>.workers.dev.
+// Locally: `pnpm dev` (Vite) with `pnpm dev:worker` for the API; or `pnpm build` and then
+// `wrangler dev --port <port>` to run the production build as it is deployed.
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "margin-web",
 	"main": "worker/worker.ts",
 	"compatibility_date": "2026-11-01",
+	"workers_dev": true,
+	"preview_urls": false,
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		// Client routes such as /room/<id> get index.html.
+		"not_found_handling": "single-page-application",
+		// The API and the brotli corpora go through the Worker; everything else is a plain asset.
+		"run_worker_first": ["/api/*", "/corpus/*"],
+	},
 	"alias": {
 		// Core's shape validators import `T` and a migration helper from `tldraw`; in the Worker
 		// they come from tldraw's schema packages instead (see worker/tldraw-shim.ts).
@@ -11,9 +27,15 @@
 		"@shared": "../../packages/contract/src",
 	},
 	"durable_objects": {
-		"bindings": [{ "name": "ROOMS", "class_name": "LiveRoom" }],
+		"bindings": [
+			{ "name": "ROOMS", "class_name": "LiveRoom" },
+			{ "name": "CREATE_LIMITS", "class_name": "CreateLimit" },
+		],
 	},
-	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["LiveRoom"] }],
+	"migrations": [
+		{ "tag": "v1", "new_sqlite_classes": ["LiveRoom"] },
+		{ "tag": "v2", "new_sqlite_classes": ["CreateLimit"] },
+	],
 	"observability": { "enabled": false },
 	"send_metrics": false,
 }

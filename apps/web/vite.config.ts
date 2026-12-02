@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createReadStream, createWriteStream, existsSync } from 'node:fs'
-import { mkdir, readFile, rename, stat } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 import { constants, createBrotliCompress } from 'node:zlib'
@@ -32,11 +32,16 @@ function corpusPath(corpus: (typeof corpora)[number]) {
 }
 
 /**
- * Serves each corpus brotli-encoded under a content-hashed name, as the design has the deployed app
- * do: /corpus/manifest.json names the files, the client fetches and keeps them. The response carries
+ * Serves each corpus brotli-encoded under a content-hashed name, as the deployed app does:
+ * /corpus/manifest.json names the files, the client fetches and keeps them. The response carries
  * `Content-Encoding: br`, so the browser decodes it while downloading. Brotli at quality 11 with a
  * 16 MB window makes the Bible 42% smaller than gzip -9. The encoded copies are cached in
  * node_modules/.cache and rebuilt when the source changes; the Bible takes about a minute.
+ *
+ * `vite build` writes the same files into dist/corpus as `<name>.sqlite.br` with the manifest. On
+ * Cloudflare the Worker serves them (worker/worker.ts, `serveCorpus`): static assets alone would send
+ * the brotli bytes without `Content-Encoding`. Without the corpora the build leaves them out with a
+ * warning, so CI can still build; `pnpm run deploy` sets MARGIN_WEB_DEPLOY to refuse that.
  */
 function corpusPlugin(): Plugin {
 	const cache = resolve(app, 'node_modules/.cache/margin-corpus')
@@ -76,6 +81,15 @@ function corpusPlugin(): Plugin {
 		)
 		return Object.fromEntries(entries)
 	}
+	const manifestJson = (manifest: Awaited<typeof prepared>) =>
+		JSON.stringify(
+			Object.fromEntries(
+				Object.entries(manifest).map(([corpus, { url, bytes, encodedBytes }]) => [
+					corpus,
+					{ url, bytes, encodedBytes },
+				]),
+			),
+		)
 	const handler: Connect.NextHandleFunction = async (request, response, next) => {
 		if (!request.url?.startsWith('/corpus/')) return next()
 		try {
@@ -83,16 +97,7 @@ function corpusPlugin(): Plugin {
 			if (request.url === '/corpus/manifest.json') {
 				response.setHeader('Content-Type', 'application/json')
 				response.setHeader('Cache-Control', 'no-cache')
-				response.end(
-					JSON.stringify(
-						Object.fromEntries(
-							Object.entries(manifest).map(([corpus, { url, bytes, encodedBytes }]) => [
-								corpus,
-								{ url, bytes, encodedBytes },
-							]),
-						),
-					),
-				)
+				response.end(manifestJson(manifest))
 				return
 			}
 			const entry = Object.values(manifest).find(({ url }) => url === request.url)
@@ -106,8 +111,27 @@ function corpusPlugin(): Plugin {
 			next(error)
 		}
 	}
+	let outDir = ''
 	return {
 		name: 'margin-corpus',
+		configResolved(config) {
+			outDir = config.build.outDir
+		},
+		async writeBundle() {
+			try {
+				for (const corpus of corpora) corpusPath(corpus)
+			} catch (error) {
+				if (process.env.MARGIN_WEB_DEPLOY) throw error
+				this.warn(`${(error as Error).message} Building without corpora.`)
+				return
+			}
+			const manifest = await (prepared ??= prepare())
+			const target = resolve(outDir, 'corpus')
+			await mkdir(target, { recursive: true })
+			for (const { file, url } of Object.values(manifest))
+				await copyFile(file, resolve(outDir, `${url.slice(1)}.br`))
+			await writeFile(resolve(target, 'manifest.json'), manifestJson(manifest))
+		},
 		configureServer(server) {
 			prepared ??= prepare()
 			server.middlewares.use(handler)
@@ -121,7 +145,11 @@ function corpusPlugin(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-	const env = loadEnv(mode, workspace, 'VITE_')
+	// The web licence key goes in apps/web/.env.local (gitignored); the workspace .env still works.
+	const env = { ...loadEnv(mode, workspace, 'VITE_'), ...loadEnv(mode, app, 'VITE_') }
+	// Served over https from a real host, tldraw without a key hides the canvas after 5 seconds.
+	if (process.env.MARGIN_WEB_DEPLOY && !env.VITE_TLDRAW_WEB_LICENSE_KEY)
+		throw new Error('Set VITE_TLDRAW_WEB_LICENSE_KEY in apps/web/.env.local before deploying.')
 	return {
 		root: app,
 		envDir: workspace,

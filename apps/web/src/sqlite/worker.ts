@@ -83,18 +83,24 @@ async function openInMemory({
 	url: string
 }): Promise<{ db: SqliteDb; downloaded: boolean }> {
 	const cache = await caches.open(CACHE)
-	let cached = await cache.match(url)
+	const cached = await cache.match(url)
 	let downloaded = false
-	if (!cached) {
-		await cache.put(url, new Response(await download(url)))
-		cached = await cache.match(url)
+	let bytes: Uint8Array<ArrayBuffer>
+	if (cached) bytes = new Uint8Array(await cached.arrayBuffer())
+	else {
+		bytes = new Uint8Array(await new Response(await download(url)).arrayBuffer())
 		downloaded = true
-		// Old corpus versions are other URLs in the same cache.
-		for (const request of await cache.keys())
-			if (!request.url.endsWith(url) && sameCorpus(request.url, url)) await cache.delete(request)
+		// Keeping a copy is best effort: the bytes in hand open either way. (Playwright's WebKit
+		// loses Cache Storage across a reload; a private window may refuse it.)
+		try {
+			await cache.put(url, new Response(bytes))
+			// Old corpus versions are other URLs in the same cache.
+			for (const request of await cache.keys())
+				if (!request.url.endsWith(url) && sameCorpus(request.url, url)) await cache.delete(request)
+		} catch (error) {
+			console.warn('[margin-web] corpus not cached', error)
+		}
 	}
-	if (!cached) throw new Error('Corpus cache write failed')
-	const bytes = new Uint8Array(await cached.arrayBuffer())
 	const db = new sqlite.oo1.DB(':memory:', 'c')
 	const pointer = sqlite.wasm.allocFromTypedArray(bytes)
 	const result = sqlite.capi.sqlite3_deserialize(
