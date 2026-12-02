@@ -10,6 +10,7 @@ import { join } from '../path'
 import { acquireLibraryLock, type LibraryLock, type LibraryLockOwner } from './lock'
 import { UserFacingError, userMessage } from '@margin/contract/errors'
 import { fingerprint } from '@margin/contract/study/fingerprint'
+import { STUDIES_FOLDER, studyFileName, studyIdOf } from '@margin/contract/library'
 
 import type { LibraryEvent } from '@margin/contract/ipc/contract'
 export type { LibraryEvent } from '@margin/contract/ipc/contract'
@@ -55,7 +56,7 @@ export class Library {
 		return this.ports.path
 	}
 	private studyPath(id: string) {
-		return join('studies', `${id}.study.json`)
+		return join(STUDIES_FOLDER, studyFileName(id))
 	}
 	private hash(content: string) {
 		return this.ports.hasher.sha256Hex(content)
@@ -72,7 +73,7 @@ export class Library {
 	}
 
 	async initialize(watching = true) {
-		await this.ports.files.makeDir('studies')
+		await this.ports.files.makeDir(STUDIES_FOLDER)
 		const lock = await acquireLibraryLock({
 			files: this.ports.files,
 			host: this.ports.host,
@@ -98,9 +99,9 @@ export class Library {
 	private watcherClosed = false
 	private startWatcher(retry = true) {
 		this.watcher = this.ports.watch.watch({
-			dir: 'studies',
+			dir: STUDIES_FOLDER,
 			onChange: (name) => {
-				const id = name.match(/^([0-9A-HJKMNP-TV-Z]{26})\.study\.json$/)?.[1]
+				const id = studyIdOf(name)?.match(/^[0-9A-HJKMNP-TV-Z]{26}$/)?.[0]
 				if (id)
 					void this.externalChange(id).catch((error) =>
 						this.onEvent({
@@ -162,11 +163,11 @@ export class Library {
 	}
 	async list() {
 		const index = new Map<string, { hash: string; entry: IndexEntry }>()
-		for (const filename of await this.ports.files.list('studies')) {
-			if (!filename.endsWith('.study.json')) continue
+		for (const filename of await this.ports.files.list(STUDIES_FOLDER)) {
+			const id = studyIdOf(filename)
+			if (id === undefined) continue
 			try {
-				const id = filename.replace('.study.json', '')
-				const content = await this.ports.files.read(join('studies', filename))
+				const content = await this.ports.files.read(join(STUDIES_FOLDER, filename))
 				const hash = this.hash(content)
 				const cached = this.index.get(filename)
 				if (cached?.hash === hash) {
@@ -174,7 +175,7 @@ export class Library {
 					continue
 				}
 				const { study } = this.parse(id, content, hash)
-				if (filename !== `${study.id}.study.json`)
+				if (filename !== studyFileName(study.id))
 					throw new UserFacingError(
 						'Margin couldn’t open this study because its filename has changed. Restore its original filename and try again.',
 					)
@@ -182,7 +183,7 @@ export class Library {
 			} catch (error) {
 				this.onEvent({
 					kind: 'error',
-					studyId: filename.replace('.study.json', ''),
+					studyId: id,
 					message: userMessage(
 						error,
 						'Margin couldn’t read this study file. Restore a backup or open another study.',
@@ -335,7 +336,7 @@ export class Library {
 	/** Updates the index from a study this library just wrote, without rescanning the folder. */
 	private async indexSaved(study: PersistedStudy) {
 		const hash = this.known.get(study.id)?.hash
-		if (hash) this.index.set(`${study.id}.study.json`, { hash, entry: indexEntry(study) })
+		if (hash) this.index.set(studyFileName(study.id), { hash, entry: indexEntry(study) })
 		await this.updateIndex(() => this.writeIndex())
 	}
 	private async updateIndex(action: () => Promise<unknown>) {

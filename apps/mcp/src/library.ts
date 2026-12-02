@@ -5,12 +5,18 @@ import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { UnsupportedStudyVersion } from '@margin/contract/study/migrations'
 import { ulidSchema } from '@margin/contract/study/types'
-import { z } from 'zod'
+import {
+	APP_NAME,
+	DEFAULT_LIBRARY_FOLDER,
+	PREFS_FILE,
+	settingsSchema,
+	studyFileName,
+	studyIdOf,
+} from '@margin/contract/library'
 import { parseStudy } from './study'
 import type { Study } from './study'
 
-const studySuffix = '.study.json'
-const preferences = z.object({ libraryPath: z.string().trim().min(1).optional() })
+const preferences = settingsSchema.pick({ libraryPath: true })
 
 export async function resolveLibraryPath({
 	args,
@@ -29,15 +35,15 @@ export async function resolveLibraryPath({
 	if (preferred) return absolutePath({ path: preferred, home })
 	try {
 		const contents = await readFile(
-			join(home, 'Library', 'Application Support', 'Margin', 'prefs.json'),
+			join(home, 'Library', 'Application Support', APP_NAME, PREFS_FILE),
 			'utf8',
 		)
-		const { libraryPath } = preferences.parse(JSON.parse(contents))
+		const libraryPath = preferences.parse(JSON.parse(contents)).libraryPath?.trim()
 		if (libraryPath) return absolutePath({ path: libraryPath, home })
 	} catch {
-		return join(home, 'Documents', 'Margin')
+		return join(home, 'Documents', DEFAULT_LIBRARY_FOLDER)
 	}
-	return join(home, 'Documents', 'Margin')
+	return join(home, 'Documents', DEFAULT_LIBRARY_FOLDER)
 }
 
 function absolutePath({ path, home }: { path: string; home: string }) {
@@ -95,7 +101,7 @@ export function openLibrary(path: string) {
 			throw new LibraryError('Invalid study ID. Use list_studies to find study IDs.')
 		try {
 			await directory.verify()
-			const file = join(directory.path, `${id}${studySuffix}`)
+			const file = join(directory.path, studyFileName(id))
 			const identity = await lstat(file)
 			if (!identity.isFile()) throw new Error('Not a regular file')
 			const handle = await open(
@@ -146,8 +152,8 @@ export function openLibrary(path: string) {
 		const studies: Study[] = []
 		const warnings: { id: string; message: string }[] = []
 		for (const entry of entries) {
-			if (!entry.isFile() || !entry.name.endsWith(studySuffix)) continue
-			const id = entry.name.slice(0, -studySuffix.length)
+			const id = studyIdOf(entry.name)
+			if (!entry.isFile() || id === undefined) continue
 			if (!ulidSchema.safeParse(id).success) continue
 			try {
 				studies.push(await readStudyFrom(id, directory))

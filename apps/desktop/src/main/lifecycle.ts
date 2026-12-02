@@ -9,6 +9,7 @@ import { refreshGlassTint } from './window/glass'
 import { initializeLogging, logEvent, logFailure } from './logger'
 import { WEBSITE } from './help'
 import type { Preferences } from '@margin/contract/ipc/contract'
+import { APP_NAME } from '@margin/contract/library'
 
 let mainWindow: BrowserWindow | null = null
 const getWindow = () => mainWindow
@@ -31,7 +32,7 @@ function showWindow() {
 }
 
 export function runApp() {
-	app.setName('Margin')
+	app.setName(APP_NAME)
 	if (process.env.MARGIN_USER_DATA_DIR) app.setPath('userData', process.env.MARGIN_USER_DATA_DIR)
 	if (process.env.MARGIN_USER_DATA_DIR)
 		app.setAppLogsPath(join(process.env.MARGIN_USER_DATA_DIR, 'logs'))

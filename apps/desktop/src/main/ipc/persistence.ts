@@ -11,6 +11,7 @@ import { host, clock, diagnostics } from '../adapters/host'
 import { createHostUi, installCloseEvents } from '../adapters/ui'
 import { registerServiceHandlers } from './boundary'
 import { logFailure } from '../logger'
+import { DEFAULT_LIBRARY_FOLDER } from '@margin/contract/library'
 
 export { describeFolder } from '../adapters/ui'
 export const errorMessage = (error: unknown, fallback?: string) =>
@@ -44,7 +45,8 @@ export async function registerPersistence(
 		ui: createHostUi({ getWindow, onPreferencesChange }),
 		configuration: {
 			defaultLibraryPath:
-				process.env.MARGIN_DEFAULT_LIBRARY_DIR ?? join(app.getPath('documents'), 'Margin'),
+				process.env.MARGIN_DEFAULT_LIBRARY_DIR ??
+				join(app.getPath('documents'), DEFAULT_LIBRARY_FOLDER),
 			libraryPathOverride: process.env.MARGIN_LIBRARY_DIR,
 			setupComplete: process.env.MARGIN_LIBRARY_DIR !== undefined,
 		},

@@ -1,31 +1,20 @@
 import { z } from 'zod'
-import { cameraSchema, preferencesSchema } from '@margin/contract/ipc/contract'
+import { PREFS_FILE, settingsSchema } from '@margin/contract/library'
 import type { FileStore, Clock } from '../ports'
 import { FileError } from '../ports'
 
-const settingsSchema = z.object({
-	libraryPath: z.string().optional(),
-	setup: z.enum(['pending', 'done']).default('done'),
-	preferences: preferencesSchema.default({
-		defaultTranslation: 'kjv',
-		oldTestamentTranslation: 'kjv',
-		defaultNoteFont: 'handwritten',
-		displayNotesInPlainFont: false,
-	}),
-	cameras: z.record(z.string(), cameraSchema).default({}),
-})
 export class AppDataStore {
 	private data = settingsSchema.parse({})
 	private queue = Promise.resolve()
 	constructor(private readonly ports: { files: FileStore; clock: Clock; setupComplete: boolean }) {}
 	async open() {
 		try {
-			this.data = settingsSchema.parse(JSON.parse(await this.ports.files.read('prefs.json')))
+			this.data = settingsSchema.parse(JSON.parse(await this.ports.files.read(PREFS_FILE)))
 		} catch (error) {
 			if (error instanceof SyntaxError || error instanceof z.ZodError) {
 				await this.ports.files.move({
-					from: 'prefs.json',
-					to: `prefs.json.bad-${this.ports.clock.now()}`,
+					from: PREFS_FILE,
+					to: `${PREFS_FILE}.bad-${this.ports.clock.now()}`,
 				})
 			} else if (!(error instanceof FileError && error.kind === 'missing')) {
 				throw error
@@ -58,7 +47,7 @@ export class AppDataStore {
 			.then(async () => {
 				const data = structuredClone(this.data)
 				change(data)
-				await this.ports.files.writeAtomic({ path: 'prefs.json', content: JSON.stringify(data) })
+				await this.ports.files.writeAtomic({ path: PREFS_FILE, content: JSON.stringify(data) })
 				this.data = data
 			})
 		this.queue = next

@@ -3,7 +3,7 @@ import { constants } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { UserFacingError } from '@margin/contract/errors'
 import { watch } from 'chokidar'
-import { FileError } from '@margin/services/ports'
+import { FileError, fileErrorKind } from '@margin/services/ports'
 import type { FileStore, FileWatch } from '@margin/services/ports'
 import { atomicWrite } from './atomic'
 
@@ -22,23 +22,7 @@ async function writeExclusive(path: string, content: string) {
 
 export function fileError(error: unknown, path: string): unknown {
 	if (!(error instanceof Error) || !('code' in error)) return error
-	const kind = (() => {
-		switch (error.code) {
-			case 'ENOENT':
-				return 'missing'
-			case 'EEXIST':
-				return 'exists'
-			case 'EACCES':
-			case 'EPERM':
-				return 'denied'
-			case 'EROFS':
-				return 'readOnly'
-			case 'ENOSPC':
-				return 'full'
-			default:
-				return null
-		}
-	})()
+	const kind = typeof error.code === 'string' ? fileErrorKind(error.code) : null
 	return kind
 		? Object.assign(new FileError(kind, path, { cause: error }), { code: error.code })
 		: error

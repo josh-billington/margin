@@ -3,6 +3,7 @@ import { Library as SharedLibrary } from '@margin/services/library/library'
 import { createFileStore, createFileWatch } from './files'
 import { host, clock, diagnostics, hasher } from './host'
 import { atomicWrite } from './atomic'
+import { STUDIES_FOLDER, studyFileName } from '@margin/contract/library'
 export type { LibraryEvent } from '@margin/services/library/library'
 
 export class Library extends SharedLibrary {
@@ -19,6 +20,6 @@ export class Library extends SharedLibrary {
 		})
 	}
 	file(id: string) {
-		return join(this.path, 'studies', `${id}.study.json`)
+		return join(this.path, STUDIES_FOLDER, studyFileName(id))
 	}
 }
