@@ -1,5 +1,6 @@
 import { ErrorBoundary } from './ErrorBoundary'
 import { useValue } from 'tldraw'
+import { useShallow } from 'zustand/shallow'
 import { StudyWorkspace } from '../study/StudyWorkspace'
 import { useStudySession, renameStudy, retrySave, saveCopy, createStudy } from '../study/session'
 import { TitleBar } from './TitleBar'
@@ -13,8 +14,19 @@ import { cx } from '@margin/ui'
 import { appShell, canvasArea, workspace } from './AppShell.css'
 
 export function AppShell() {
-	const studyState = useStudySession()
-	const session = studyState.currentId ? studyState.sessions[studyState.currentId] : undefined
+	const { hasSession, title, saveState, readOnly, closing, lock } = useStudySession(
+		useShallow((state) => {
+			const session = state.currentId ? state.sessions[state.currentId] : undefined
+			return {
+				hasSession: !!session,
+				title: session?.study.title,
+				saveState: session?.state,
+				readOnly: state.readOnly,
+				closing: state.closing,
+				lock: state.lock,
+			}
+		}),
+	)
 	const editor = useEditorStore((state) => state.editor)
 	const sidebarOpen = useUiStore((state) => state.sidebarOpen)
 	const isEmpty = useValue(
@@ -25,13 +37,13 @@ export function AppShell() {
 	return (
 		<div className={appShell}>
 			<TitleBar
-				title={session?.study.title ?? 'Margin'}
-				onRename={session && !studyState.readOnly && !studyState.closing ? renameStudy : undefined}
+				title={title ?? 'Margin'}
+				onRename={hasSession && !readOnly && !closing ? renameStudy : undefined}
 				onRetry={retrySave}
 				onSaveCopy={() => void saveCopy()}
-				saveState={session?.state}
+				saveState={saveState}
 			/>
-			{studyState.lock && <LibraryLockNotice lock={studyState.lock} />}
+			{lock && <LibraryLockNotice lock={lock} />}
 			<div className={workspace}>
 				{sidebarOpen && (
 					<ErrorBoundary message="Margin couldn’t display the sidebar.">
@@ -40,8 +52,8 @@ export function AppShell() {
 				)}
 				<main className={cx(canvasArea, 'canvas-area')} aria-label="Study canvas">
 					<StudyWorkspace onEditor={setActiveEditor} />
-					{session && isEmpty && <EmptyHint />}
-					{session && <Toolbar editor={editor} />}
+					{hasSession && isEmpty && <EmptyHint />}
+					{hasSession && <Toolbar editor={editor} />}
 				</main>
 			</div>
 		</div>

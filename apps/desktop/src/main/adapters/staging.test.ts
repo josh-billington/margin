@@ -16,6 +16,7 @@ import {
 	editors,
 	install,
 	pendingDocumentChanges,
+	sequenceOf,
 	useStudySession,
 } from '@renderer/study/state'
 
@@ -108,6 +109,17 @@ const pageName = (study: ReturnType<typeof migrateStudy> | undefined) =>
 			record && typeof record === 'object' && !Array.isArray(record) && record.typeName === 'page',
 	)
 
+it('re-renders session subscribers only when the save state changes, not on every edit', () => {
+	edit('First')
+	const changes = vi.fn()
+	const unsubscribe = useStudySession.subscribe(changes)
+	const before = sequenceOf(id)
+	edit('Second')
+	edit('Third')
+	unsubscribe()
+	expect(changes).not.toHaveBeenCalled()
+	expect(sequenceOf(id)).toBeGreaterThan(before)
+})
 it('marks dirty synchronously and coalesces snapshots without dropping the final edit', async () => {
 	edit('First')
 	expect(useStudySession.getState().sessions[id]?.state).toBe('unsaved')
@@ -161,7 +173,7 @@ it('stages recent edits for recovery even when the disk save fails', async () =>
 	window.margin.library.saveStudy = vi.fn().mockRejectedValue(new Error('Disk full'))
 	edit('Recovery edit')
 	expect(await flushBeforeClose()).toEqual({
-		dirty: [{ studyId: id, sequence: useStudySession.getState().sessions[id]?.sequence }],
+		dirty: [{ studyId: id, sequence: sequenceOf(id) }],
 	})
 	expect(pageName(staged.at(-1))).toMatchObject({ name: 'Recovery edit' })
 })

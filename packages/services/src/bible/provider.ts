@@ -7,12 +7,7 @@ import { loadEditionMaps, editionPairMap } from '@margin/contract/bible/editionM
 import type { EditionMaps } from '@margin/contract/bible/editionMaps'
 import { parseReference } from '@margin/contract/bible/reference'
 import type { InsertionPreview } from '@margin/contract/bible/reference'
-import {
-	bookIdSchema,
-	textEditionSchema,
-	verseRefSchema,
-	translationIdSchema,
-} from '@margin/contract/bible/types'
+import { bookIdSchema, textEditionSchema, translationIdSchema } from '@margin/contract/bible/types'
 import { STORAGE_VERSION, decodeVerseTokens } from '@margin/contract/bible/storage'
 import type {
 	BibleProvider,
@@ -41,7 +36,7 @@ export class SqliteBibleProvider implements BibleProvider {
 		db: Database
 		edition: TextEdition
 		books: BookId[]
-		refs: VerseRef[]
+		refs: readonly VerseRef[]
 	}) {
 		this.db = args.db
 		this.edition = args.edition
@@ -55,30 +50,22 @@ export class SqliteBibleProvider implements BibleProvider {
 			this.chapters.set(key, verses)
 		}
 	}
-	static async open({ db, translationId }: { db: Database; translationId: TranslationId }) {
-		const edition = textEditionSchema.parse(
-			await db.get('SELECT * FROM editions WHERE translationId = ?', [translationId]),
-		)
-		const books = z
-			.array(z.object({ id: bookIdSchema }))
-			.parse(
-				await db.all('SELECT id FROM books WHERE translationId = ? ORDER BY ordinal', [
-					translationId,
-				]),
-			)
-			.map((book) => book.id)
-		const refs = z
-			.array(verseRefSchema)
-			.parse(
-				await db.all(
-					'SELECT book,chapter,verse FROM verses WHERE translationId=? ORDER BY book,chapter,verse',
-					[translationId],
-				),
-			)
+	/** Rows are trusted: checkBibleStorage has already matched the database's storage version. */
+	static async open({ db, edition }: { db: Database; edition: TextEdition }) {
+		const { translationId } = edition
+		const books = (
+			(await db.all('SELECT id FROM books WHERE translationId = ? ORDER BY ordinal', [
+				translationId,
+			])) as { id: BookId }[]
+		).map((book) => book.id)
+		const refs = (await db.all(
+			'SELECT book,chapter,verse FROM verses WHERE translationId=? ORDER BY book,chapter,verse',
+			[translationId],
+		)) as VerseRef[]
 		return new SqliteBibleProvider({ db, edition, books, refs })
 	}
-	private readonly refs: VerseRef[]
-	allRefs(): VerseRef[] {
+	private readonly refs: readonly VerseRef[]
+	allRefs(): readonly VerseRef[] {
 		return this.refs
 	}
 	private chapters = new Map<string, number[]>()
@@ -145,44 +132,82 @@ export async function checkBibleStorage(db: Database) {
 		)
 }
 
+/** Thrown by a synchronous lookup that needs a translation whose verse inventory isn't loaded yet. */
+class InventoryNotLoaded extends Error {
+	constructor(readonly translationId: TranslationId) {
+		super(`The ${translationId} verse inventory is not loaded.`)
+	}
+}
+
 export class BibleService {
 	private readonly db: Database
-	readonly providers: Record<TranslationId, SqliteBibleProvider>
-	private constructor({
-		db,
-		providers,
-	}: {
-		db: Database
-		providers: Record<TranslationId, SqliteBibleProvider>
-	}) {
+	private readonly editions: Record<TranslationId, TextEdition>
+	private readonly loaded: Partial<Record<TranslationId, SqliteBibleProvider>> = {}
+	private readonly loading = new Map<TranslationId, Promise<SqliteBibleProvider>>()
+	private constructor(db: Database, editions: Record<TranslationId, TextEdition>) {
 		this.db = db
-		this.providers = providers
+		this.editions = editions
 	}
+	/** Opens the Bible with every translation's inventory loaded, for scripts that read them all. */
 	static async open(db: Database) {
 		try {
 			await checkBibleStorage(db)
-			return await BibleService.loadInventory(db)
+			const service = await BibleService.create(db)
+			await Promise.all(translationIdSchema.options.map((id) => service.load(id)))
+			return service
 		} catch (error) {
 			await db.close()
 			throw error
 		}
 	}
-
-	static async loadInventory(db: Database) {
-		const providers = {
-			bsb: await SqliteBibleProvider.open({ db, translationId: 'bsb' }),
-			web: await SqliteBibleProvider.open({ db, translationId: 'web' }),
-			asv: await SqliteBibleProvider.open({ db, translationId: 'asv' }),
-			kjv: await SqliteBibleProvider.open({ db, translationId: 'kjv' }),
-			jps1917: await SqliteBibleProvider.open({ db, translationId: 'jps1917' }),
+	/** Reads only the editions; each translation's verse inventory loads the first time it's needed. */
+	static async create(db: Database) {
+		const editions = {} as Record<TranslationId, TextEdition>
+		for (const id of translationIdSchema.options)
+			editions[id] = textEditionSchema.parse(
+				await db.get('SELECT * FROM editions WHERE translationId = ?', [id]),
+			)
+		return new BibleService(db, editions)
+	}
+	/** Every provider; complete only once each translation is loaded, as open() does. */
+	get providers(): Readonly<Record<TranslationId, SqliteBibleProvider>> {
+		return this.loaded as Record<TranslationId, SqliteBibleProvider>
+	}
+	private load(id: TranslationId) {
+		let task = this.loading.get(id)
+		if (!task) {
+			task = SqliteBibleProvider.open({ db: this.db, edition: this.editions[id] }).then(
+				(provider) => (this.loaded[id] = provider),
+				(error: unknown) => {
+					this.loading.delete(id)
+					throw error
+				},
+			)
+			this.loading.set(id, task)
 		}
-		return new BibleService({ db, providers })
+		return task
+	}
+	private provider(id: TranslationId) {
+		const provider = this.loaded[id]
+		if (!provider) throw new InventoryNotLoaded(id)
+		return provider
+	}
+	/** Runs a synchronous lookup, loading each translation it turns out to need. */
+	async withInventory<T>(lookup: () => T): Promise<T> {
+		for (;;) {
+			try {
+				return lookup()
+			} catch (error) {
+				if (!(error instanceof InventoryNotLoaded)) throw error
+				await this.load(error.translationId)
+			}
+		}
 	}
 
 	private maps?: EditionMaps
 	mapPassage(from: TranslationId, ranges: readonly PassageRange[], to: TranslationId) {
 		const boundaries = (translation: TranslationId, book: BookId, chapter: number) =>
-			this.providers[translation].verseNumbers(book, chapter)
+			this.provider(translation).verseNumbers(book, chapter)
 		this.maps ??= loadEditionMaps(versificationJson, this.listTranslations())
 		const selected = [
 			...new Map(
@@ -200,7 +225,7 @@ export class BibleService {
 		return this.db.close()
 	}
 	listTranslations() {
-		return translationIdSchema.options.map((id) => this.providers[id].edition)
+		return translationIdSchema.options.map((id) => this.editions[id])
 	}
 	resolveReference(
 		reference: string,
@@ -210,20 +235,20 @@ export class BibleService {
 		const parsed = parseReference(
 			reference,
 			translationId,
-			(translation, book, chapter) => this.providers[translation].verseNumbers(book, chapter),
+			(translation, book, chapter) => this.provider(translation).verseNumbers(book, chapter),
 			oldTestamentTranslationId,
 		)
 		if (parsed.kind === 'error') return parsed
-		const edition = this.providers[parsed.translation].edition
+		const edition = this.editions[parsed.translation]
 		return { ...parsed, edition, numberingSystem: edition.versificationId }
 	}
-	getPassage(translationId: TranslationId, ranges: readonly PassageRange[]) {
-		return this.providers[translationId].getPassage(ranges)
+	async getPassage(translationId: TranslationId, ranges: readonly PassageRange[]) {
+		return (await this.load(translationId)).getPassage(ranges)
 	}
 	refExists(translationId: TranslationId, ref: VerseRef): boolean {
 		return (
 			books.some((book) => book.id === ref.book) &&
-			this.providers[translationId].verseNumbers(ref.book, ref.chapter).includes(ref.verse)
+			this.provider(translationId).verseNumbers(ref.book, ref.chapter).includes(ref.verse)
 		)
 	}
 }

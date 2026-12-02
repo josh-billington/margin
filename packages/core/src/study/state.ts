@@ -11,7 +11,6 @@ type Session = {
 	base: string
 	study: PersistedStudy
 	state: SaveState
-	sequence: number
 	blocked: boolean
 }
 interface StudyState {
@@ -44,7 +43,14 @@ export const stagings = new Map<string, Autosave>()
 export const autosaves = new Map<string, Autosave>()
 let bootstrap: Editor | null = null
 let sequence = 0
-export const nextSequence = () => ++sequence
+// Every edit advances a study's sequence; kept out of the store so edits don't re-render subscribers.
+const sequences = new Map<string, number>()
+export const sequenceOf = (id: string) => sequences.get(id) ?? 0
+export const advanceSequence = (id: string) => {
+	sequences.set(id, ++sequence)
+	return sequence
+}
+export const forgetSequence = (id: string) => sequences.delete(id)
 export const getBootstrap = () => bootstrap
 export const setBootstrap = (editor: Editor | null) => {
 	bootstrap = editor
@@ -69,6 +75,7 @@ export function report(error: unknown) {
 	toast.error(userMessage(error, 'Margin couldn’t finish this action. Try again.'))
 }
 export function install(study: PersistedStudy) {
+	advanceSequence(study.id)
 	useStudySession.setState((state) => ({
 		currentId: study.id,
 		sessions: {
@@ -77,7 +84,6 @@ export function install(study: PersistedStudy) {
 				study,
 				base: studyFingerprint(study),
 				state: 'saved',
-				sequence: nextSequence(),
 				blocked: false,
 			},
 		},

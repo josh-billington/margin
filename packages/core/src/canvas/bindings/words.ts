@@ -1,7 +1,7 @@
 import type { Editor, TLArrowBinding, TLArrowShape, TLShapeId } from 'tldraw'
-import { wordTargetSchema, wordBindingMetadataSchema } from '@shared/study/types'
+import { wordBindingMetadataSchema } from '@shared/study/types'
 import type { WordTarget } from '@shared/study/types'
-import { wordKey } from '../highlights/ranges'
+import { verseKey, wordKey } from '../highlights/ranges'
 import type { PassageShape } from '../shapes/types'
 import type { InkBinding } from '../ink/types'
 import { derived } from './derived'
@@ -17,15 +17,16 @@ import {
 } from './terminals'
 import type { Box, Point } from './terminals'
 
-export function targetFromElement(element: Element) {
-	return wordTargetSchema.parse({
+/** Reads the word a rendered `[data-word]` element stands for. Passage rendering sets the attributes. */
+export function targetFromElement(element: Element): WordTarget {
+	return {
 		verse: {
-			book: element.getAttribute('data-book'),
+			book: element.getAttribute('data-book') as WordTarget['verse']['book'],
 			chapter: Number(element.getAttribute('data-chapter')),
 			verse: Number(element.getAttribute('data-verse-number')),
 		},
 		token: Number(element.getAttribute('data-token-index')),
-	})
+	}
 }
 export function wordAtScreenPoint(editor: Editor, point: { x: number; y: number }) {
 	for (const node of document.elementsFromPoint(point.x, point.y)) {
@@ -233,39 +234,38 @@ export function syncWordArrows(editor: Editor, arrowIds: Iterable<TLShapeId>) {
 	if (updates.length) derived(editor, () => editor.updateBindings(updates))
 }
 
+const wordSelector = ({ verse, token }: WordTarget) =>
+	`[data-word][data-verse-ref="${verseKey(verse)}"][data-token-index="${token}"]`
+
 export function reconcileWords(editor: Editor, shape: PassageShape, root: HTMLElement) {
-	const elements = new Map(
-		Array.from(root.querySelectorAll('[data-word]'), (element) => [
-			wordKey(targetFromElement(element)),
-			element,
-		]),
-	)
+	const arrowBindings = editor.getBindingsToShape<TLArrowBinding>(shape.id, 'arrow')
+	const inkBindings = editor.getBindingsToShape<InkBinding>(shape.id, 'margin-ink')
+	if (!arrowBindings.length && !inkBindings.length) return
+	const find = (target: WordTarget) => root.querySelector(wordSelector(target))
 	const arrows = new Set<TLShapeId>()
-	for (const binding of editor.getBindingsToShape<TLArrowBinding>(shape.id, 'arrow')) {
+	for (const binding of arrowBindings) {
 		const metadata = wordBindingMetadataSchema.safeParse(binding.meta)
 		if (!metadata.success) continue
-		const element = elements.get(wordKey(metadata.data.target))
+		const element = find(metadata.data.target)
 		if (!element) continue
 		measureWord(editor, shape, element)
 		arrows.add(binding.fromId)
 	}
 	syncWordArrows(editor, arrows)
-	const inkUpdates = editor
-		.getBindingsToShape<InkBinding>(shape.id, 'margin-ink')
-		.flatMap((binding) => {
-			const { anchor, terminal } = binding.props
-			if (anchor.kind !== 'word') return []
-			const element = elements.get(wordKey(anchor.target))
-			if (!element) return []
-			const point = inkWordPoint({
-				shape,
-				box: measureWord(editor, shape, element),
-				direction: anchor.direction,
-				terminal,
-			})
-			if (point.x === anchor.point.x && point.y === anchor.point.y) return []
-			return [{ id: binding.id, type: binding.type, props: { anchor: { ...anchor, point } } }]
+	const inkUpdates = inkBindings.flatMap((binding) => {
+		const { anchor, terminal } = binding.props
+		if (anchor.kind !== 'word') return []
+		const element = find(anchor.target)
+		if (!element) return []
+		const point = inkWordPoint({
+			shape,
+			box: measureWord(editor, shape, element),
+			direction: anchor.direction,
+			terminal,
 		})
+		if (point.x === anchor.point.x && point.y === anchor.point.y) return []
+		return [{ id: binding.id, type: binding.type, props: { anchor: { ...anchor, point } } }]
+	})
 	if (inkUpdates.length) derived(editor, () => editor.updateBindings(inkUpdates))
 }
 

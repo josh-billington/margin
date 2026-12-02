@@ -67,7 +67,7 @@ export async function createServices(ports: Ports) {
 			}))
 	const getBible = () =>
 		(bible ??= getBibleDb()
-			.then(BibleService.loadInventory)
+			.then(BibleService.create)
 			.catch((error) => {
 				bible = undefined
 				throw error
@@ -131,17 +131,23 @@ export async function createServices(ports: Ports) {
 		}),
 		[ipcContract.bible.resolveReference.channel]: respond({
 			operation: ipcContract.bible.resolveReference,
-			action: async (request) =>
-				(await getBible()).resolveReference(
-					request.reference,
-					request.translationId,
-					request.oldTestamentTranslationId,
-				),
+			action: async (request) => {
+				const bible = await getBible()
+				return bible.withInventory(() =>
+					bible.resolveReference(
+						request.reference,
+						request.translationId,
+						request.oldTestamentTranslationId,
+					),
+				)
+			},
 		}),
 		[ipcContract.bible.mapPassage.channel]: respond({
 			operation: ipcContract.bible.mapPassage,
-			action: async (request) =>
-				(await getBible()).mapPassage(request.from, request.ranges, request.to),
+			action: async (request) => {
+				const bible = await getBible()
+				return bible.withInventory(() => bible.mapPassage(request.from, request.ranges, request.to))
+			},
 		}),
 		[ipcContract.bible.listTranslations.channel]: respond({
 			operation: ipcContract.bible.listTranslations,
