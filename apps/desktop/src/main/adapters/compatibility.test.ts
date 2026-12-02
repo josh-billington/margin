@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { z } from 'zod'
-import { Library } from './library'
+import { Library } from './testing'
 import { migrateStudy } from '@margin/contract/study/migrations'
 import {
 	marginPageMetadataSchema,

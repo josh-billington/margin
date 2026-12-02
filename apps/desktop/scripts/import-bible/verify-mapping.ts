@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { openBible } from '../../src/main/adapters/bible'
-import mapsJson from '../../../../packages/services/src/bible/edition-maps.v1.json'
+import mapsJson from '@margin/services/bible/edition-maps.v1.json'
 import { loadEditionMaps } from '@margin/contract/bible/editionMaps'
 import type { EditionMaps } from '@margin/contract/bible/editionMaps'
 import { mapPassage, verifyVersificationMap } from '@margin/contract/bible/versification'

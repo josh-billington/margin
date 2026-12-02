@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type * as ChokidarModule from 'chokidar'
 import { watch } from 'chokidar'
-import { Library, type LibraryEvent } from './library'
+import { Library, type LibraryEvent } from './testing'
 import { atomicWrite } from './atomic'
 import * as logger from '../logger'
 

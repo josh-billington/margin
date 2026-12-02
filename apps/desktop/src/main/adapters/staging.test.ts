@@ -4,7 +4,7 @@ import { migrateStudy } from '@margin/contract/study/migrations'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { Library } from './library'
+import { Library } from './testing'
 import {
 	attachStudyEditor,
 	flushBeforeClose,
