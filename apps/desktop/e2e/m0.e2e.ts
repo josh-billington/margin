@@ -79,7 +79,7 @@ test('M0: a study keeps its stored snapshot when the bundled corpus differs', as
 
 		;({ app, page } = await launch(dirs))
 		await expect(wordAt(page, 0)).toHaveText('Hence')
-		await page.waitForTimeout(1500)
+		await saved(page)
 		await closeApp(app)
 		const after = records(await readStudy(file)).find((r) => r.type === 'passage')
 		expect(after.props.text.edition.corpusRevision).toBe(staleRevision)

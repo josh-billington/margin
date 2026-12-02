@@ -1,15 +1,8 @@
 import { globalStyle, type GlobalStyleRule } from '@vanilla-extract/css'
 import { vars } from './theme.css'
-import type { Token } from './tokens'
+import { glassSurfaces, type GlassSurface } from './glassSurfaces'
 
-export const glassSurfaces = {
-	popover: { fill: 'surface', floor: 'glassFloorPopover' },
-	menu: { fill: 'surface', floor: 'glassFloorMenu' },
-	toast: { fill: 'dialogBg', floor: 'glassFloorToast' },
-	toolbar: { fill: 'surface', floor: 'glassFloorToolbar' },
-	dialog: { fill: 'dialogBg', floor: 'glassFloorDialog' },
-} as const satisfies Record<string, { fill: Token; floor: Token }>
-export type GlassSurface = keyof typeof glassSurfaces
+export { glassSurfaces, type GlassSurface }
 
 export const glassOn = ":root:not([data-glass='none'])"
 export const glassMedia =

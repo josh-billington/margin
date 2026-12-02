@@ -4,7 +4,8 @@ import { resolve } from 'node:path'
 import { addAmos, closeApp, launch, makeDirs, removeDirs, saved } from './harness'
 
 // Public builds turn enableNodeCliInspectArguments off. `pnpm dist:test` builds a separate ad-hoc .app
-// with it on so Playwright can attach with --inspect=0 (skipped when it has not been built).
+// with it on so Playwright can attach with --inspect=0. A manual check, skipped until that build
+// exists (see "Manual checks" in the README).
 const executable = resolve(__dirname, '../release/test/mac-arm64/Margin.app/Contents/MacOS/Margin')
 
 test.skip(

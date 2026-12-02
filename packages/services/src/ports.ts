@@ -55,7 +55,11 @@ export interface FileWatch {
 		dir: string
 		onChange: (name: string) => void
 		onError: (error: unknown) => void
-	}): { close(): Promise<void> }
+	}): {
+		close(): Promise<void>
+		/** Settles once the initial scan is done and changes will be reported. */
+		ready?: Promise<void>
+	}
 }
 export const lockOwnerSchema = z.object({
 	pid: z.number().int().positive().optional(),

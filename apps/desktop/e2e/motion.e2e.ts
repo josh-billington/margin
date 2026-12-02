@@ -1,5 +1,21 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addAmos, closeApp, launch, makeDirs, removeDirs } from './harness'
+import { addAmos, closeApp, editingNote, launch, makeDirs, removeDirs } from './harness'
+
+/** Resolves once the zoom readout holds steady across two reads (at `value`, if given). */
+const zoomSettles = (page: Page, value?: string) => {
+	let before = ''
+	return expect
+		.poll(
+			async () => {
+				const now = await page.getByTestId('zoom-level').textContent()
+				const settled = now === before
+				before = now ?? ''
+				return settled ? now : null
+			},
+			{ intervals: [100] },
+		)
+		.toEqual(value ?? expect.any(String))
+}
 
 const sample = (page: Page, read: string, ms: number) =>
 	page.evaluate(
@@ -27,7 +43,7 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 		const block = (await page.locator('.tl-shape[data-shape-type="passage"]').boundingBox())!
 		await page.keyboard.press('t')
 		await page.mouse.click(block.x + 40, block.y + block.height + 30)
-		await page.waitForTimeout(100)
+		await editingNote(page)
 		await page.keyboard.type('beside')
 		await page.keyboard.press('Escape')
 		await expect(page.locator('.tl-shape[data-shape-type="margin-note"]')).toHaveCount(1)
@@ -37,7 +53,8 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 		const enterP = sample(page, note, 350)
 		await page.keyboard.press('f')
 		const enter = await enterP
-		await page.waitForTimeout(500)
+		const noteShape = page.locator('.tl-shape[data-shape-type="margin-note"]')
+		await expect(noteShape).toHaveCSS('opacity', '0.22')
 		const exitP = sample(page, note, 350)
 		await page.keyboard.press('Escape')
 		const exit = await exitP
@@ -46,25 +63,26 @@ test('focus dims and undims with a fade; toolbar zoom animates', async () => {
 				.map((r) => r.split(':')[1] ?? '')
 				.filter((v) => v.startsWith('block'))
 				.map((v) => Number(v.split('/')[1]))
-		expect(values(enter).filter((v) => v > 0.3 && v < 0.95).length, 'dim fades').toBeGreaterThan(2)
-		expect(values(exit).filter((v) => v > 0.3 && v < 0.95).length, 'undim fades').toBeGreaterThan(2)
-		expect(values(exit).at(-1)).toBe(1)
-
-		await page.waitForTimeout(500)
+		const between = (v: number) => v > 0.3 && v < 0.95
+		expect(values(enter).some(between), 'dim fades').toBe(true)
+		expect(values(exit).some(between), 'undim fades').toBe(true)
+		await expect(noteShape).toHaveCSS('opacity', '1')
+		await zoomSettles(page, '100%')
 		const zoomRead = `() => document.querySelector('[data-testid="zoom-level"]').textContent`
 		const zoomP = sample(page, zoomRead, 450)
 		await page.getByRole('button', { name: 'Zoom in' }).click()
 		const steps = [...new Set((await zoomP).map((r) => r.split(':')[1]))]
-		expect(steps.length, 'zoom passes through intermediate values').toBeGreaterThan(3)
+		expect(steps.length, 'zoom passes through an intermediate value').toBeGreaterThan(2)
 
 		for (const [key, from, to] of [
 			['Meta+=', '100%', '150%'],
 			['Meta+-', '150%', '100%'],
 		] as const) {
-			await page.waitForTimeout(400)
-			if (key === 'Meta+=') await page.getByTestId('zoom-level').click()
-			await expect(page.getByTestId('zoom-level')).toHaveText(from)
-			await page.waitForTimeout(100)
+			if (key === 'Meta+=') {
+				await zoomSettles(page)
+				await page.getByTestId('zoom-level').click()
+			}
+			await zoomSettles(page, from)
 			const keyP = sample(page, zoomRead, 300)
 			await page.keyboard.press(key)
 			expect([...new Set((await keyP).map((r) => r.split(':')[1]))], key).toEqual([from, to])

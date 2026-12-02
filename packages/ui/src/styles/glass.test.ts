@@ -1,119 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { glassSurfaces, type GlassSurface } from './glass'
-import { constant, dark, glass, light, tokens, vibrancy, type Token } from './tokens'
-
-type Rgba = [number, number, number, number]
-type Theme = Record<Token, string>
-const themes: Record<'dark' | 'light', Theme> = {
-	dark: tokens,
-	light: { ...tokens, ...light },
-}
-
-function parse(color: string): Rgba {
-	if (color.startsWith('#')) {
-		const digits = color.slice(1)
-		const full = digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits
-		const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16) / 255)
-		return [r!, g!, b!, 1]
-	}
-	const match = /^rgba?\(([^)]+)\)$/.exec(color)
-	if (!match) throw new Error(`Not a colour: ${color}`)
-	const [r, g, b, a = '1'] = match[1]!.split(',').map((part) => part.trim())
-	return [Number(r) / 255, Number(g) / 255, Number(b) / 255, Number(a)]
-}
-const over = (top: Rgba, bottom: Rgba): Rgba => {
-	const a = top[3]
-	return [0, 1, 2].map((i) => top[i]! * a + bottom[i]! * (1 - a)).concat(1) as Rgba
-}
-const withAlpha = ([r, g, b]: Rgba, a: number): Rgba => [r, g, b, a]
-const clamp = (v: number) => Math.min(1, Math.max(0, v))
-function filter([r, g, b]: Rgba, saturate: number, brightness: number): Rgba {
-	const s = saturate
-	const m = [
-		[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
-		[0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
-		[0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s],
-	]
-	return m
-		.map((row) => clamp(clamp(row[0]! * r + row[1]! * g + row[2]! * b) * brightness))
-		.concat(1) as Rgba
-}
-const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
-const luminance = ([r, g, b]: Rgba) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
-function contrast(text: Rgba, background: Rgba) {
-	const [hi, lo] = [luminance(text), luminance(background)].sort((x, y) => y - x) as [
-		number,
-		number,
-	]
-	return (hi + 0.05) / (lo + 0.05)
-}
-
-interface Content {
-	color: Token
-	on?: Token
-	min: 4.5 | 3
-}
-const text = (color: Token, on?: Token): Content => ({ color, on, min: 4.5 })
-const icon = (color: Token, on?: Token): Content => ({ color, on, min: 3 })
-const muted: Token = 'textMutedOnGlass'
-const content: Record<GlassSurface, Content[]> = {
-	popover: [
-		text('ink'),
-		text(muted),
-		text('accent'),
-		text('coral'),
-		text('ink', 'selected'),
-		text('ink', 'pressed'),
-		text('ink', 'hover'),
-		text('ink', 'skyTint'),
-		icon(muted, 'selected'),
-		icon('accent', 'skyTint'),
-	],
-	menu: [text('ink'), text(muted), icon(muted)],
-	toast: [text('ink'), text(muted), text('ink', 'hover'), icon('coral')],
-	toolbar: [text('textScripture'), text('ink', 'hover'), icon('textScripture')],
-	dialog: [
-		text('ink'),
-		text(muted),
-		text('accent'),
-		text('coral'),
-		text('ink', 'selected'),
-		icon(muted, 'selected'),
-	],
-}
-
-const tags = ['sky', 'violet', 'rose', 'coral', 'amber', 'green'] as const
-const hex2 = (n: number) => n.toString(16).padStart(2, '0')
-const backdrops = (theme: Theme) => [
-	...Array.from({ length: 256 }, (_, n) => `#${hex2(n).repeat(3)}`),
-	...tags.map((tag) => theme[tag]),
-	theme.textScripture,
-	theme.ink,
-	theme.canvasBg,
-]
-
-function worst(theme: Theme, surface: GlassSurface, alpha: number, solid = false) {
-	const { fill } = glassSurfaces[surface]
-	const saturate = Number(theme.glassSaturate)
-	const brightness = Number(theme.glassBrightness)
-	let lowest = { ratio: Infinity, margin: Infinity, what: '' }
-	for (const backdrop of backdrops(theme)) {
-		const behind = filter(parse(backdrop), saturate, brightness)
-		const glassFill = over(withAlpha(parse(theme[fill]), alpha), behind)
-		for (const item of content[surface]) {
-			const color = solid && item.color === muted ? 'textMuted' : item.color
-			const under = item.on ? over(parse(theme[item.on]), glassFill) : glassFill
-			const ratio = contrast(parse(theme[color]), under)
-			if (ratio / item.min < lowest.margin)
-				lowest = {
-					ratio,
-					margin: ratio / item.min,
-					what: `${color}${item.on ? ` on ${item.on}` : ''} over ${backdrop}`,
-				}
-		}
-	}
-	return lowest
-}
+import { glassSurfaces, type GlassSurface } from './glassSurfaces'
+import { backdrops, muted, over, themes, withAlpha, worst } from './glassContrast'
+import { contrast, parse } from './wcag'
+import { constant, glass, vibrancy } from './tokens'
 
 describe.each(Object.entries(themes))('%s glass', (_name, theme) => {
 	it.each(Object.keys(glassSurfaces) as GlassSurface[])(
@@ -169,24 +58,5 @@ describe('glass layer', () => {
 		const opacity = Number(glass.glassOpacity)
 		expect(opacity).toBeGreaterThanOrEqual(0)
 		expect(opacity).toBeLessThan(1)
-	})
-	it('gives each theme its own floors and dimming', () => {
-		for (const { floor } of Object.values(glassSurfaces)) {
-			expect(dark[floor], floor).toBeDefined()
-			expect(light[floor as keyof typeof light], floor).toBeDefined()
-		}
-		expect(light.glassBrightness).toBeDefined()
-	})
-})
-
-describe.runIf(process.env.GLASS_FLOORS)('lowest floors', () => {
-	it('prints them', () => {
-		for (const [name, theme] of Object.entries(themes))
-			for (const surface of Object.keys(glassSurfaces) as GlassSurface[]) {
-				let alpha = 0
-				while (alpha < 1 && worst(theme, surface, alpha).margin < 1) alpha += 0.01
-				const at = worst(theme, surface, alpha)
-				console.log(name, surface, alpha.toFixed(2), at.what, at.ratio.toFixed(2))
-			}
 	})
 })

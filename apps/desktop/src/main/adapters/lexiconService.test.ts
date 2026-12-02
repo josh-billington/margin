@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { z } from 'zod'
 import { expect, it } from 'vitest'
 
+// A manual check: CI has no imported lexicon (see "Manual checks" in the README).
 const lexicon = resolve('resources/lexicon/margin-lexicon.sqlite')
 
 it.skipIf(!existsSync(lexicon))('reads real offline entries and spans, refusing changed study snapshots', () => {

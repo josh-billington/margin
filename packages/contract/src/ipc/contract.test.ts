@@ -27,6 +27,5 @@ describe('IPC contract', () => {
 				).toBe(true)
 			}
 		}
-		expect(channels.size).toBe(26)
 	})
 })

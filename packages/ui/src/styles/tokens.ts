@@ -79,6 +79,18 @@ export const dark = {
 }
 
 type Theme = Record<keyof typeof dark, string>
+type Tag = 'sky' | 'violet' | 'rose' | 'coral' | 'amber' | 'green'
+/** Tokens the light appearance must set: a dark value here would be unreadable on paper. */
+type Themed =
+	| 'canvasBg'
+	| 'ink'
+	| 'textMutedOnGlass'
+	| 'focusDim'
+	| 'hairline'
+	| 'glassBrightness'
+	| `glassFloor${'Popover' | 'Menu' | 'Toast' | 'Toolbar' | 'Dialog'}`
+	| Tag
+	| `${Tag}Tint`
 
 /* Light ("paper") appearance, applied by <html data-appearance="light">. Tag names are stored in
    studies, so only the shades change here, never the names. Tokens it leaves out keep the dark
@@ -141,7 +153,7 @@ export const light = {
 		'0 1px 3px rgba(40, 30, 20, 0.08), 0 8px 20px rgba(40, 30, 20, 0.08),\n\t\t0 24px 48px rgba(40, 30, 20, 0.1)',
 	shadowSegment: '0 1px 2px rgba(40, 30, 20, 0.1)',
 	knob: '#fff',
-} satisfies Partial<Theme>
+} satisfies Partial<Theme> & Record<Themed, string>
 
 export const regular = {
 	text2xs: '10px',

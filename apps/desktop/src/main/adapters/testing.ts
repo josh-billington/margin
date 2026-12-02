@@ -11,17 +11,28 @@ export type { LibraryEvent } from '@margin/services/library/library'
 export type { LibraryLock, LibraryLockOwner } from '@margin/services/library/lock'
 
 export class Library extends SharedLibrary {
+	/** Settles once every folder watcher has finished its initial scan. */
+	readonly watching: () => Promise<unknown>
 	constructor(path: string, appData: string, write = atomicWrite) {
+		const files = createFileWatch(path)
+		const ready: Promise<void>[] = []
 		super({
 			path,
 			files: createFileStore({ root: path, write }),
 			appData: createFileStore({ root: appData, write }),
-			watch: createFileWatch(path),
+			watch: {
+				watch: (args) => {
+					const watcher = files.watch(args)
+					if (watcher.ready) ready.push(watcher.ready)
+					return watcher
+				},
+			},
 			host,
 			clock,
 			hasher,
 			diagnostics,
 		})
+		this.watching = () => Promise.all(ready)
 	}
 	file(id: string) {
 		return join(this.path, STUDIES_FOLDER, studyFileName(id))
