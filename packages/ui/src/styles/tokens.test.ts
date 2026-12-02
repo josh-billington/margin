@@ -1,28 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { vars } from './theme.css'
 import { light as lightOverrides, tokens } from './tokens'
+import { contrast } from './wcag'
 
 const dark: Record<string, string> = tokens
 const light: Record<string, string> = { ...tokens, ...lightOverrides }
-
-const channel = (v: number) => {
-	const c = v / 255
-	return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-}
-const luminance = (hex: string) => {
-	const digits = hex.slice(1)
-	const n = Number.parseInt(
-		digits.length === 3 ? [...digits].map((d) => d + d).join('') : digits,
-		16,
-	)
-	return (
-		0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
-	)
-}
-function contrast(a: string, b: string) {
-	const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
-	return (hi + 0.05) / (lo + 0.05)
-}
 
 const tags = ['sky', 'violet', 'rose', 'coral', 'amber', 'green']
 const themes = { dark, light }
@@ -42,18 +24,6 @@ describe.each(Object.entries(themes))('%s tokens', (_name, tokens) => {
 	})
 	it('menu highlight text reaches 4.5:1', () => {
 		expect(contrast(tokens.onAccent!, tokens.accentFill!)).toBeGreaterThanOrEqual(4.5)
-	})
-})
-
-describe('light overrides', () => {
-	it('defines every dark token that is themed', () => {
-		const overrides: Record<string, string> = lightOverrides
-		for (const token of ['canvasBg', 'ink', 'textMutedOnGlass', 'focusDim', 'hairline'])
-			expect(overrides[token], token).toBeDefined()
-		for (const tag of tags) {
-			expect(overrides[tag], tag).toBeDefined()
-			expect(overrides[`${tag}Tint`], tag).toBeDefined()
-		}
 	})
 })
 

@@ -24,20 +24,27 @@ vi.mock('./help', () => ({
 import { installAppMenu } from './menu'
 
 beforeEach(() => vi.clearAllMocks())
+
+/** The application menu: the one holding About. */
+function appSubmenu() {
+	const template = mocks.build.mock.calls[0]?.[0] ?? []
+	for (const item of template)
+		if (Array.isArray(item.submenu) && item.submenu.some((entry) => entry.role === 'about'))
+			return item.submenu
+	throw new Error('Missing app submenu')
+}
 afterEach(() => vi.unstubAllGlobals())
 
 it('places explicit updates under About and never checks while installing the menu', () => {
 	installAppMenu(() => null)
-	const template = mocks.build.mock.calls[0]?.[0] ?? []
-	const submenu = template[0]?.submenu
-	if (!Array.isArray(submenu)) throw new Error('Missing app submenu')
-	expect(submenu[0]?.role).toBe('about')
-	expect(submenu[1]?.label).toBe('Check for Updates…')
-	expect(submenu[1]?.visible).toBe(true)
+	const submenu = appSubmenu()
+	const about = submenu.findIndex((item) => item.role === 'about')
+	const update = submenu.find((item) => item.label === 'Check for Updates…')
+	if (!update?.click) throw new Error('Missing update action')
+	expect(submenu.indexOf(update)).toBe(about + 1)
+	expect(update.visible).toBe(true)
 	expect(mocks.check).not.toHaveBeenCalled()
-	const click = submenu[1]?.click
-	if (!click) throw new Error('Missing update action')
-	Reflect.apply(click, undefined, [])
+	Reflect.apply(update.click, undefined, [])
 	expect(mocks.check).toHaveBeenCalledOnce()
 })
 
@@ -68,8 +75,6 @@ it('exposes feedback, local logs, the website, and the privacy policy in Help', 
 it('hides the update action in Mac App Store builds', () => {
 	vi.stubGlobal('process', { ...process, mas: true })
 	installAppMenu(() => null)
-	const submenu = mocks.build.mock.calls[0]?.[0]?.[0]?.submenu
-	if (!Array.isArray(submenu)) throw new Error('Missing app submenu')
-	expect(submenu.find((item) => item.label === 'Check for Updates…')?.visible).toBe(false)
+	expect(appSubmenu().find((item) => item.label === 'Check for Updates…')?.visible).toBe(false)
 	expect(mocks.check).not.toHaveBeenCalled()
 })

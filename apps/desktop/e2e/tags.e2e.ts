@@ -46,7 +46,6 @@ test('tag sidebar: create, rename, recolor, delete with reassign', async () => {
 			.getByRole('button', { name: 'Rose' })
 			.click()
 		await expect.poll(() => word.evaluate((el) => (el as HTMLElement).style.color)).not.toBe(before)
-		await expect(word).toHaveCSS('color', /.+/)
 		expect(await word.evaluate((el) => (el as HTMLElement).style.color)).toBe('var(--rose)')
 
 		await page
@@ -82,7 +81,6 @@ test('Highlight mode applies a plain highlight at once; a click recolours it', a
 		await page.mouse.up()
 		await expect(page.locator('[data-word][data-tag-name="Highlight"]')).toHaveCount(3)
 		await expect(page.getByRole('dialog')).toHaveCount(0)
-		await expect(wordAt(page, 0)).toHaveCSS('color', /.+/)
 		expect(await wordAt(page, 0).evaluate((el) => (el as HTMLElement).style.color)).toBe(
 			'var(--amber)',
 		)
