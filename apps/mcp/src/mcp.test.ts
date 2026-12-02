@@ -7,7 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { openLibrary, resolveLibraryPath } from './library'
 import { outlineMarkdown } from './markdown'
-import { outlineStudy, searchStudy, summarizeStudy } from './outline'
+import { outlineStudy, passageReference, searchStudy, summarizeStudy } from './outline'
 import { listOutput, outlineOutput, searchOutput } from './schema'
 import { createServer } from './server'
 import { fixtureId, fixtureStudy, newerId, unreadableId } from './study.fixture'
@@ -297,4 +297,16 @@ it('serves MCP output schemas and errors without rewriting an index, changing st
 		await client.close()
 		await server.close()
 	}
+})
+
+it('names a single psalm the way the app does', () => {
+	const [passage] = parseStudy(fixtureStudy()).passages
+	const psalm = { book: 'PSA' as const, chapter: 23, verse: 1 }
+	const ranges = [{ start: psalm, end: psalm }]
+	expect(
+		passageReference({
+			...passage!,
+			props: { ...passage!.props, text: { ...passage!.props.text, ranges } },
+		}),
+	).toBe('Psalm 23:1')
 })

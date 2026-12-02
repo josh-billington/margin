@@ -39,8 +39,8 @@ import {
 	verseNumberFocusable,
 	word as wordClass,
 } from './PassageComponent.css'
+import { scriptureFontPx } from './scripture'
 
-const SCRIPTURE_BASE_PX = 24
 type Range = { start: WordTarget; end: WordTarget; x: number; y: number }
 export function PassageComponent({ shape, editor }: { shape: PassageShape; editor: Editor }) {
 	const root = useRef<HTMLDivElement>(null)
@@ -274,7 +274,7 @@ export function PassageComponent({ shape, editor }: { shape: PassageShape; edito
 							? `Tags in this text: ${[...new Set(props.highlights.map((h) => tags.find((t) => t.id === h.tagId)?.name).filter(Boolean))].join(', ')}`
 							: undefined
 					}
-					style={{ fontSize: SCRIPTURE_BASE_PX * props.fontScale }}
+					style={{ fontSize: scriptureFontPx(props.fontScale) }}
 					onCopy={(e) => {
 						const copied = copySelectedScripture(root.current, props.text.edition.translationId)
 						if (!copied) return
