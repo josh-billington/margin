@@ -21,6 +21,29 @@ function database() {
 	}))
 }
 
+/*
+ * Safari keeps a page it navigates away from suspended in its back/forward cache, connection and
+ * all, and the next page's `indexedDB.open` then never answers (the shared study opened from a
+ * study, in the same tab). So a page that is being hidden lets go of its connection, and of any
+ * it opens for a late save; a page that comes back opens a new one on its next read or write.
+ */
+let leaving = false
+function release() {
+	const closing = opened
+	opened = undefined
+	void closing?.then(
+		(db) => db.close(),
+		() => {},
+	)
+}
+addEventListener('pagehide', () => {
+	leaving = true
+	release()
+})
+addEventListener('pageshow', () => {
+	leaving = false
+})
+
 function done<T>(request: IDBRequest<T>) {
 	return new Promise<T>((resolve, reject) => {
 		request.onsuccess = () => resolve(request.result)
@@ -43,6 +66,7 @@ async function transact<T>(
 	try {
 		const result = await action(transaction.objectStore(STORE))
 		await finished
+		if (leaving) release()
 		return result
 	} catch (error) {
 		try {

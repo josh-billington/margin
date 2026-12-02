@@ -1,0 +1,16 @@
+# Cloudflare static assets headers (Workers reads this file and does not serve it). Responses the
+# Worker makes itself (/api, /corpus) set theirs in worker/worker.ts.
+/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
+
+# Vite's content-hashed bundles never change under the same name.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The page itself is never kept: Safari otherwise suspends a study's page in its back/forward cache
+# with its storage open, and the page it went to (a shared study) can't open that storage.
+/
+  Cache-Control: no-store
+/room/*
+  Cache-Control: no-store
