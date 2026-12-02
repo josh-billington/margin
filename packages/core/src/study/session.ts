@@ -4,6 +4,7 @@ import { toast } from '@margin/ui/toast'
 import { UserFacingError } from '@shared/errors'
 import { documentVersion, type PersistedStudy } from '@shared/study/migrations'
 import { STUDY_SCHEMA_VERSION } from '@shared/study/types'
+import { studyFingerprint } from '@shared/study/fingerprint'
 import type { LibraryEvent } from '@shared/ipc/contract'
 import { attachEditor, snapshot, studySnapshot } from './editor'
 import { Autosave } from './autosave'
@@ -197,7 +198,7 @@ async function save(id: string) {
 			const latest = useStudySession.getState().sessions[id]
 			if (latest)
 				update(id, {
-					base: JSON.stringify(result.study),
+					base: studyFingerprint(result.study),
 					study: {
 						...latest.study,
 						revision: result.study.revision,
@@ -206,7 +207,6 @@ async function save(id: string) {
 					state: latest.sequence === session.sequence ? 'saved' : 'unsaved',
 				})
 		}
-		await refreshStudies().catch(report)
 	} catch (error) {
 		update(id, { state: 'error' })
 		report(error)
@@ -414,7 +414,7 @@ function reload(study: PersistedStudy) {
 	}
 	stagings.get(study.id)?.cancel()
 	pendingDocumentChanges.delete(study.id)
-	update(study.id, { study, base: JSON.stringify(study), state: 'saved', blocked: false })
+	update(study.id, { study, base: studyFingerprint(study), state: 'saved', blocked: false })
 }
 async function externalReload(study: PersistedStudy) {
 	const session = useStudySession.getState().sessions[study.id]

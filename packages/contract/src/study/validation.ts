@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import type { studyFileEnvelopeSchema } from './types'
+import type { studyFileEnvelopeSchema, WordTarget } from './types'
+import { verseKey } from '../bible/versification'
 import {
 	marginPageMetadataSchema,
 	passagePropsSchema,
@@ -96,22 +97,20 @@ export function validateDocument(document: z.infer<typeof studyFileEnvelopeSchem
 		if (parsed.type === 'margin-ink') inkShapePropsSchema.parse(parsed.props)
 		if (parsed.type === 'passage') {
 			const props = passagePropsSchema.parse(parsed.props)
-			const words = props.text.verses.flatMap((verse) =>
-				verse.tokens.map((token) => ({ verse: verse.ref, token })),
-			)
+			const wordKey = ({ verse, token }: WordTarget) => `${verseKey(verse)}:${token}`
+			const index = new Map<string, number>()
+			let position = 0
+			for (const verse of props.text.verses)
+				for (const token of verse.tokens) {
+					const key = wordKey({ verse: verse.ref, token: token.i })
+					if (!index.has(key)) index.set(key, position)
+					position++
+				}
 			for (const highlight of props.highlights) {
 				if (highlight.tagId !== undefined && !tags.has(highlight.tagId))
 					throw new Error('Highlight refers to a missing tag.')
-				const start = words.findIndex(
-					(word) =>
-						JSON.stringify(word.verse) === JSON.stringify(highlight.start.verse) &&
-						word.token.i === highlight.start.token,
-				)
-				const end = words.findIndex(
-					(word) =>
-						JSON.stringify(word.verse) === JSON.stringify(highlight.end.verse) &&
-						word.token.i === highlight.end.token,
-				)
+				const start = index.get(wordKey(highlight.start)) ?? -1
+				const end = index.get(wordKey(highlight.end)) ?? -1
 				if (start < 0 || end < start)
 					throw new Error('Highlight is outside its scripture snapshot.')
 			}

@@ -124,3 +124,11 @@ export const studyFileEnvelopeSchema = studyMetadataSchema.extend({
 		schema: jsonSchema,
 	}),
 })
+const unchecked = z.custom<z.core.util.JSONType>(() => true)
+/**
+ * A study staged between saves: the envelope is checked, the document is not. Staged studies are
+ * validated in full when they are saved, copied or recovered.
+ */
+export const stagedStudySchema = studyMetadataSchema.extend({
+	document: z.object({ store: z.record(z.string(), unchecked), schema: unchecked }),
+})

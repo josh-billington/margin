@@ -11,6 +11,7 @@ import { FileError, silentDiagnostics } from './ports'
 import type { Database, FileStore, Ports } from './ports'
 import { hasher, codec } from './codecs'
 import { LEXICON_STORAGE_VERSION, tokenFingerprint } from './lexicon/storage'
+import { fingerprint, studyFingerprint } from '@margin/contract/study/fingerprint'
 
 class MemoryFiles implements FileStore {
 	readonly contents = new Map<string, string>()
@@ -220,10 +221,13 @@ it('rejects invalid snapshots and path IDs at the iPad binding without changing 
 		{ ...study, title: '' },
 		{ ...study, document: { ...document, store: { ...document.store, [diagram.id]: diagram } } },
 	]) {
-		const request = { study: invalid, sequence: 1, base: original }
-		expect(await api.stageStudy(request)).toMatchObject({ ok: false })
+		const request = { study: invalid, sequence: 1, base: fingerprint(original) }
 		expect(await api.saveStudy(request)).toMatchObject({ ok: false })
 	}
+	// Staging checks only the envelope; the document is validated when it is saved.
+	expect(await api.stageStudy({ study: { ...study, title: '' }, sequence: 1 })).toMatchObject({
+		ok: false,
+	})
 	expect(await api.openStudy({ studyId: '../outside' })).toMatchObject({
 		ok: false,
 		error: { code: 'INVALID_REQUEST' },
@@ -256,7 +260,7 @@ it.each(['rename', 'delete', 'create'] as const)(
 				? api.saveStudy({
 						study: { ...study, title: 'Renamed' },
 						sequence: 2,
-						base: JSON.stringify(study),
+						base: studyFingerprint(study),
 					})
 				: operation === 'delete'
 					? api.deleteStudy({ studyId: study.id })
@@ -289,7 +293,7 @@ it('preserves a newer stage received during an unchanged save', async () => {
 		}
 		return read(path)
 	})
-	await handlers['margin:library:save-study']({ study, sequence: 1, base: JSON.stringify(study) })
+	await handlers['margin:library:save-study']({ study, sequence: 1, base: studyFingerprint(study) })
 	await services.requestClose({ quit: true })
 	const folder = `recovery/${study.id}`
 	const versions = await ports.appData.list(folder)
@@ -383,7 +387,7 @@ it('runs corpus lookups and a library save/conflict/reopen round trip through po
 		const saved = await services.handlers['margin:library:save-study']({
 			study: { ...created.data, title: 'Saved' },
 			sequence: 1,
-			base: JSON.stringify(created.data),
+			base: studyFingerprint(created.data),
 		})
 		if (!saved.ok) throw new Error(saved.error.message)
 		expect(saved.data).toMatchObject({ conflict: false, study: { revision: 1, title: 'Saved' } })
@@ -394,7 +398,7 @@ it('runs corpus lookups and a library save/conflict/reopen round trip through po
 		const conflict = await services.handlers['margin:library:save-study']({
 			study: { ...saved.data.study, title: 'Local' },
 			sequence: 2,
-			base: JSON.stringify(saved.data.study),
+			base: studyFingerprint(saved.data.study),
 		})
 		if (!conflict.ok) throw new Error(conflict.error.message)
 		expect(conflict.data).toMatchObject({
@@ -417,4 +421,41 @@ it('runs corpus lookups and a library save/conflict/reopen round trip through po
 		await services.close()
 	}
 	expect(databases.every((db) => db.closed)).toBe(true)
+})
+
+it('saves without rereading the other studies in the library', async () => {
+	const { ports, library } = fixture()
+	const events: string[] = []
+	ports.ui.emit = (event) => events.push(event.kind)
+	const services = await createServices(ports)
+	const handlers = services.handlers
+	const other = await handlers['margin:library:create-study']({ title: 'Other', document })
+	const created = await handlers['margin:library:create-study']({ title: 'Original', document })
+	if (!created.ok || !other.ok) throw new Error('create failed')
+	const study = created.data
+	const reads = vi.spyOn(library, 'read')
+	events.length = 0
+	const saved = await handlers['margin:library:save-study']({
+		study: { ...study, title: 'Renamed' },
+		sequence: 1,
+		base: studyFingerprint(study),
+	})
+	expect(saved).toMatchObject({ ok: true, data: { conflict: false } })
+	expect(reads.mock.calls.map(([path]) => path)).not.toContain(
+		`studies/${other.data.id}.study.json`,
+	)
+	expect(events).toContain('list')
+	const index = JSON.parse(await library.read('library.json'))
+	expect(index).toHaveLength(2)
+	expect(index).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({ id: study.id, title: 'Renamed' }),
+			expect.objectContaining({ id: other.data.id, title: 'Other' }),
+		]),
+	)
+	expect(await handlers['margin:library:list-studies']()).toMatchObject({
+		ok: true,
+		data: expect.arrayContaining([expect.objectContaining({ title: 'Renamed' })]),
+	})
+	await services.close()
 })

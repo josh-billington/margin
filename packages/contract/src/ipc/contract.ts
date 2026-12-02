@@ -18,6 +18,7 @@ import { insertionPreviewSchema } from '../bible/reference'
 import { bibleSearchPageSchema, bibleSearchRequestSchema } from '../bible/search'
 import {
 	paletteColorSchema,
+	stagedStudySchema,
 	studyFileEnvelopeSchema,
 	studyMetadataSchema,
 	ulidSchema,
@@ -140,14 +141,15 @@ export const ipcContract = {
 			z.object({
 				study: studyFileEnvelopeSchema,
 				sequence: z.number().int().nonnegative(),
-				base: z.string(),
+				/** studyFingerprint of the study this save was made against. */
+				base: z.string().max(64),
 			}),
 			z.object({ study: studyFileEnvelopeSchema, conflict: z.boolean() }),
 		),
 		closeStudy: operation('margin:library:close-study', studyIdRequest, z.null()),
 		stageStudy: operation(
 			'margin:library:stage',
-			z.object({ study: studyFileEnvelopeSchema, sequence: z.number().int().nonnegative() }),
+			z.object({ study: stagedStudySchema, sequence: z.number().int().nonnegative() }),
 			z.null(),
 		),
 		flush: operation('margin:library:flush', z.void(), z.null()),
