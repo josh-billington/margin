@@ -1,6 +1,6 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { glassSurface } from '../styles/glass'
-import { popIn, popOut } from '../styles/keyframes.css'
+import { popMotion } from '../styles/popMotion'
 import { vars } from '../styles/theme.css'
 
 export const menu = style({
@@ -16,12 +16,7 @@ export const menu = style({
 	font: `400 ${vars.textMd} / 1.4 ${vars.fontUi}`,
 	boxShadow: `${vars.shadowPopover}, ${vars.edgeHighlight}`,
 	transformOrigin: 'var(--radix-dropdown-menu-content-transform-origin)',
-	selectors: {
-		"&[data-state='open']": { animation: `${popIn} ${vars.durationBase} ${vars.easeOut}` },
-		"&[data-state='closed']": {
-			animation: `${popOut} ${vars.durationFast} ${vars.easeOut} forwards`,
-		},
-	},
+	...popMotion(vars.durationBase),
 })
 
 glassSurface(menu, 'menu')

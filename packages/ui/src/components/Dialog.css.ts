@@ -1,6 +1,7 @@
 import { globalStyle, style } from '@vanilla-extract/css'
 import { glassSurface } from '../styles/glass'
-import { fadeIn, fadeOut, popIn, popOut } from '../styles/keyframes.css'
+import { fadeIn, fadeOut } from '../styles/keyframes.css'
+import { popMotion } from '../styles/popMotion'
 import { vars } from '../styles/theme.css'
 import { checkRow } from './CheckRow.css'
 
@@ -32,13 +33,7 @@ const surface = style({
 	border: `1px solid ${vars.hairline}`,
 	boxShadow: `${vars.shadowDialog}, ${vars.edgeHighlight}`,
 	transformOrigin: 'center',
-	selectors: {
-		"&[data-state='open']": { animation: `${popIn} ${vars.durationSlow} ${vars.easeOut}` },
-		"&[data-state='closed']": {
-			animation: `${popOut} ${vars.durationFast} ${vars.easeOut} forwards`,
-		},
-		[instant]: { animation: 'none' },
-	},
+	...popMotion(vars.durationSlow, { [instant]: { animation: 'none' } }),
 })
 
 glassSurface(surface, 'dialog')

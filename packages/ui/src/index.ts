@@ -1,6 +1,7 @@
 export { vars } from './styles/theme.css'
 export { tokens, touch, type Token } from './styles/tokens'
 export { glassMediaQuery, glassToolbar } from './styles/glass.css'
+export { fadeIn, popIn, reduceMotion, spin } from './styles/keyframes.css'
 export { cx } from './components/cx'
 export { handOff, useDialogMotion, type DialogMotion } from './motion/dialogMotion'
 export { trackInputModality } from './motion/inputModality'

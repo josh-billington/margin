@@ -1,5 +1,5 @@
-import { globalKeyframes, globalStyle, style } from '@vanilla-extract/css'
-import { vars } from '@margin/ui'
+import { globalStyle, keyframes, style } from '@vanilla-extract/css'
+import { fadeIn, vars } from '@margin/ui'
 import { coarse, noHover, onTouch } from '../../../styles/scale'
 
 export const passageBlock = style({
@@ -22,7 +22,7 @@ globalStyle(`${passageBlock}[data-arrival='pending']`, {
 	opacity: 0,
 })
 globalStyle(`${passageBlock}[data-arrival='in']`, {
-	animation: `fade-in 200ms ${vars.easeOut}`,
+	animation: `${fadeIn} 200ms ${vars.easeOut}`,
 })
 export const passageHeader = style({
 	display: 'flex',
@@ -164,23 +164,16 @@ globalStyle(`${word}${tagCurrent}`, {
 	background: vars.inkWashStrong,
 	outline: `1px solid ${vars.ink}`,
 })
+/* Two identical pulses, so switching between them restarts the animation. */
+const tagPulseA = keyframes({ from: { background: vars.inkWashFlash } })
+const tagPulseB = keyframes({ from: { background: vars.inkWashFlash } })
 export const pulse0 = style({})
 globalStyle(`${word}${tagEmphasis}${pulse0}`, {
-	animation: `tag-pulse-a 600ms ${vars.easeOut}`,
+	animation: `${tagPulseA} 600ms ${vars.easeOut}`,
 })
 export const pulse1 = style({})
 globalStyle(`${word}${tagEmphasis}${pulse1}`, {
-	animation: `tag-pulse-b 600ms ${vars.easeOut}`,
-})
-globalKeyframes('tag-pulse-a', {
-	from: {
-		background: vars.inkWashFlash,
-	},
-})
-globalKeyframes('tag-pulse-b', {
-	from: {
-		background: vars.inkWashFlash,
-	},
+	animation: `${tagPulseB} 600ms ${vars.easeOut}`,
 })
 globalStyle(`${word}${tagEmphasis}${pulse0}, ${word}${tagEmphasis}${pulse1}`, {
 	'@media': {
